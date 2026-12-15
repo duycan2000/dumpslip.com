@@ -5,7 +5,7 @@ import { refreshTceq, refreshLmop, meta, setMeta } from './sources.js';
 import { renderFacility, renderHub, renderNational, matchLmop } from './render.js';
 
 // Bump when the page template changes, so the next cron re-renders every page once.
-const RENDER_VERSION = '2026-12-15.6';
+const RENDER_VERSION = '2026-12-15.7';
 const DAY = 864e5;
 
 export default {
@@ -18,18 +18,22 @@ export default {
     const key = new Request(url.origin + path + '?rv=' + RENDER_VERSION); // new render version = fresh cache
     let res = await cache.match(key);
     if (res) return res;
-    const row = await env.DB.prepare('SELECT html FROM pages WHERE path=?').bind(path).first();
+    // Same single D1 read also returns the version the stored pages were rendered with.
+    const row = await env.DB.prepare("SELECT html, (SELECT v FROM meta WHERE k='render:ver') AS rv FROM pages WHERE path=?").bind(path).first();
     if (!row) {
       const nf = await env.ASSETS.fetch(new Request(url.origin + '/404.html'));
       return new Response(nf.body, { status: 404, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=600', 'x-robots-tag': 'noindex, nofollow' } });
     }
+    // Cache only once the cron has re-rendered for this code version. Otherwise a visit between
+    // a deploy and the next cron would pin the old page in the edge cache for an hour.
+    const fresh = row.rv === RENDER_VERSION;
     res = new Response(row.html, { headers: {
       'content-type': 'text/html; charset=utf-8',
-      'cache-control': 'public, max-age=1800, s-maxage=3600',
+      'cache-control': fresh ? 'public, max-age=1800, s-maxage=3600' : 'public, max-age=60',
       'x-robots-tag': 'noindex, nofollow', // until launch
       'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin',
     } });
-    ctx.waitUntil(cache.put(key, res.clone()));
+    if (fresh) ctx.waitUntil(cache.put(key, res.clone()));
     return res;
   },
 
