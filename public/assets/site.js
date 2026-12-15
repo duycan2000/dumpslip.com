@@ -42,10 +42,24 @@ for(const t of document.querySelectorAll('table.stack')){const h=[...t.querySele
 const tocA=document.querySelector('.toc a.on');
 document.addEventListener('scroll',()=>{const a=document.querySelector('.toc a.on');if(a&&matchMedia('(max-width:960px)').matches){const ol=a.closest('ol');const x=a.offsetLeft-ol.clientWidth/2+a.clientWidth/2;if(Math.abs(ol.scrollLeft-x)>40)ol.scrollTo({left:x,behavior:'smooth'})}},{passive:true});
 document.querySelectorAll('[data-open-now]').forEach(el=>{
-  try{const h=JSON.parse(el.dataset.openNow);const d=new Date();const day=d.getDay();const m=d.getHours()*60+d.getMinutes();const t=h[day];
-    if(t&&m>=t[0]&&m<t[1]){el.textContent='Open now · until '+fmt(t[1]);el.className='pill ok'}else{let k=1;while(k<8&&!h[(day+k)%7])k++;const nx=h[(day+(t&&m<t[0]?0:k))%7];el.textContent='Closed now · opens '+(t&&m<t[0]?'today ':['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][(day+k)%7]+' ')+fmt(nx[0]);el.className='pill warn'}}catch(e){}
+  /* posted hours are in the site's own time zone, not the visitor's */
+  try{const h=JSON.parse(el.dataset.openNow),tz=el.dataset.tz||'America/Chicago';
+    const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:tz,weekday:'short',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+    const W=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],day=W.indexOf(p.weekday),m=(Number(p.hour)%24)*60+Number(p.minute),t=h[day];
+    if(day<0)return;
+    if(t&&m>=t[0]&&m<t[1]){el.textContent='Open now · until '+fmt(t[1]);el.className='pill ok'}
+    else if(t&&m<t[0]){el.textContent='Closed now · opens today '+fmt(t[0]);el.className='pill warn'}
+    else{let k=1;while(k<8&&!h[(day+k)%7])k++;if(k<8){el.textContent='Closed now · opens '+W[(day+k)%7]+' '+fmt(h[(day+k)%7][0]);el.className='pill warn'}}
+    el.title='By posted hours. Holidays can differ.'}catch(e){}
   function fmt(x){const h=Math.floor(x/60),mm=x%60;return (h%12||12)+(mm?':'+String(mm).padStart(2,'0'):'')+(h<12?' AM':' PM')}
 });
+document.querySelectorAll('[data-calc]').forEach(f=>{
+  const out=f.querySelector('output'),run=()=>{const lb=Math.max(0,Number(f.lb.value)||0),tons=lb/2000;let tot=0;
+    f.querySelectorAll('input[name=r]:checked').forEach(c=>{tot+=Math.max(tons,Number(c.dataset.min)||0)*Number(c.value)});
+    out.textContent=lb?'About $'+tot.toFixed(2)+' for '+tons.toFixed(2)+' tons, before flat fees and tax.':'Enter a weight.'};
+  f.addEventListener('input',run);run();
+});
+document.querySelectorAll('[data-map]').forEach(box=>{const b=box.querySelector('button');if(b)b.addEventListener('click',()=>{const i=document.createElement('iframe');i.src=box.dataset.map;i.title='Map';i.loading='lazy';i.referrerPolicy='no-referrer-when-downgrade';box.replaceChildren(i)})});
 document.querySelectorAll('[data-print]').forEach(b=>b.addEventListener('click',()=>{try{window.print()}catch(e){}}));
 document.querySelectorAll('.filters').forEach(f=>f.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;f.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));const v=b.dataset.f;const list=document.getElementById(f.dataset.for);if(!list)return;let n=0;list.querySelectorAll('[data-t]').forEach(c=>{const show=v==='all'||c.dataset.t.split(' ').includes(v);c.hidden=!show;if(show)n++});const em=list.parentElement.querySelector('.empty');if(em)em.hidden=n>0}));
 }

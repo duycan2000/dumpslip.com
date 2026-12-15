@@ -70,7 +70,7 @@ function page({ path, title, desc, robots, ld, body, abar, image }) {
 <link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/styles.css">
+<link rel="stylesheet" href="/assets/styles.css?v=20261215">
 <script>try{var s=localStorage.getItem('ds-scheme');if(s==='dark'||s==='light')document.documentElement.dataset.scheme=s}catch(e){}</script>
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': ld }).replace(/</g, '\\u003c')}</script>
 </head>
@@ -80,7 +80,7 @@ ${body}
 </main>
 ${FOOTER}
 ${abar || ''}
-<script src="/assets/site.js"></script>
+<script src="/assets/site.js?v=20261215"></script>
 </body>
 </html>`;
 }
@@ -90,6 +90,46 @@ const crumbs = (items) => `<nav class="crumbs wrap" aria-label="Breadcrumb"><ol>
 const faqHtml = (qa) => `<div class="faq">${qa.map(([q, a], i) => `<details${i ? '' : ' open'}><summary>${esc(q)}</summary><p>${a}</p></details>`).join('')}</div>`;
 const faqLd = (qa) => ({ '@type': 'FAQPage', mainEntity: qa.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a.replace(/<[^>]+>/g, '') } })) });
 const fig = (im, first) => `<figure class="fig"><img src="${esc(im.src)}"${im.src600 ? ` srcset="${esc(im.src600)} 600w, ${esc(im.src)} ${im.w}w" sizes="(max-width: 760px) 100vw, 720px"` : ''} width="${im.w || 1200}" height="${im.h || 800}" alt="${esc(im.alt)}"${first ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"><figcaption>${esc(im.caption || '')} <span class="cr">Photo: ${im.page ? `<a href="${esc(im.page)}" rel="nofollow">${esc(im.credit)}</a>` : esc(im.credit)} · <a href="${esc(im.licenseUrl)}" rel="nofollow">${esc(im.license)}</a>${im.page ? ' · Wikimedia Commons' : ''}</span></figcaption></figure>`;
+
+
+// ---- extra sections (Dec 2026): open-now, cost estimate, visit steps, where-else, county list, map ----
+const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+const toMin = (t) => { const m = String(t).match(/(\d{1,2})(?::(\d\d))?\s*(AM|PM)/i); if (!m) return null; let h = Number(m[1]) % 12; if (/pm/i.test(m[3])) h += 12; return h * 60 + Number(m[2] || 0); };
+// [['Monday to Friday','5:00 AM – 8:00 PM'],…] -> 7 slots (Sun..Sat) of [open, close] minutes or 0. null if anything is unclear.
+export function parseHours(rows) {
+  if (!rows?.length) return null;
+  const out = [0, 0, 0, 0, 0, 0, 0]; const seen = new Set();
+  for (const [d, h] of rows) {
+    const m = String(d).toLowerCase().match(/^(\w+)(?:\s+(?:to|through|-|–)\s+(\w+))?$/);
+    if (!m) return null;
+    const a = DAYS.indexOf(m[1]), b = m[2] ? DAYS.indexOf(m[2]) : a;
+    if (a < 0 || b < 0) return null;
+    let slot = 0;
+    if (!/^closed/i.test(h)) { const [o, c] = String(h).split(/[–-]/).map(toMin); if (o == null || c == null || c <= o) return null; slot = [o, c]; }
+    for (let i = a; ; i = (i + 1) % 7) { out[i] = slot; seen.add(i); if (i === b) break; }
+  }
+  return seen.size === 7 ? out : null;
+}
+const tzOf = (county) => (/^(el paso|hudspeth)$/i.test(String(county).trim()) ? 'America/Denver' : 'America/Chicago');
+// Rows priced per ton, for the cost estimate.
+function perTonRows(fees) {
+  return (fees || []).map(([w, p]) => { const m = String(p).match(/\$([\d,]+(?:\.\d+)?) per ton/); if (!m) return null; const min = String(p).match(/([\d.]+)-ton minimum/); return { w, rate: Number(m[1].replace(/,/g, '')), min: min ? Number(min[1]) : 0, addon: /\bfee\b/i.test(w) }; }).filter(Boolean);
+}
+const HHW_PDF = 'https://www.tceq.texas.gov/downloads/p2/household-hazardous-waste/hhw_contacts.pdf';
+const HHW_PAGE = 'https://www.tceq.texas.gov/p2/hhw/contacts.html';
+const OIL_PAGE = 'https://www.tceq.texas.gov/permitting/registration/used_oil/collection.html';
+const BATT_LAW = 'https://codes.findlaw.com/tx/health-and-safety-code/health-safety-sect-361-452/';
+const TIRE_PAGE = 'https://www.tceq.texas.gov/tires/tires-disposal-qa';
+const PC_PAGE = 'https://www.tceq.texas.gov/p2/recycle/electronics/manufacturer-list.html';
+const TV_PAGE = 'https://www.tceq.texas.gov/p2/recycle/electronics/tv_recycling.html';
+const ELSEWHERE = [
+  ['Paint, pesticides, pool chemicals, cleaners', `Your county or city household hazardous waste program: a drop-off site, home pickup or a yearly collection day. TCEQ keeps a <a href="${HHW_PDF}" rel="nofollow">list of programs by county</a>. Some need a voucher or charge a fee.`],
+  ['Used motor oil and oil filters', `A used oil collection center. TCEQ says these may take oil from do-it-yourselfers in amounts under five gallons; many auto parts stores are collection centers. Call first. <a href="${OIL_PAGE}" rel="nofollow">TCEQ used oil program</a>.`],
+  ['Car and truck batteries', `Any store that sells lead-acid batteries. Texas law makes it take back one to three used batteries from a customer (<a href="${BATT_LAW}" rel="nofollow">Health and Safety Code §361.452</a>).`],
+  ['Whole tires', `A landfill that takes tires (usually for a fee; call first), a city or county bulky trash day, or a registered scrap tire handler. <a href="${TIRE_PAGE}" rel="nofollow">TCEQ tire disposal guide</a>.`],
+  ['Computers and laptops', `Free through the maker’s take-back program. TCEQ lists the brands under the <a href="${PC_PAGE}" rel="nofollow">Texas Recycles Computers program</a>.`],
+  ['TVs', `A TV maker’s recycling program, an electronics recycler, or a household hazardous waste program that takes TVs. TCEQ lists maker programs on its <a href="${TV_PAGE}" rel="nofollow">TV recycling page</a>; ask about any fee.`],
+];
 
 function addr(f, o) {
   if (o) return { street: o.street, city: o.city, line: `${o.street}, ${o.city}, TX ${o.zip || ''}`.trim() };
@@ -123,6 +163,14 @@ export function renderFacility(f0, all, lmop, meta) {
     [`Can I take tires or car batteries to ${f.name}?`, `Not whole tires or lead-acid batteries. Texas rules bar both from landfills, along with used motor oil and oil filters. Many tire shops and auto parts stores take them back.`],
     [`Is ${f.name} open to the public?`, cur.public ? esc(cur.public) : `The state list does not say. Many Texas ${isLf ? 'landfills' : 'transfer stations'} take loads from residents, but some take only city or contract trucks. Call the operator before you drive out.`],
   ];
+  const hrs = cur.hours && !(cur.blocking || []).some((b) => /hour/i.test(b)) ? parseHours(cur.hours) : null;
+  const tonRows = perTonRows(cur.fees);
+  const baseRate = tonRows.find((r) => !r.addon);
+  if (cur.hours) qa.push([`What are the hours at ${f.name}?`, `${esc(cur.hours.map(([d, h]) => `${d}: ${h}`).join('. '))}.${cur.hoursNote ? ' ' + esc(cur.hoursNote) : ''} We checked the operator’s page on ${esc(checked)}.`]);
+  if (hrs && !hrs[0]) qa.push([`Is ${f.name} open on Sunday?`, `No. The operator lists it as closed on Sunday.`]);
+  if (baseRate) qa.push([`How much does it cost to dump at ${f.name}?`, `${esc(baseRate.w)}: $${baseRate.rate.toFixed(2)} per ton${baseRate.min ? `, with a ${baseRate.min}-ton minimum` : ''}. ${tonRows.filter((r) => r.addon).map((r) => `${esc(r.w)}: $${r.rate.toFixed(2)} per ton.`).join(' ')} The scale weight decides the final price. See the fee table for other charges.`]);
+  qa.push([`Where do I take paint, oil or chemicals instead?`, `To a household hazardous waste program, a used oil collection center or a battery retailer. Texas landfills do not take these. The section “Where to take what this site won’t” lists the options.`]);
+  qa.push([`Is this the official site for ${f.name}?`, `No. DumpSlip is an independent guide. We build these pages from state records${cur.checked ? ' and the operator’s own pages' : ''}, and we link our sources at the bottom. ${cur.phone ? `The operator’s number is ${esc(cur.phone)}.` : 'Call the operator to confirm anything before you go.'}`]);
   if (cur.faq) qa.push(...cur.faq);
 
   const ld = [crumbLd(trail), {
@@ -132,7 +180,9 @@ export function renderFacility(f0, all, lmop, meta) {
     ...((cur.images || []).length ? { image: cur.images.map((im) => ({ '@type': 'ImageObject', contentUrl: ORIGIN + im.src, caption: im.alt, license: im.licenseUrl, creditText: im.credit })) } : {}),
   }, faqLd(qa)];
 
-  const toc = [['glance', 'At a glance'], ['what', 'What this site is'], ...(cur.hours ? [['hours', 'Hours']] : []), ...(cur.fees ? [['fees', 'Gate fees']] : []), ['accepts', 'What it can take'], ['location', 'Location'], ...(L ? [['epa', 'EPA landfill data']] : []), ['rules', 'Before you go'], ['nearby', 'Nearby sites'], ['faq', 'Questions'], ['sources', 'Sources']];
+  const nearIds = new Set(near.map(([x]) => x.id));
+  const countyMore = sameCounty.filter((x) => !nearIds.has(x.id)).sort((p, q) => p.name.localeCompare(q.name)).slice(0, 20);
+  const toc = [['glance', 'At a glance'], ['what', 'What this site is'], ...(cur.hours ? [['hours', 'Hours']] : []), ...(cur.fees ? [['fees', 'Gate fees']] : []), ...(baseRate ? [['cost', 'Cost estimate']] : []), ['accepts', 'What it can take'], ['elsewhere', 'Where else to take things'], ['location', 'Location'], ...(L ? [['epa', 'EPA landfill data']] : []), ['visit', 'How a visit works'], ['rules', 'Before you go'], ['nearby', 'Nearby sites'], ...(countyMore.length ? [['county', `${f.county} County sites`]] : []), ['faq', 'Questions'], ['sources', 'Sources']];
   const imgs = cur.images || [];
 
   const body = `${crumbs(trail)}
@@ -140,7 +190,7 @@ export function renderFacility(f0, all, lmop, meta) {
 <div><h1>${esc(f.name)}</h1>
 <p class="lede">${esc(t.label)} in ${esc(where)}, Texas. ${cur.lede ? esc(cur.lede) : `Listed as active in the state’s municipal solid waste facility list, permit ${esc(permit(f))}.`}</p>
 <div class="badges"><span class="badge">${esc(t.short)}</span><span class="badge">${esc(f.county)} County</span><span class="badge">TCEQ ${esc(region(f.region))}</span>${L?.lfg && /yes/i.test(L.lfg) ? '<span class="badge">Landfill gas collected</span>' : ''}</div>
-<div class="meta"><span class="pill">${cur.hours ? 'Hours below' : 'Call ahead for hours'}</span><span><b>Type</b> ${esc(t.label)}</span><span><b>Permit</b> TCEQ ${esc(permit(f))}</span></div>
+<div class="meta"><span class="pill"${hrs ? ` data-open-now='${JSON.stringify(hrs)}' data-tz="${tzOf(f.county)}"` : ''}>${cur.hours ? 'Hours below' : 'Call ahead for hours'}</span><span><b>Type</b> ${esc(t.label)}</span><span><b>Permit</b> TCEQ ${esc(permit(f))}</span></div>
 <div class="btns"><a class="btn2 dark" href="${maps}" rel="nofollow noopener" target="_blank">Directions</a><a class="btn2" href="#accepts">What it can take</a><a class="btn2" href="#nearby">Nearby sites</a></div></div>
 <aside class="ticket flat" aria-label="At a glance">
 <div class="hd"><b>${esc(f.name.toUpperCase())}</b>${esc(a.line || f.near_txt || '')}</div>
@@ -153,15 +203,19 @@ ${L ? `<div class="sub"><dl>${L.opened ? `<dt>Opened</dt><dd>${esc(L.opened)}</d
 <div class="stat3"><div><b>${esc(t.short.replace(/ \(Type V\)/, ''))}</b><span>TCEQ facility type</span></div><div><b>${sameCounty.length + 1}</b><span>active sites in ${esc(f.county)} County</span></div>${near[0] ? `<div><b>${near[0][1].toFixed(1)} mi</b><span>to the next nearest site</span></div>` : ''}${L?.wip ? `<div><b>${n0(L.wip / 1e6 >= 1 ? L.wip / 1e6 : L.wip)}${L.wip >= 1e6 ? 'M' : ''} t</b><span>waste in place (EPA)</span></div>` : ''}</div>
 ${imgs[0] ? fig(imgs[0], true) : ''}</section>
 <section id="what"><h2>What this site is</h2><p>${esc(f.name)} is ${esc(t.what)}</p><p>Texas sorts these sites by type in its rules on municipal solid waste (30 TAC §330.5). The type tells you what a site is allowed to take. ${isLf ? (f.ptype.startsWith('4') ? 'If you have kitchen trash or bagged household garbage, look for a Type I landfill or a transfer station nearby instead.' : 'Sites of this type take most of what a household throws away, but some items are banned from every Texas landfill.') : 'A transfer station is often closer to town than the landfill it feeds, which makes it the easier trip for a pickup load.'}</p>${cur.about ? `<p>${esc(cur.about)}</p>` : ''}</section>
-${cur.hours ? `<section id="hours"><h2>Hours</h2><div class="scroll"><table class="tbl stack"><thead><tr><th>Day</th><th>Gate hours</th></tr></thead><tbody>${cur.hours.map(([d, h]) => `<tr><td>${esc(d)}</td><td class=n>${esc(h)}</td></tr>`).join('')}</tbody></table></div><p style="margin-top:12px">${cur.hoursNote ? esc(cur.hoursNote) + ' ' : ''}Checked ${esc(checked)} against the operator’s own page.</p></section>` : ''}
+${cur.hours ? `<section id="hours"><h2>Hours</h2><div class="scroll"><table class="tbl stack"><thead><tr><th>Day</th><th>Gate hours</th></tr></thead><tbody>${cur.hours.map(([d, h]) => `<tr><td>${esc(d)}</td><td class=n>${esc(h)}</td></tr>`).join('')}</tbody></table></div><p style="margin-top:12px">${hrs ? `<span class="pill" data-open-now='${JSON.stringify(hrs)}' data-tz="${tzOf(f.county)}">Posted hours</span> ` : ''}${cur.hoursNote ? esc(cur.hoursNote) + ' ' : ''}Times are local (${tzOf(f.county) === 'America/Denver' ? 'Mountain' : 'Central'} time). Checked ${esc(checked)} against the operator’s own page. Holiday hours can differ.</p></section>` : ''}
 ${cur.fees ? `<section id="fees"><h2>Gate fees</h2><div class="scroll"><table class="tbl stack"><thead><tr><th>What you bring</th><th>Fee</th></tr></thead><tbody>${cur.fees.map(([w, p]) => `<tr><td>${esc(w)}</td><td class=n>${esc(p)}</td></tr>`).join('')}</tbody></table></div><p style="margin-top:12px">${cur.feesNote ? esc(cur.feesNote) + ' ' : ''}${cur.payment ? `Payment: ${esc(cur.payment)}. ` : ''}Checked ${esc(checked)}.</p></section>` : ''}
+${baseRate ? `<section id="cost"><h2>Cost estimate</h2><p>Landfills charge by the weight on their scale, so the price is only known at the gate. Enter a weight to get a rough figure from the rates above.</p><form class="calc box" data-calc onsubmit="return false"><label>Weight of your load <span><input type="number" inputmode="decimal" min="0" step="50" value="1000" name="lb" aria-label="Weight in pounds"> lb</span></label><fieldset><legend>Rates that apply to you</legend>${tonRows.map((r, i) => `<label class="chk"><input type="checkbox" name="r" value="${r.rate}" data-min="${r.min}"${i === tonRows.indexOf(baseRate) || r.addon ? ' checked' : ''}> ${esc(r.w)}: $${r.rate.toFixed(2)}/ton${r.min ? `, ${r.min}-ton min.` : ''}</label>`).join('')}</fieldset><output class="calc-out" aria-live="polite"></output></form><p style="margin-top:12px">For reference, 2,000 lb is one ton. Flat fees from the table, such as help unloading or an uncovered load, are not in this figure. If a resident or free rate in the table fits you, that rate applies instead.</p></section>` : ''}
 <section id="accepts"><h2>What it can take</h2><div class="cols"><div class="box"><h3>${cur.accepts ? 'What the operator lists' : isLf ? 'Allowed at this type of site' : 'Usually accepted'}</h3><ul class="yes">${(cur.accepts || accepts).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div><div class="box"><h3>Banned at Texas landfills</h3><ul class="no">${NEVER.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div></div><p style="margin-top:12px">The banned list comes from 30 TAC §330.15. Tires can go to a landfill only after they are cut or shredded, and fridges and air conditioners need their refrigerant removed first. ${cur.accepts ? '' : 'Each site can be stricter than its type allows, so check with the operator.'}</p>${imgs[1] ? fig(imgs[1]) : ''}</section>
-<section id="location"><h2>Location</h2><p>${a.line ? `The state list gives the address as <b>${esc(a.line)}</b>.` : ''} ${f.near_txt ? `TCEQ describes the location as “${esc(f.near_txt.toLowerCase())}”.` : ''}</p><p><a class="btn2" href="${maps}" rel="nofollow noopener" target="_blank">Open in Google Maps</a></p></section>
+<section id="elsewhere"><h2>Where to take what this site won’t</h2><p>These items are banned from Texas landfills or have a better place to go.</p><div class="scroll"><table class="tbl stack"><thead><tr><th>Item</th><th>Where it goes</th></tr></thead><tbody>${ELSEWHERE.map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${v}</td></tr>`).join('')}</tbody></table></div><p style="margin-top:12px">To find the program for ${esc(f.county)} County, search the county name in TCEQ’s <a href="${HHW_PDF}" rel="nofollow">household hazardous waste contacts</a>. If it is not listed, TCEQ suggests calling your city, county or regional council of governments (<a href="${HHW_PAGE}" rel="nofollow">TCEQ</a>).</p></section>
+<section id="location"><h2>Location</h2><p>${a.line ? `The state list gives the address as <b>${esc(a.line)}</b>.` : ''} ${f.near_txt ? `TCEQ describes the location as “${esc(f.near_txt.toLowerCase())}”.` : ''}</p>${f.lat ? `<div class="mapbox" data-map="https://maps.google.com/maps?q=${f.lat},${f.lon}&z=13&output=embed"><button type="button" class="btn2">Show map</button><small>Loads Google Maps</small></div>` : ''}<p><a class="btn2" href="${maps}" rel="nofollow noopener" target="_blank">Open in Google Maps</a></p></section>
 ${L ? `<section id="epa"><h2>EPA landfill data</h2><p>The EPA’s Landfill Methane Outreach Program tracks this landfill as “${esc(lmop.name)}”.</p><div class="scroll"><table class="tbl stack"><tbody>${[['Status', L.status], ['Ownership', L.ownType || L.owner], ['Year opened', L.opened], ['Planned closure year', L.closed], ['Waste in place', L.wip ? n0(L.wip) + ' tons' + (L.wipYear ? ' (' + L.wipYear + ')' : '') : null], ['Landfill gas collection', L.lfg], ['Gas flaring', L.flaring]].filter(([, v]) => v !== undefined && v !== null && v !== '').map(([k, v]) => `<tr><td>${k}</td><td class=n>${esc(v)}</td></tr>`).join('')}</tbody></table></div><p style="margin-top:12px">EPA updates this data a few times a year. Waste in place is the total buried at the site so far.</p></section>` : ''}
+<section id="visit"><h2>How a visit works</h2><ol class="steps2">${isLf || cur.fees ? `<li><span><b>Weigh in.</b> Stop at the scale house. Staff weigh your vehicle, ask what you are bringing and may check ID for resident rates.</span></li><li><span><b>Unload where you are sent.</b> Staff direct you to the unloading area${isLf && !f.ptype.startsWith('4') ? ', often near the working face where machines spread and pack the trash' : ''}. Brush, metal or tires may have their own spot.</span></li><li><span><b>Weigh out and pay.</b> You cross the scale again empty, and the difference is what you pay for.</span></li>` : `<li><span><b>Check in.</b> Staff at the gate ask what you are bringing and may check ID or proof of address.</span></li><li><span><b>Unload where you are sent.</b> Household trash, brush, metal and recyclables often go in separate bins or areas.</span></li><li><span><b>Pay if needed.</b> Some sites charge by load or vehicle size, others are free for residents up to a limit.</span></li>`}<li><span><b>Stay safe.</b> Heavy machines move around the unloading area. Follow staff directions and keep children and pets in the vehicle. Some sites require a safety vest and closed shoes.</span></li></ol><p style="margin-top:12px">This is how most Texas ${isLf ? 'landfills' : 'drop-off sites'} work. ${cur.checked ? 'Rules specific to this site are in the sections above.' : 'Ask the operator about anything specific to this site.'}</p></section>
 <section id="rules"><h2>Before you go</h2><ol class="steps2"><li><span><b>Call ahead.</b> ${cur.hours && cur.fees ? 'Hours and rates change, and sites close early in bad weather.' : 'The state list has no hours, fees or rules on who can unload.'} ${cur.phone ? `The operator’s number is <a href="tel:${esc(cur.phone)}">${esc(cur.phone)}</a>.` : ''}</span></li><li><span><b>Cover your load.</b> Texas law requires loose loads to be covered or tied down (Transportation Code §725.021), and many sites charge extra for uncovered loads.</span></li><li><span><b>Sort it first.</b> Keep batteries, oil, paint and tires out of the load. They go to a household hazardous waste event or a retailer take-back.</span></li><li><span><b>${cur.payment ? 'Bring ID and the right payment.' : 'Bring ID and a card or cash.'}</b> ${cur.payment ? `This site takes: ${esc(cur.payment.charAt(0).toLowerCase() + cur.payment.slice(1))}. Residents usually need ID and a utility bill for resident rates.` : 'Many public sites check residency and weigh loads on a scale.'}</span></li></ol>${imgs[2] ? fig(imgs[2]) : ''}</section>
 <section id="nearby"><h2>Nearby sites</h2>${near.length ? `<div class="near2">${near.map(([x, d]) => `<a href="${kindPath(x)}"><span><b>${esc(fixName(x.name))}</b><br><small>${esc(TYPE[x.ptype].short)} · ${esc([x.addr1, x.city || x.county + ' County'].filter(Boolean).join(', '))}</small></span><span class="d">${d.toFixed(1)} mi</span></a>`).join('')}</div>` : '<p>No other active sites within 60 miles on the state list.</p>'}<p style="margin-top:12px">See all <a href="/landfills/texas/">Texas landfills</a> or <a href="/transfer-stations/texas/">Texas transfer stations</a>.</p></section>
+${countyMore.length ? `<section id="county"><h2>Other sites in ${esc(f.county)} County</h2><div class="near2">${countyMore.map((x) => `<a href="${kindPath(x)}"><span><b>${esc(fixName(x.name))}</b><br><small>${esc(TYPE[x.ptype].short)} · ${esc([x.addr1, x.city].filter(Boolean).join(', ') || x.county + ' County')}</small></span><span class="d">${dist(f, x).toFixed(1)} mi</span></a>`).join('')}</div></section>` : ''}
 <section id="faq"><h2>Questions about ${esc(f.name)}</h2>${faqHtml(qa)}</section>
-<section id="sources"><h2>Sources and last check</h2><ul class="src"><li>Name, address, type and permit: <a href="${TCEQ_PAGE}" rel="nofollow">TCEQ municipal solid waste facility list</a>, file of ${esc(fmtDate(meta.tceqAt))}.</li><li>Site types: <a href="${RULES_330_5}" rel="nofollow">30 TAC §330.5</a>. Banned items: <a href="${RULES_330_15}" rel="nofollow">30 TAC §330.15</a>.</li>${L ? `<li>Landfill data: <a href="${LMOP_INFO}" rel="nofollow">EPA LMOP landfill and project database</a>.</li>` : ''}${(cur.sources || []).map(([n, u]) => `<li><a href="${esc(u)}" rel="nofollow">${esc(n)}</a>${checked ? ', checked ' + esc(checked) : ''}.</li>`).join('')}</ul><div class="report"><span>Something wrong or out of date?</span><a href="/contact/">Report a change →</a></div></section>
+<section id="sources"><h2>Sources and last check</h2><ul class="src"><li>Name, address, type and permit: <a href="${TCEQ_PAGE}" rel="nofollow">TCEQ municipal solid waste facility list</a>, file of ${esc(fmtDate(meta.tceqAt))}.</li><li>Site types: <a href="${RULES_330_5}" rel="nofollow">30 TAC §330.5</a>. Banned items: <a href="${RULES_330_15}" rel="nofollow">30 TAC §330.15</a>.</li>${L ? `<li>Landfill data: <a href="${LMOP_INFO}" rel="nofollow">EPA LMOP landfill and project database</a>.</li>` : ''}<li>Where to take banned items: <a href="${HHW_PAGE}" rel="nofollow">TCEQ household hazardous waste</a>, <a href="${OIL_PAGE}" rel="nofollow">TCEQ used oil</a>, <a href="${TIRE_PAGE}" rel="nofollow">TCEQ tires</a>, <a href="${PC_PAGE}" rel="nofollow">TCEQ computer recycling</a>, <a href="${TV_PAGE}" rel="nofollow">TCEQ TV recycling</a>, <a href="${BATT_LAW}" rel="nofollow">Health and Safety Code §361.452</a>.</li>${(cur.sources || []).map(([n, u]) => `<li><a href="${esc(u)}" rel="nofollow">${esc(n)}</a>${checked ? ', checked ' + esc(checked) : ''}.</li>`).join('')}</ul><div class="report"><span>Something wrong or out of date?</span><a href="/contact/">Report a change →</a></div></section>
 </div></div>`;
   const abar = `<nav class="abar" aria-label="Quick actions">${cur.phone ? `<a href="tel:${esc(cur.phone)}">Call</a>` : ''}<a href="${maps}" rel="nofollow noopener" target="_blank">Directions</a><a href="#nearby">Nearby</a></nav>`;
   return { path, indexable, html: page({ path, title: `${f.name}, ${a.city || f.county + ' County'} TX: ${cur.hours && cur.fees ? 'Hours, Fees and Rules' : (isLf ? 'Landfill' : 'Drop-off') + ' Info'} | DumpSlip`, desc, robots: 'noindex', ld, body, abar, image: imgs[0] ? { src: imgs[0].src.replace(/\.webp$/, '-og.jpg'), alt: imgs[0].alt } : null }) };
