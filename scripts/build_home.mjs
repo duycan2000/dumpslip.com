@@ -175,7 +175,8 @@ async function find(q){const d=await loadIx();const n=norm(q),out=[];if(!n)retur
 const hit=t=>toks.every(k=>t.includes(k));
 for(const [t,s] of GD)if(hit(norm(t)))out.push([t,'Guide','/guides/'+s+'/',2]);
 if(d){for(const [t,p,st,path] of d.s)if(hit(norm(t+' '+p)))out.push([t,'City and county services',path,1]);
-for(const [nm,ty,city,co,st,zip,path] of d.f){const z=/^\\d{3,5}$/.test(n)&&zip.startsWith(n);const nn=norm(nm);if(z||hit(nn+' '+norm(city)+' '+norm(co))){out.push([nm,ty+' · '+[city,co&&co+' County',SN[st]].filter(Boolean).join(', '),path,nn.startsWith(toks[0])?3:z?3:0])}}}
+for(const [nm,ty,city,co,st,zip,path] of d.f){const z=/^\\d{3,5}$/.test(n)&&zip.startsWith(n);const nn=norm(nm);if(z||hit(nn+' '+norm(city)+' '+norm(co))){out.push([nm,ty+' · '+[city,co&&co+' County',SN[st]].filter(Boolean).join(', '),path,nn.startsWith(toks[0])?3:z?3:0])}}
+if(/^\\d{5}$/.test(n)&&!out.length)for(const [nm,ty,city,co,st,zip,path] of d.f)if(zip.slice(0,3)===n.slice(0,3))out.push([nm,ty+' · '+[city,co&&co+' County',SN[st]].filter(Boolean).join(', ')+' · same ZIP area',path,0])}
 out.sort((a,b)=>b[3]-a[3]);return{out,ok:!!d}}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function show(q,max){const m=document.getElementById('msg'),r=document.getElementById('res');if(!q.trim()){r.hidden=true;m.textContent='Type a city, county, ZIP or facility name.';return}
