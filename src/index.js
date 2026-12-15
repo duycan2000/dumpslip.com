@@ -61,12 +61,15 @@ export default {
 };
 
 async function step(env, now, source, fn, okIsTrue = false) {
+  // Log the start first, so a run killed by a limit still leaves a trace.
+  const start = await env.DB.prepare('INSERT INTO runs(at,source,status,changed,note) VALUES(?,?,?,?,?)').bind(now.toISOString(), source, 'started', 0, '').run();
+  const id = start.meta.last_row_id; const t0 = Date.now();
   try {
     const r = await fn(env, now);
-    await env.DB.prepare('INSERT INTO runs(at,source,status,changed,note) VALUES(?,?,?,?,?)').bind(now.toISOString(), source, 'ok', r.changed, r.note).run();
+    await env.DB.prepare('UPDATE runs SET status=?, changed=?, note=? WHERE id=?').bind('ok', r.changed, `${r.note} (${Date.now() - t0} ms)`, id).run();
     return okIsTrue ? true : r.changed > 0;
   } catch (e) {
-    await env.DB.prepare('INSERT INTO runs(at,source,status,changed,note) VALUES(?,?,?,?,?)').bind(now.toISOString(), source, 'error', 0, String(e?.stack || e).slice(0, 900)).run();
+    await env.DB.prepare('UPDATE runs SET status=?, note=? WHERE id=?').bind('error', String(e?.stack || e).slice(0, 900), id).run();
     return false;
   }
 }

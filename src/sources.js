@@ -29,7 +29,7 @@ async function getIfChanged(env, key, url) {
   const h = { ...UA };
   if (etag) h['if-none-match'] = etag;
   if (lm) h['if-modified-since'] = lm;
-  const r = await fetch(url, { headers: h, cf: { cacheTtl: 0 } });
+  const r = await fetch(url, { headers: h, signal: AbortSignal.timeout(90000) });
   if (r.status === 304) return null;
   if (!r.ok) throw new Error(`${url} HTTP ${r.status}`);
   const buf = await r.arrayBuffer();
@@ -112,7 +112,7 @@ export async function refreshTceq(env, now) {
 
 export async function refreshLmop(env, now) {
   // Find the current landfill-level file on EPA's page (EPA changes the file path when it publishes new data).
-  const page = await fetch(LMOP_PAGE, { headers: UA });
+  const page = await fetch(LMOP_PAGE, { headers: UA, signal: AbortSignal.timeout(60000) });
   if (!page.ok) throw new Error('LMOP page HTTP ' + page.status);
   const html = await page.text();
   const m = html.match(/href="([^"]*landfilllmopdata[^"]*\.xlsx)"/i) || html.match(/href="([^"]*lmop[^"]*\.xlsx)"/i);
