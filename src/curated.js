@@ -309,3 +309,17 @@ export const SLUGS = {
   'tx-956c': 'city-of-edinburg-landfill',
   'tx-1405b': 'hutto-landfill', // Williamson County Recycling and Disposal Facility, Hutto
 };
+
+// ---- Maryland and Arizona (Dec 2026) ----
+import { CURATED_MDAZ } from './curated_mdaz.js';
+import { IMAGES_MDAZ } from './images_mdaz.js';
+const normName = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const BY_NAME = {};
+for (const [k, c] of Object.entries(CURATED_MDAZ)) {
+  c.images = (IMAGES_MDAZ[k] || []).map((a) => IMG(...a));
+  CURATED[k] = c; // Arizona keys (az-<name>) never clash with ADEQ ids; they are here so the image build sees them
+  if (c.adeqName) BY_NAME['AZ:' + normName(c.adeqName)] = c;
+}
+// Curated content for a facility row: by id, or for Arizona by the ADEQ name.
+export const curOf = (f) => (f.state === 'AZ' ? null : CURATED[f.id]) || BY_NAME[f.state + ':' + normName(f.raw_name || f.name)] || {};
+export const imgFrom = (a) => IMG(...a);

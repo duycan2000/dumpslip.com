@@ -85,32 +85,11 @@ export async function refreshTceq(env, now) {
   }
   if (keep.length < 50) throw new Error('TCEQ: only ' + keep.length + ' active rows, refusing to update');
 
-  // Stable, unique slugs (name + city on clash). Overrides come from content/slugs.js at render time.
-  const seen = new Map();
-  for (const f of keep) {
-    let s = slugify(f.name.replace(/^city of /i, '').replace(/\b(msw|municipal solid waste)\b/gi, ''));
-    if (seen.has(s)) s = slugify(s + '-' + (f.city || f.near_city || f.county));
-    if (seen.has(s)) s = slugify(s + '-' + f.auth_id);
-    seen.set(s, 1); f.slug = s;
-  }
-
-  const old = new Map((await env.DB.prepare("SELECT id, hash FROM facilities WHERE state='TX'").all()).results.map((x) => [x.id, x.hash]));
-  const stmts = []; const ts = now.toISOString();
-  for (const f of keep) {
-    f.hash = await sha1(JSON.stringify(f));
-    if (old.get(f.id) === f.hash) { old.delete(f.id); continue; }
-    old.delete(f.id);
-    stmts.push(env.DB.prepare(`INSERT INTO facilities (id,state,auth_id,program,name,ptype,legal,phys,rn,county,region,addr1,addr2,city,zip,near_txt,near_city,near_zip,lat,lon,slug,kind,hash,seen_at,updated_at)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-      ON CONFLICT(id) DO UPDATE SET program=excluded.program,name=excluded.name,ptype=excluded.ptype,legal=excluded.legal,phys=excluded.phys,rn=excluded.rn,county=excluded.county,region=excluded.region,addr1=excluded.addr1,addr2=excluded.addr2,city=excluded.city,zip=excluded.zip,near_txt=excluded.near_txt,near_city=excluded.near_city,near_zip=excluded.near_zip,lat=excluded.lat,lon=excluded.lon,slug=excluded.slug,kind=excluded.kind,hash=excluded.hash,seen_at=excluded.seen_at,updated_at=excluded.updated_at`)
-      .bind(f.id, f.state, f.auth_id, f.program, f.name, f.ptype, f.legal, f.phys, f.rn, f.county, f.region, f.addr1, f.addr2, f.city, f.zip, f.near_txt, f.near_city, f.near_zip, f.lat, f.lon, f.slug, f.kind, f.hash, ts, ts));
-  }
-  for (const id of old.keys()) stmts.push(env.DB.prepare('DELETE FROM facilities WHERE id=?').bind(id)); // closed or no longer active
-  for (let i = 0; i < stmts.length; i += 80) await env.DB.batch(stmts.slice(i, i + 80));
+  const n = await upsertState(env, 'TX', keep, now);
   await saveValidators(env, 'tceq', got);
   // The date the state last refreshed the file, for the pages' "data as of" line.
-  if (stmts.length) await setMeta(env, 'tceq:at', got.lm ? new Date(got.lm).toISOString() : now.toISOString()).run();
-  return { changed: stmts.length, note: `${keep.length} active TX sites` };
+  if (n) await setMeta(env, 'tceq:at', got.lm ? new Date(got.lm).toISOString() : now.toISOString()).run();
+  return { changed: n, note: `${keep.length} active TX sites` };
 }
 
 export async function refreshLmop(env, now) {
@@ -157,4 +136,143 @@ export async function refreshLmop(env, now) {
   await saveValidators(env, 'lmop', got);
   await setMeta(env, 'lmop:url', url).run();
   return { changed: stmts.length, note: `${n} LMOP landfills, file ${url}` };
+}
+
+// ---- shared: slugs + diff-by-hash upsert for one state's rows ----
+async function upsertState(env, st, keep, now, { geocode = false } = {}) {
+  const seen = new Map();
+  for (const f of keep) {
+    let s = slugify(f.name.replace(/^city of /i, '').replace(/\b(msw|municipal solid waste)\b/gi, ''));
+    if (seen.has(s)) s = slugify(s + '-' + (f.city || f.near_city || f.county));
+    if (seen.has(s)) s = slugify(s + '-' + f.auth_id);
+    seen.set(s, 1); f.slug = s;
+  }
+  const old = new Map((await env.DB.prepare('SELECT id, hash, addr1, city, lat, lon FROM facilities WHERE state=?').bind(st).all()).results.map((x) => [x.id, x]));
+  const stmts = []; const ts = now.toISOString(); let geo = 0;
+  for (const f of keep) {
+    f.hash = await sha1(JSON.stringify(f));
+    const o = old.get(f.id); old.delete(f.id);
+    if (o && o.hash === f.hash) continue;
+    if (geocode && !f.lat) {
+      // Source has no coordinates: reuse the old ones if the address is the same, else ask the US Census geocoder (public domain).
+      if (o && o.lat && o.addr1 === f.addr1 && o.city === f.city) { f.lat = o.lat; f.lon = o.lon; }
+      else if (f.addr1 && geo < 120) { geo++; const g = await censusGeocode(`${f.addr1}, ${f.city || ''}, ${st} ${f.zip || ''}`); if (g) { f.lat = g.lat; f.lon = g.lon; } }
+    }
+    stmts.push(env.DB.prepare(`INSERT INTO facilities (id,state,auth_id,program,name,ptype,legal,phys,rn,county,region,addr1,addr2,city,zip,near_txt,near_city,near_zip,lat,lon,slug,kind,hash,seen_at,updated_at)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+      ON CONFLICT(id) DO UPDATE SET program=excluded.program,name=excluded.name,ptype=excluded.ptype,legal=excluded.legal,phys=excluded.phys,rn=excluded.rn,county=excluded.county,region=excluded.region,addr1=excluded.addr1,addr2=excluded.addr2,city=excluded.city,zip=excluded.zip,near_txt=excluded.near_txt,near_city=excluded.near_city,near_zip=excluded.near_zip,lat=excluded.lat,lon=excluded.lon,slug=excluded.slug,kind=excluded.kind,hash=excluded.hash,seen_at=excluded.seen_at,updated_at=excluded.updated_at`)
+      .bind(f.id, st, f.auth_id, f.program ?? null, f.name, f.ptype, f.legal ?? null, f.phys ?? null, f.rn ?? null, f.county ?? null, f.region ?? null, f.addr1 ?? null, f.addr2 ?? null, f.city ?? null, f.zip ?? null, f.near_txt ?? null, f.near_city ?? null, f.near_zip ?? null, f.lat ?? null, f.lon ?? null, f.slug, f.kind, f.hash, ts, ts));
+  }
+  for (const id of old.keys()) stmts.push(env.DB.prepare('DELETE FROM facilities WHERE id=?').bind(id)); // closed or no longer active
+  for (let i = 0; i < stmts.length; i += 80) await env.DB.batch(stmts.slice(i, i + 80));
+  return stmts.length;
+}
+
+async function censusGeocode(line) {
+  try {
+    const u = 'https://geocoding.geo.census.gov/geocoder/locations/onelineaddress?benchmark=Public_AR_Current&format=json&address=' + encodeURIComponent(line);
+    const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(15000) });
+    if (!r.ok) return null;
+    const m = (await r.json())?.result?.addressMatches?.[0]?.coordinates;
+    return m ? { lat: Math.round(m.y * 1e6) / 1e6, lon: Math.round(m.x * 1e6) / 1e6 } : null;
+  } catch { return null; }
+}
+
+// Fetch a JSON source and skip everything when its body is the same as last time.
+async function jsonIfChanged(env, key, urls) {
+  const bodies = [];
+  for (const u of urls) {
+    const r = await fetch(u, { headers: UA, signal: AbortSignal.timeout(60000) });
+    if (!r.ok) throw new Error(`${u} HTTP ${r.status}`);
+    bodies.push(await r.text());
+  }
+  const h = await sha1(bodies.join('\n'));
+  if (h === (await meta(env, key + ':body'))) return null;
+  return { data: bodies.map((b) => JSON.parse(b)), hash: h };
+}
+
+// ---- Maryland: MDE Land and Materials Administration, Solid Waste Program permits (Maryland Open Data, Socrata) ----
+export const MD_URL = 'https://opendata.maryland.gov/resource/tguj-2rn7.json?permit_category=Refuse%20Disposal&$limit=5000';
+const MD_TYPE = { 'municipal landfill': 'ML', 'rubble landfill': 'RL', 'transfer station': 'TS', 'processing facility and transfer station': 'PFTS' };
+const MD_RANK = ['ML', 'RL', 'TS', 'PFTS'];
+// Medical waste and other special operators hold transfer permits but do not take public trash.
+const MD_SKIP = /stericycle|biomedical|sharpsmart|medwaste|medical waste|citron hygiene|triumvirate|curtis bay energy/i;
+const MD_COUNTY_FIX = { '1357': 'Howard' }; // Alpha Ridge (Marriottsville) is in Howard County; the permit list says Carroll
+// Alpha Ridge is Howard County's municipal landfill (county pages); the open-data list shows only its processing/transfer permit.
+const MD_TYPE_FIX = { '1357': 'ML' };
+export async function refreshMd(env, now) {
+  const got = await jsonIfChanged(env, 'md', [MD_URL]);
+  if (!got) return { changed: 0, note: 'not modified' };
+  const rows = got.data[0];
+  if (!Array.isArray(rows) || rows.length < 30) throw new Error('MD: unexpected response');
+  const by = new Map();
+  for (const r of rows) {
+    if (!/^active/i.test(r.permit_status || '')) continue;
+    const ptype = MD_TYPE[String(r.permit_type || '').toLowerCase().trim()];
+    if (!ptype || !r.ai_id || MD_SKIP.test(r.site_name || '')) continue;
+    if (!by.has(r.ai_id)) by.set(r.ai_id, []);
+    by.get(r.ai_id).push({ ...r, ptype });
+  }
+  const keep = [];
+  for (const [ai, list] of by) {
+    list.sort((p, q) => MD_RANK.indexOf(p.ptype) - MD_RANK.indexOf(q.ptype));
+    const r = list[0];
+    if (MD_TYPE_FIX[ai]) r.ptype = MD_TYPE_FIX[ai];
+    const csz = String(r.city_state_zip || '').match(/^(.*?),?\s+MD\s+(\d{5})/i);
+    let county = title(clean(r.county));
+    if (MD_COUNTY_FIX[ai]) county = MD_COUNTY_FIX[ai];
+    if (!county || /unknown/i.test(county)) { const m = String(r.site_name).match(/^(\w+(?: \w+)?) County/i); county = m ? title(m[1].toUpperCase()) : 'Unknown'; }
+    county = county.replace(/ County$/i, '');
+    keep.push({
+      id: 'md-' + ai, state: 'MD', auth_id: String(ai), program: 'Refuse Disposal',
+      name: title(clean(r.site_name)), ptype: r.ptype, legal: 'Active', phys: 'Active',
+      rn: [...new Set(list.map((x) => x.permit_no).filter(Boolean))].join(', ') || null,
+      county, region: null, addr1: title(clean(r.street_address)), addr2: null,
+      city: csz ? title(clean(csz[1]).toUpperCase()) : null, zip: csz ? csz[2] : null,
+      near_txt: null, near_city: null, near_zip: null, lat: null, lon: null,
+      kind: r.ptype === 'ML' || r.ptype === 'RL' ? 'landfill' : 'transfer',
+    });
+  }
+  if (keep.length < 20) throw new Error('MD: only ' + keep.length + ' sites, refusing to update');
+  const n = await upsertState(env, 'MD', keep, now, { geocode: true });
+  await env.DB.batch([setMeta(env, 'md:body', got.hash), ...(n ? [setMeta(env, 'md:at', now.toISOString())] : [])]);
+  return { changed: n, note: `${keep.length} active MD sites` };
+}
+
+// ---- Arizona: ADEQ solid waste GIS layers (landfills and transfer stations) ----
+const AZ_BASE = 'https://services.arcgis.com/SzoH1oFM2apCSkx3/ArcGIS/rest/services/';
+export const AZ_URLS = [
+  AZ_BASE + "Landfills/FeatureServer/0/query?where=STATUS%3D%27Active%27&outFields=*&returnGeometry=true&outSR=4326&f=json",
+  AZ_BASE + "Transfer_Stations/FeatureServer/0/query?where=CODE%3D%27TS%27+AND+STATUS%3D%27ACTIVE%27&outFields=*&returnGeometry=true&outSR=4326&f=json",
+];
+const g = (a, ...ks) => { for (const k of ks) for (const key of Object.keys(a)) if (key.toUpperCase() === k) return a[key]; return null; };
+export async function refreshAz(env, now) {
+  const got = await jsonIfChanged(env, 'az', AZ_URLS);
+  if (!got) return { changed: 0, note: 'not modified' };
+  const keep = []; const ids = new Set();
+  got.data.forEach((d, layer) => {
+    if (!Array.isArray(d.features)) throw new Error('AZ: no features in layer ' + layer + ' ' + JSON.stringify(d).slice(0, 200));
+    for (const ft of d.features) {
+      const at = ft.attributes || {};
+      const idno = clean(g(at, 'IDNO')) || String(g(at, 'OBJECTID', 'FID'));
+      let id = 'az-' + slugify(idno);
+      if (ids.has(id)) id += layer ? '-ts' : '-lf';
+      for (let k = 2; ids.has(id); k++) id = id.replace(/-\d+$/, '') + '-' + k;
+      ids.add(id);
+      const lat = num(ft.geometry?.y) || num(g(at, 'LATTITUDE', 'LATITUDE'));
+      let lon = num(ft.geometry?.x) || num(g(at, 'NEGATIVE_L', 'LONGITUDE'));
+      if (lon && lon > 0) lon = -lon;
+      keep.push({
+        id, state: 'AZ', auth_id: idno, program: layer ? 'Transfer station' : 'Landfill',
+        name: title(clean(g(at, 'NAME'))), ptype: layer ? 'TS' : 'LDF', legal: 'Active', phys: 'Active', rn: null,
+        county: title(clean(g(at, 'COUNTY')))?.replace(/ County$/i, '') || 'Unknown', region: null,
+        addr1: title(clean(g(at, 'ADDRESS'))), addr2: null, city: title(clean(g(at, 'CITY'))), zip: clean(g(at, 'ZIP', 'ZIP_CODE')),
+        near_txt: null, near_city: null, near_zip: null, lat, lon, kind: layer ? 'transfer' : 'landfill',
+      });
+    }
+  });
+  if (keep.filter((f) => f.kind === 'landfill').length < 20) throw new Error('AZ: only ' + keep.length + ' sites, refusing to update');
+  const n = await upsertState(env, 'AZ', keep, now, { geocode: true });
+  await env.DB.batch([setMeta(env, 'az:body', got.hash), ...(n ? [setMeta(env, 'az:at', now.toISOString())] : [])]);
+  return { changed: n, note: `${keep.length} active AZ sites` };
 }

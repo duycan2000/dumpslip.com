@@ -1,11 +1,14 @@
 // DumpSlip Worker. Static pages are served from ./public without running this script.
-// This script only runs for /landfills/* and /transfer-stations/* (see run_worker_first)
+// This script only runs for the data pages listed in run_worker_first (landfills, transfer stations,
+// bulk trash, trash pickup, recycling centers)
 // and for the cron. Each page view = at most one D1 read; responses carry a 30-minute cache.
-import { refreshTceq, refreshLmop, meta, setMeta } from './sources.js';
+import { refreshTceq, refreshLmop, refreshMd, refreshAz, meta, setMeta } from './sources.js';
 import { renderFacility, renderHub, renderNational, matchLmop } from './render.js';
+import { renderServices } from './services.js';
+import { STATE_ORDER, STATES } from './states.js';
 
 // Bump when the page template changes, so the next cron re-renders every page once.
-const RENDER_VERSION = '2026-12-15.10';
+const RENDER_VERSION = '2026-12-15.20';
 const DAY = 864e5;
 
 export default {
@@ -39,21 +42,30 @@ export default {
 
   async scheduled(event, env, ctx) {
     const now = new Date(event.scheduledTime || Date.now());
-    const m = Object.fromEntries((await env.DB.prepare("SELECT k, v FROM meta WHERE k IN ('tceq:checked','lmop:checked','render:ver','tceq:at')").all()).results.map((r) => [r.k, r.v]));
+    const m = Object.fromEntries((await env.DB.prepare("SELECT k, v FROM meta WHERE k IN ('tceq:checked','lmop:checked','md:checked','az:checked','render:ver','tceq:at')").all()).results.map((r) => [r.k, r.v]));
     const since = (k) => (m[k] ? now - new Date(m[k]) : Infinity);
     const dow = now.getUTCDay(); // TCEQ refreshes its file on Friday mornings (Central time)
     let changed = false;
 
+    // One source per run at most, so each cron run stays small on the shared plan.
     // 1) TCEQ: Fri/Sat once a day, otherwise at most weekly. Conditional GET, so usually a 304.
     if (since('tceq:checked') > 7 * DAY || ((dow === 5 || dow === 6) && since('tceq:checked') > 20 * 3600e3)) {
       changed = (await step(env, now, 'tceq', refreshTceq)) || changed;
       await setMeta(env, 'tceq:checked', now.toISOString()).run();
+    } else if (since('md:checked') > 7 * DAY) {
+      // 2) Maryland MDE permit list: weekly; nothing is written unless the list changed.
+      changed = (await step(env, now, 'md', refreshMd)) || changed;
+      await setMeta(env, 'md:checked', now.toISOString()).run();
+    } else if (since('az:checked') > 7 * DAY) {
+      // 3) Arizona ADEQ landfill and transfer station layers: weekly, same rule.
+      changed = (await step(env, now, 'az', refreshAz)) || changed;
+      await setMeta(env, 'az:checked', now.toISOString()).run();
     } else if (since('lmop:checked') > 30 * DAY && m['tceq:at']) {
-      // 2) EPA LMOP: monthly, never in the same run as a TCEQ import (keeps CPU per run low).
+      // 4) EPA LMOP: monthly.
       changed = (await step(env, now, 'lmop', refreshLmop)) || changed;
       await setMeta(env, 'lmop:checked', now.toISOString()).run();
     }
-    // 3) Re-render only when data or the template changed.
+    // Re-render only when data or the template changed.
     if (m['tceq:at'] || changed) {
       if (changed || m['render:ver'] !== RENDER_VERSION) {
         const ok = await step(env, now, 'render', renderAll, true);
@@ -78,13 +90,26 @@ async function step(env, now, source, fn, okIsTrue = false) {
 }
 
 async function renderAll(env, now) {
-  const all = (await env.DB.prepare("SELECT * FROM facilities WHERE state='TX'").all()).results;
-  const lm = (await env.DB.prepare("SELECT * FROM lmop WHERE state='TX'").all()).results;
-  const metaObj = { tceqAt: await meta(env, 'tceq:at') || now.toISOString() };
-  const out = [];
-  for (const f of all) out.push(renderFacility(f, all, f.kind === 'landfill' ? matchLmop(f, lm) : null, metaObj));
-  const lfs = all.filter((f) => f.kind === 'landfill');
-  out.push(renderHub('landfill', lfs, metaObj), renderHub('transfer', all.filter((f) => f.kind !== 'landfill'), metaObj), renderNational(metaObj, lfs.length));
+  const allRows = (await env.DB.prepare('SELECT * FROM facilities').all()).results;
+  const lmAll = (await env.DB.prepare("SELECT * FROM lmop WHERE state IN ('TX','MD','AZ')").all()).results;
+  const at = {};
+  for (const st of STATE_ORDER) at[st] = (await meta(env, STATES[st].atKey)) || now.toISOString();
+  const metaObj = { at };
+  const out = []; const counts = {};
+  for (const st of STATE_ORDER) {
+    const all = allRows.filter((f) => f.state === st);
+    if (!all.length) continue;
+    const lm = lmAll.filter((l) => l.state === st);
+    for (const f of all) out.push(renderFacility(f, all, f.kind === 'landfill' ? matchLmop(f, lm) : null, metaObj));
+    const lfs = all.filter((f) => f.kind === 'landfill'); const ts = all.filter((f) => f.kind !== 'landfill');
+    counts[st] = { landfill: lfs.length, transfer: ts.length };
+    out.push(renderHub(st, 'landfill', lfs, metaObj));
+    if (ts.length) out.push(renderHub(st, 'transfer', ts, metaObj));
+  }
+  out.push(renderNational('landfill', counts), renderNational('transfer', counts), ...renderServices());
+  { const seen = new Set(); for (let i = out.length - 1; i >= 0; i--) { if (seen.has(out[i].path)) out.splice(i, 1); else seen.add(out[i].path); } } // later entries (service pages) win on a path clash
+  const idx = out.filter((p) => p.indexable).map((p) => p.path);
+  await setMeta(env, 'index:ready', JSON.stringify(idx)).run();
 
   const old = new Map((await env.DB.prepare('SELECT path, hash FROM pages').all()).results.map((r) => [r.path, r.hash]));
   const stmts = []; const ts = now.toISOString();

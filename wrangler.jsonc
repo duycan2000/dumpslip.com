@@ -11,15 +11,15 @@
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/landfills", "/landfills/*", "/transfer-stations", "/transfer-stations/*"]
+    "run_worker_first": ["/landfills", "/landfills/*", "/transfer-stations", "/transfer-stations/*", "/bulk-trash", "/bulk-trash/*", "/trash-pickup", "/trash-pickup/*", "/recycling-centers", "/recycling-centers/*"]
   },
   "d1_databases": [
     { "binding": "DB", "database_name": "dumpslip", "database_id": "c93b5772-4242-4067-8f27-a1fcbeb7d2a4" }
   ],
-  // Build step: fetch the licensed images listed in src/curated.js and write WebP files to public/img/f/.
+  // Build step: fetch the licensed images listed in src/curated.js and src/images_mdaz.js and write WebP files to public/img/f/.
   // Runs before every deploy; a failed image never fails the deploy (see public/img/f/_status.json).
   "build": { "command": "node scripts/fetch_images.mjs" },
-  "triggers": { "crons": ["30 15 * * *"] },
+  "triggers": { "crons": ["*/10 * * * *"] },
   // Cron runs may need more CPU for parsing the source files; billed only for CPU used.
   "limits": { "cpu_ms": 120000 },
   "observability": { "enabled": false },
