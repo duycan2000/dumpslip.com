@@ -3,12 +3,14 @@
 // bulk trash, trash pickup, recycling centers)
 // and for the cron. Each page view = at most one D1 read; responses carry a 30-minute cache.
 import { refreshTceq, refreshLmop, refreshMd, refreshAz, meta, setMeta } from './sources.js';
-import { renderFacility, renderHub, renderNational, matchLmop } from './render.js';
+import { renderFacility, renderHub, renderNational, matchLmop, kindPath, typeOf } from './render.js';
+import { curOf } from './curated.js';
+import { SERVICES } from './services_data.js';
 import { renderServices } from './services.js';
 import { STATE_ORDER, STATES } from './states.js';
 
 // Bump when the page template changes, so the next cron re-renders every page once.
-const RENDER_VERSION = '2026-12-16.1';
+const RENDER_VERSION = '2026-12-16.2';
 const DAY = 864e5;
 
 export default {
@@ -16,6 +18,7 @@ export default {
     const url = new URL(request.url);
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
     let path = url.pathname;
+    if (path === '/search-index.json') return searchIndex(env, ctx, url);
     if (!path.endsWith('/') && !path.includes('.')) return Response.redirect(url.origin + path + '/' + url.search, 301);
     const cache = caches.default;
     const key = new Request(url.origin + path + '?rv=' + RENDER_VERSION); // new render version = fresh cache
@@ -74,6 +77,29 @@ export default {
     }
   },
 };
+
+// Search index for the static /search/ page and the homepage search box. Built from the facilities
+// table on a cache miss (one D1 read of ~750 short rows), then held in the edge cache for a day.
+async function searchIndex(env, ctx, url) {
+  const key = new Request(url.origin + '/search-index.json?rv=' + RENDER_VERSION);
+  const hit = await caches.default.match(key);
+  if (hit) return hit;
+  const rows = (await env.DB.prepare('SELECT id, state, name, ptype, kind, slug, county, city, near_city, zip FROM facilities').all()).results;
+  const fix = (x) => String(x || '').replace(/\bMc([a-z])/g, (m, c) => 'Mc' + c.toUpperCase());
+  const tc = (x) => String(x || '').toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase());
+  const f = rows.map((r) => {
+    const t = typeOf(r) || {};
+    return [curOf(r).name || fix(r.name), t.short || (r.kind === 'landfill' ? 'Landfill' : 'Transfer station'), tc(r.city || r.near_city), r.county || '', r.state, String(r.zip || '').slice(0, 5), kindPath(r)];
+  });
+  const s = SERVICES.map((x) => [x.h1 || x.title, x.placeFull || x.place || '', x.state || '', x.path]);
+  const res = new Response(JSON.stringify({ f, s }), { headers: {
+    'content-type': 'application/json; charset=utf-8',
+    'cache-control': 'public, max-age=3600, s-maxage=86400',
+    'x-robots-tag': 'noindex, nofollow',
+  } });
+  ctx.waitUntil(caches.default.put(key, res.clone()));
+  return res;
+}
 
 async function step(env, now, source, fn, okIsTrue = false) {
   // Log the start first, so a run killed by a limit still leaves a trace.

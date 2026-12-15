@@ -885,7 +885,9 @@ export const CURATED_MDAZ = {
    "Mattress fee",
    "A fee schedule newer than the 2016 version"
   ],
-  "blocking": [],
+  "blocking": [
+   "Fees: the newest fee schedule the county posts is dated July 1, 2016, and we found no newer one. Call the landfill at (410) 996-6275 to confirm today’s rates before you go."
+  ],
   "faq": [
    [
     "Do I need safety gear at the Central Landfill?",
