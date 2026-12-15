@@ -26,26 +26,38 @@ function urls(name, srcW) {
   return list;
 }
 
+const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+// Polite to Wikimedia: one download at a time, a pause between files, back off on 429/5xx,
+// and check the bytes decode before using them (a cut-off download is retried).
 async function get(list) {
   let last;
   for (const u of list) {
-    for (let t = 0; t < 3; t++) {
+    for (let t = 0; t < 6; t++) {
       try {
         const r = await fetch(u, { headers: { 'user-agent': UA } });
-        if (r.ok) return Buffer.from(await r.arrayBuffer());
+        if (r.ok) {
+          const buf = Buffer.from(await r.arrayBuffer());
+          const len = Number(r.headers.get('content-length') || 0);
+          if (len && buf.length !== len) throw new Error(`short read ${buf.length}/${len}`);
+          await sharp(buf).stats(); // throws if the file is truncated or not an image
+          return buf;
+        }
         last = `${r.status} ${u}`;
         if (r.status === 404 || r.status === 400) break;
+        const ra = Number(r.headers.get('retry-after'));
+        await sleep(ra > 0 ? Math.min(ra, 60) * 1000 : 3000 * 2 ** t);
+        continue;
       } catch (e) { last = `${e.message} ${u}`; }
-      await new Promise((ok) => setTimeout(ok, 1500 * (t + 1)));
+      await sleep(2000 * (t + 1));
     }
   }
   throw new Error(last);
 }
 
 async function webp(buf, w, h, maxKB) {
-  for (const q of [78, 72, 66, 60, 54, 48]) {
+  for (const q of [78, 72, 66, 60, 54, 48, 42, 36]) {
     const out = await sharp(buf).rotate().resize(w, h, { fit: 'cover', position: 'attention' }).webp({ quality: q, effort: 5 }).toBuffer();
-    if (out.length <= maxKB * 1024 || q === 48) return out;
+    if (out.length <= maxKB * 1024 || q === 36) return out;
   }
 }
 
@@ -63,12 +75,13 @@ async function worker() {
       await writeFile(new URL(im.slug + '-600.webp', OUT), await webp(buf, 600, 400, 60));
       if (first) await writeFile(new URL(im.slug + '-og.jpg', OUT), await sharp(buf).rotate().resize(1200, 630, { fit: 'cover', position: 'attention' }).jpeg({ quality: 78, mozjpeg: true }).toBuffer());
       status.ok.push({ id, slug: im.slug, kb: Math.round(big.length / 1024) });
+      await sleep(1200);
     } catch (e) {
       status.failed.push({ id, slug: im.slug, error: String(e.message || e).slice(0, 300) });
     }
   }
 }
-await Promise.all([worker(), worker(), worker()]);
+await worker();
 await writeFile(new URL('_status.json', OUT), JSON.stringify(status, null, 1));
 console.log(`images: ${status.ok.length} ok, ${status.failed.length} failed`);
 for (const f of status.failed) console.log('  failed', f.slug, f.error);
