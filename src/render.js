@@ -17,19 +17,19 @@ const art = (w) => (/^[aeiou]/i.test(w) ? 'an ' : 'a ') + w;
 const n0 = (x) => Number(x).toLocaleString('en-US', { maximumFractionDigits: 0 });
 
 export const TYPE = {
-  '1': { label: 'Municipal solid waste landfill', short: 'Type I landfill',
+  '1': { takes: 'Household and commercial trash', label: 'Municipal solid waste landfill', short: 'Type I landfill',
     what: 'a Type I landfill, the standard Texas landfill for municipal solid waste. It is built to take ordinary household and commercial trash.' },
-  '1AE': { label: 'Small arid-exempt landfill', short: 'Type I AE landfill',
+  '1AE': { takes: 'Household and commercial trash; small site in a dry area', label: 'Small arid-exempt landfill', short: 'Type I AE landfill',
     what: 'a Type I AE landfill: it takes the same household and commercial trash as a Type I landfill, but it is a small site in a dry area. Texas rules cap these units at under 20 tons a day on average, and the community must have no practical alternative.' },
-  '4': { label: 'Construction and brush landfill', short: 'Type IV landfill',
+  '4': { takes: 'Brush, construction and demolition debris, rubbish only', label: 'Construction and brush landfill', short: 'Type IV landfill',
     what: 'a Type IV landfill. Texas rules let it take only brush, construction or demolition debris, and rubbish. It may not take household garbage or anything that rots, such as food waste.' },
-  '4AE': { label: 'Small arid-exempt construction landfill', short: 'Type IV AE landfill',
+  '4AE': { takes: 'Brush and construction debris only; small site in a dry area', label: 'Small arid-exempt construction landfill', short: 'Type IV AE landfill',
     what: 'a Type IV AE landfill: it takes only brush, construction or demolition debris and rubbish, like a Type IV site, but it is a small unit in a dry area, capped at under 20 tons a day on average.' },
-  '5TS': { label: 'Transfer station', short: 'Transfer station (Type V)',
+  '5TS': { takes: 'Trash unloaded and hauled on to a landfill', label: 'Transfer station', short: 'Transfer station (Type V)',
     what: 'a transfer station. Trucks and the public unload trash here, and it is loaded into larger trailers and hauled to a landfill. It is a Type V processing facility under Texas rules, not a place where waste is buried.' },
-  '5LV': { label: 'Low-volume transfer station', short: 'Low-volume transfer station',
+  '5LV': { takes: 'Smaller transfer station; trash hauled on to a landfill', label: 'Low-volume transfer station', short: 'Low-volume transfer station',
     what: 'a low-volume transfer station. It works like a transfer station, collecting trash to haul to a landfill, but it handles a smaller daily amount and is authorized by a notice to TCEQ rather than a full permit.' },
-  '5CC': { label: 'Citizens’ collection station', short: 'Citizens’ collection station',
+  '5CC': { takes: 'Residents drop off household trash and bulky items', label: 'Citizens’ collection station', short: 'Citizens’ collection station',
     what: 'a citizens’ collection station: a drop-off site, usually run by a county or city, where residents bring household trash and bulky items in their own vehicles. The waste is then hauled to a landfill.' },
 };
 const ACCEPTS = {
@@ -186,7 +186,7 @@ export function renderHub(kind, list, meta) {
   const body = `${crumbs(trail)}
 <section class="phero"><div class="wrap"><div><h1>${esc(name)}</h1><p class="lede">${list.length} active sites across ${counties.length} counties, from the state’s own facility list (updated ${esc(fmtDate(meta.tceqAt))}). Pick a county to see each site’s type, address and nearby options.</p></div></div></section>
 <div class="wrap doc"><div class="body" style="grid-column:1/-1">
-<section id="types"><h2>Types of sites</h2><div class="scroll"><table class="tbl stack"><thead><tr><th>Type</th><th>Active sites</th><th>What it takes</th></tr></thead><tbody>${Object.entries(counts).map(([k, v]) => `<tr><td>${esc(TYPE[k].short)}</td><td class=n>${v}</td><td>${esc(TYPE[k].what.split('. ')[0].replace(/^an? /, ''))}</td></tr>`).join('')}</tbody></table></div></section>
+<section id="types"><h2>Types of sites</h2><div class="scroll"><table class="tbl stack"><thead><tr><th>Type</th><th>Active sites</th><th>What it takes</th></tr></thead><tbody>${Object.entries(counts).map(([k, v]) => `<tr><td>${esc(TYPE[k].short)}</td><td class=n>${v}</td><td>${esc(TYPE[k].takes)}</td></tr>`).join('')}</tbody></table></div></section>
 <section id="counties"><h2>By county</h2>${counties.map((c) => `<h3 id="${c.toLowerCase().replace(/[^a-z]+/g, '-')}">${esc(c)} County</h3><div class="near2">${byCounty.get(c).sort((p, q) => p.name.localeCompare(q.name)).map((f) => `<a href="${kindPath(f)}"><span><b>${esc(fixName(f.name))}</b><br><small>${esc(TYPE[f.ptype].short)}${f.addr1 || f.city ? ' · ' + esc([f.addr1, f.city].filter(Boolean).join(', ')) : ''}</small></span></a>`).join('')}</div>`).join('')}</section>
 <section id="faq"><h2>Questions</h2>${faqHtml(qa)}</section>
 <section id="sources"><h2>Sources</h2><ul class="src"><li><a href="${TCEQ_PAGE}" rel="nofollow">TCEQ municipal solid waste facility list</a>, file of ${esc(fmtDate(meta.tceqAt))}. Only sites with an issued authorization and active status are shown.</li><li>Site types: <a href="${RULES_330_5}" rel="nofollow">30 TAC §330.5</a>.</li></ul></section>
