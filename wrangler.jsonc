@@ -16,6 +16,9 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "dumpslip", "database_id": "c93b5772-4242-4067-8f27-a1fcbeb7d2a4" }
   ],
+  // Build step: fetch the licensed images listed in src/curated.js and write WebP files to public/img/f/.
+  // Runs before every deploy; a failed image never fails the deploy (see public/img/f/_status.json).
+  "build": { "command": "node scripts/fetch_images.mjs" },
   "triggers": { "crons": ["30 15 * * *"] },
   // Cron runs may need more CPU for parsing the source files; billed only for CPU used.
   "limits": { "cpu_ms": 120000 },

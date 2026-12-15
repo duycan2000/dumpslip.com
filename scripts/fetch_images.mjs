@@ -1,0 +1,74 @@
+// Build step (runs on Workers Builds before `wrangler deploy`, via "build" in wrangler.jsonc).
+// Downloads each licensed image listed in src/curated.js from Wikimedia Commons once per deploy and writes
+// pre-compressed static assets, so the Worker never touches images (no Cloudflare Images, no R2):
+//   public/img/f/<slug>.webp      up to 1200 px wide, 3:2, <=150 KB (first image of a page <=200 KB)
+//   public/img/f/<slug>-600.webp  600x400 for small screens (srcset)
+//   public/img/f/<slug>-og.jpg    1200x630, first image of each page only (og:image)
+// A failed download never fails the deploy; it is listed in public/img/f/_status.json.
+import { createHash } from 'node:crypto';
+import { mkdir, writeFile } from 'node:fs/promises';
+import sharp from 'sharp';
+import { CURATED } from '../src/curated.js';
+
+const OUT = new URL('../public/img/f/', import.meta.url);
+const UA = 'DumpSlipBuild/1.0 (https://dumpslip.com; static image build)';
+await mkdir(OUT, { recursive: true });
+
+function urls(name, srcW) {
+  const n = name.replace(/ /g, '_');
+  const h = createHash('md5').update(n).digest('hex');
+  const enc = encodeURIComponent(n).replace(/%28/g, '(').replace(/%29/g, ')');
+  const base = `https://upload.wikimedia.org/wikipedia/commons`;
+  const orig = `${base}/${h[0]}/${h.slice(0, 2)}/${enc}`;
+  const list = [];
+  if (srcW > 1280) list.push(`${base}/thumb/${h[0]}/${h.slice(0, 2)}/${enc}/1280px-${enc}`, `${base}/thumb/${h[0]}/${h.slice(0, 2)}/${enc}/1920px-${enc}`);
+  list.push(orig);
+  return list;
+}
+
+async function get(list) {
+  let last;
+  for (const u of list) {
+    for (let t = 0; t < 3; t++) {
+      try {
+        const r = await fetch(u, { headers: { 'user-agent': UA } });
+        if (r.ok) return Buffer.from(await r.arrayBuffer());
+        last = `${r.status} ${u}`;
+        if (r.status === 404 || r.status === 400) break;
+      } catch (e) { last = `${e.message} ${u}`; }
+      await new Promise((ok) => setTimeout(ok, 1500 * (t + 1)));
+    }
+  }
+  throw new Error(last);
+}
+
+async function webp(buf, w, h, maxKB) {
+  for (const q of [78, 72, 66, 60, 54, 48]) {
+    const out = await sharp(buf).rotate().resize(w, h, { fit: 'cover', position: 'attention' }).webp({ quality: q, effort: 5 }).toBuffer();
+    if (out.length <= maxKB * 1024 || q === 48) return out;
+  }
+}
+
+const jobs = [];
+for (const [id, c] of Object.entries(CURATED)) (c.images || []).forEach((im, i) => jobs.push({ id, im, first: i === 0 }));
+const status = { at: new Date().toISOString(), ok: [], failed: [] };
+let next = 0;
+async function worker() {
+  while (next < jobs.length) {
+    const { id, im, first } = jobs[next++];
+    try {
+      const buf = await get(urls(im.commons, im.srcW || 1280));
+      const big = await webp(buf, im.w, im.h, first ? 200 : 150);
+      await writeFile(new URL(im.slug + '.webp', OUT), big);
+      await writeFile(new URL(im.slug + '-600.webp', OUT), await webp(buf, 600, 400, 60));
+      if (first) await writeFile(new URL(im.slug + '-og.jpg', OUT), await sharp(buf).rotate().resize(1200, 630, { fit: 'cover', position: 'attention' }).jpeg({ quality: 78, mozjpeg: true }).toBuffer());
+      status.ok.push({ id, slug: im.slug, kb: Math.round(big.length / 1024) });
+    } catch (e) {
+      status.failed.push({ id, slug: im.slug, error: String(e.message || e).slice(0, 300) });
+    }
+  }
+}
+await Promise.all([worker(), worker(), worker()]);
+await writeFile(new URL('_status.json', OUT), JSON.stringify(status, null, 1));
+console.log(`images: ${status.ok.length} ok, ${status.failed.length} failed`);
+for (const f of status.failed) console.log('  failed', f.slug, f.error);
