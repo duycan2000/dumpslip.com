@@ -54,11 +54,18 @@ async function get(list) {
   throw new Error(last);
 }
 
+// Lower the quality first; if a busy photo is still too heavy, shrink it (same 3:2 shape, so the
+// width/height in the HTML still give the right aspect ratio).
 async function webp(buf, w, h, maxKB) {
-  for (const q of [78, 72, 66, 60, 54, 48, 42, 36]) {
-    const out = await sharp(buf).rotate().resize(w, h, { fit: 'cover', position: 'attention' }).webp({ quality: q, effort: 5 }).toBuffer();
-    if (out.length <= maxKB * 1024 || q === 36) return out;
+  let out;
+  for (const scale of [1, 0.8, 0.65, 0.5]) {
+    const sw = Math.round(w * scale), sh = Math.round(h * scale);
+    for (const q of [78, 70, 62, 54, 46]) {
+      out = await sharp(buf).rotate().resize(sw, sh, { fit: 'cover', position: 'attention' }).webp({ quality: q, effort: 5 }).toBuffer();
+      if (out.length <= maxKB * 1024) return out;
+    }
   }
+  return out;
 }
 
 const jobs = [];
