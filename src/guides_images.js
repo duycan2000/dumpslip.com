@@ -113,4 +113,59 @@ export const GUIDE_IMAGES = {
         'Corroded cables on an old, dirty car battery', 'Corrosion on an old battery. Wear gloves and keep it upright so acid does not leak.'],
     ],
   },
+  'how-to-dispose-of-tires': {
+    imgAfter: ['tire-shop', 'maryland'],
+    images: [
+      ['discarded-tires-pile-for-recycling', 'THE GREENING OF A JUNK PILE. THESE DISCARDED TIRES MIGHT HAVE ENDED UP LITTERING A FIELD OR POLLUTING A RIVER.... - NARA - 552074.jpg', 3000, 'Public domain', 'Kenneth Paik, U.S. EPA (National Archives)',
+        'Large pile of discarded car tires collected for recycling', 'A pile of scrap tires, photographed for the U.S. EPA. Loose tires dumped outdoors hold rainwater and breed mosquitoes.'],
+      ['old-tires-stacked-by-fence', 'Old tires stacked near a fence with grass growing on top.jpg', 6016, 'CC BY 2.0', 'Shixart1985',
+        'Old car tires stacked by a fence with grass growing on them', 'Old tires left stacked outside. A tire shop or a county tire drop-off can take them instead.'],
+      ['old-tires-in-truck-bed', 'Old tires and car parts sit in the back of a truck at a junkyard.jpg', 6016, 'CC BY 2.0', 'Shixart1985',
+        'Used tires and car parts loaded in the back of a pickup truck', 'Tires loaded for a trip to the dump. Many landfills charge per tire, and more for truck tires or tires on rims.'],
+    ],
+  },
+  'how-to-dispose-of-a-mattress': {
+    imgAfter: ['wrap-bed-bugs', 'recycling'],
+    images: [
+      ['discarded-mattress-by-trash-bin', 'Discarded mattress by trash bin (18822330575).jpg', 2592, 'CC BY 2.0', 'Eric Fischer',
+        'Old mattress leaning against a trash bin for pickup', 'A mattress set out by the trash. Most cities pick these up only on a bulk trash day or by appointment.'],
+      ['discarded-mattresses-pile', 'Discarded mattresses - geograph.org.uk - 6981901.jpg', 2048, 'CC BY-SA 2.0', 'Alan Hughes',
+        'Several discarded mattresses piled together outdoors', 'Discarded mattresses. Wrap one in plastic first if it may have bed bugs. Example photo from the UK.'],
+      ['mattress-dumped-near-river', 'Mattress near the Skykomish.jpg', 2048, 'CC BY 4.0', 'PinchyCC',
+        'Mattress illegally dumped in the woods near a river', 'A mattress dumped near a river in Washington State. Illegal dumping can bring a fine; use a drop-off instead.'],
+    ],
+  },
+  'how-to-dispose-of-paint': {
+    imgAfter: ['dry-latex', 'paintcare'],
+    images: [
+      ['used-paint-cans-after-renovation', 'Used paint cans after renovation of a small company building in Shibuya-ku.jpg', 3072, 'CC0', 'Syced',
+        'Used paint cans left over after a renovation job', 'Leftover cans after a paint job. Check the label first: latex and oil-based paint go to different places.'],
+      ['old-paint-cans-on-shelf', 'Paint cans three. (49212361717).jpg', 3880, 'CC0', 'Bernard Spragg. NZ',
+        'Three old, rusty paint cans with dried paint on the lids', 'Old paint cans. Dried-out latex paint can usually go in the trash with the lid off.'],
+      ['buckets-and-cans-of-paint', 'Buckets and cans of paint and lacquer in carpentry shop.jpg', 6016, 'CC BY 2.0', 'Shixart1985',
+        'Buckets and cans of paint and lacquer stored in a workshop', 'Paint and lacquer cans in a workshop. Oil-based paint and lacquer go to a household hazardous waste drop-off.'],
+    ],
+  },
+  'how-to-dispose-of-concrete': {
+    imgAfter: ['landfills', 'weight-dumpsters'],
+    images: [
+      ['pile-of-broken-concrete-rubble', 'Pile of Broken Concrete Block Rubble.jpg', 3072, 'CC0', 'Paul The Writer',
+        'Pile of broken concrete blocks and rubble from a demolition', 'Broken concrete block. Clean concrete with no trash mixed in is the cheapest load to get rid of.'],
+      ['concrete-crusher-at-recycling-yard', 'The McCloskey J45 - concrete crusher - geograph.org.uk - 6814930.jpg', 1024, 'CC BY-SA 2.0', 'Mr Ignavy',
+        'Mobile crusher turning broken concrete into recycled aggregate', 'A crusher at a recycling yard turns old concrete into gravel. Example photo from the UK.'],
+      ['concrete-demolition-debris', 'Alaskan Way Viaduct Demolition near Madison and Alaskan Way, April 2019 - 02.jpg', 2000, 'CC BY-SA 4.0', 'Kevin Ehlers',
+        'Concrete demolition debris being broken up by heavy equipment', 'Concrete demolition in Seattle. Large jobs go to a recycling yard or a landfill that takes construction debris.'],
+    ],
+  },
+  'how-to-dispose-of-yard-waste': {
+    imgAfter: ['composting', 'drop-off'],
+    images: [
+      ['yard-waste-leaves-in-paper-bags', 'Leaves in bags - Arlington, MA - 20201127 101933.jpg', 3951, 'CC0', 'Daderot',
+        'Fall leaves packed in paper yard waste bags at the curb', 'Leaves in paper yard waste bags at the curb. Many cities pick these up on a set yard waste day.'],
+      ['backyard-compost-pile', 'Compost pile.JPG', 3264, 'CC0', 'Ksd5',
+        'Backyard compost pile of grass clippings and leaves', 'A backyard compost pile. Grass, leaves and small trimmings break down into free soil.'],
+      ['mulch-piles-at-green-waste-site', 'Mulch piles - geograph.org.uk - 2872997.jpg', 1024, 'CC BY-SA 2.0', 'Stephen Craven',
+        'Piles of mulch made from ground-up yard waste at a green waste site', 'Mulch piles at a green waste site. Many drop-offs grind brush into mulch that residents can take home.'],
+    ],
+  },
 };

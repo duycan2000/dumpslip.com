@@ -9,8 +9,8 @@ MAP = {
  'dump-prices.html':'/dump-prices/', 'disposal.html':'/disposal/', 'guides.html':'/guides/',
  'about.html':'/about/', 'our-data.html':'/our-data/', 'contact.html':'/contact/',
  'privacy.html':'/privacy/', 'search.html':'/search/', 'county.html':'/landfills/texas/',
- 'money-city.html':'/junk-removal/', 'item-state.html':'/disposal/tires/texas/',
- 'article.html':'/guides/how-to-dispose-of-old-gasoline/', 'author.html':'/authors/',
+ 'money-city.html':'/junk-removal/', 'item-state.html':'/guides/how-to-dispose-of-tires/',
+ 'article.html':'/guides/how-to-dispose-of-old-gasoline/', 'author.html':'/authors/dumpslip-editorial-team/',
  'index.html':'/',
 }
 def fix(s):

@@ -232,7 +232,7 @@ footer a:hover{opacity:1;text-decoration:underline}
 <div class="field"><input id="q" name="q" type="search" autocomplete="off" placeholder="e.g. Travis County or 78745"><button class="btn" type="submit">Search</button></div>
 <p class="msg" id="msg" aria-live="polite"></p>
 </form>
-<div class="chips" aria-label="Popular items"><a href="/disposal/mattress/">Mattress</a><a href="/disposal/tires/">Tires</a><a href="/disposal/paint/">Paint</a><a href="/disposal/concrete/">Concrete</a><a href="/disposal/refrigerator/">Refrigerator</a><a href="/disposal/couch/">Couch</a><a href="/disposal/yard-waste/">Yard waste</a></div>
+<div class="chips" aria-label="Popular items"><a href="/guides/how-to-dispose-of-a-mattress/">Mattress</a><a href="/guides/how-to-dispose-of-tires/">Tires</a><a href="/guides/how-to-dispose-of-paint/">Paint</a><a href="/guides/how-to-dispose-of-concrete/">Concrete</a><a href="/guides/how-to-dispose-of-a-refrigerator/">Refrigerator</a><a href="/guides/how-to-get-rid-of-a-couch/">Couch</a><a href="/guides/how-to-dispose-of-yard-waste/">Yard waste</a></div>
 <div class="near"><span>Most searched today:</span><a href="/bulk-trash/phoenix-az/"><b>Phoenix bulk trash</b></a><a href="/landfills/texas/mccommas-bluff-landfill/"><b>McCommas Bluff Landfill</b></a><a href="/landfills/maryland/millersville-landfill/"><b>Millersville Landfill</b></a></div>
 </div>
 
@@ -244,12 +244,12 @@ footer a:hover{opacity:1;text-decoration:underline}
 <ul class="acc"><li>Furniture</li><li>Brush</li><li>Appliances</li><li>Drywall</li><li class="no">Paint</li><li class="no">Batteries</li></ul>
 <div class="tot"><span>Pickup load ≈</span><span>$32.00</span></div>
 <div class="barcode" aria-hidden="true"></div>
-<div class="foot"><span>Checked Dec 4, 2026</span><a href="/report/">Report a change</a></div>
+<div class="foot"><span>Checked Dec 4, 2026</span><a href="/contact/#report">Report a change</a></div>
 </aside>
 </div></section>
 
 <section class="sec" id="items"><div class="wrap">
-<div class="sechead"><div><h2>What are you getting rid of?</h2><p>Each item has its own rules. Pick one to see where it can go near you and what it usually costs.</p></div><a class="more" href="/disposal/">All 40 items →</a></div>
+<div class="sechead"><div><h2>What are you getting rid of?</h2><p>Each item has its own rules. Pick one to see where it can go near you and what it usually costs.</p></div><a class="more" href="/disposal/">All disposal guides →</a></div>
 <div class="items" id="itemgrid"></div>
 <p class="small mono" style="margin-top:10px">Fees are typical U.S. ranges shown as sample data.</p>
 </div></section>
@@ -315,7 +315,7 @@ footer a:hover{opacity:1;text-decoration:underline}
 
 <footer><div class="wrap">
 <div class="fcols">
-<div><h4>Find a site</h4><ul><li><a href="/landfills/">Landfills</a></li><li><a href="/transfer-stations/">Transfer stations</a></li><li><a href="/recycling-centers/">Recycling and drop-off</a></li><li><a href="/yard-waste/">Yard waste</a></li></ul></div>
+<div><h4>Find a site</h4><ul><li><a href="/landfills/">Landfills</a></li><li><a href="/transfer-stations/">Transfer stations</a></li><li><a href="/recycling-centers/">Recycling and drop-off</a></li><li><a href="/guides/how-to-dispose-of-yard-waste/">Yard waste</a></li></ul></div>
 <div><h4>Pickup</h4><ul><li><a href="/bulk-trash/">Bulk trash</a></li><li><a href="/trash-pickup/">Pickup days by city</a></li><li><a href="/dump-prices/">Dump fees</a></li></ul></div>
 <div><h4>Guides</h4><ul><li><a href="/guides/how-to-dispose-of-old-gasoline/">Old gasoline</a></li><li><a href="/guides/where-to-recycle-batteries/">Batteries</a></li><li><a href="/guides/how-to-dispose-of-a-refrigerator/">Refrigerators</a></li></ul></div>
 <div><h4>About</h4><ul><li><a href="/about/">About DumpSlip</a></li><li><a href="/our-data/">Our data</a></li><li><a href="/contact/">Contact</a></li><li><a href="/privacy/">Privacy</a></li></ul></div>
@@ -334,7 +334,8 @@ setS(root.dataset.scheme||'light');
 $('#find').addEventListener('submit',e=>{e.preventDefault();const v=$('#q').value.trim();$('#msg').textContent=v?`Sample template: results for “${v}” would open here.`:'Type a city, county, ZIP or facility name.';});
 
 const items=[['Mattress','$10–$35','Most dumps take them for a per-item fee.',['Transfer','Bulk pickup']],['Tires','$3–$10 each','Rims off. Many sites cap at 4–10 per visit.',['Landfill','Tire recycler']],['Latex paint','Free–$5','Dry it out with kitty litter, or take cans to a paint drop-off.',['HHW','Paint store']],['Concrete and brick','$20–$45/ton','Clean loads cost less at a C&D or recycling yard.',['C&D yard']],['Refrigerator','$20–$50','Freon must be removed first, so a fee is common.',['Transfer','Scrap']],['Couch','$15–$40','Often free on your city’s bulk trash day.',['Bulk pickup','Transfer']],['Brush and leaves','$0–$25/ton','Yard waste sites turn it into mulch, often for free.',['Yard waste']],['Lithium batteries','Free','Never in the trash. Tape the ends and drop off.',['HHW','Retail']]];
-$('#itemgrid').innerHTML=items.map(([n,f,d,w])=>`<a href="/disposal/${n.toLowerCase().replace(/[^a-z]+/g,'-').replace(/-$/,'')}/"><b>${n}</b><span class="fee">${f}</span><small>${d}</small><span class="where">${w.map(x=>`<i>${x}</i>`).join('')}</span></a>`).join('');
+const GU={'Mattress':'how-to-dispose-of-a-mattress','Tires':'how-to-dispose-of-tires','Latex paint':'how-to-dispose-of-paint','Concrete and brick':'how-to-dispose-of-concrete','Refrigerator':'how-to-dispose-of-a-refrigerator','Couch':'how-to-get-rid-of-a-couch','Brush and leaves':'how-to-dispose-of-yard-waste','Lithium batteries':'how-to-dispose-of-lithium-batteries'};
+$('#itemgrid').innerHTML=items.map(([n,f,d,w])=>`<a href="${GU[n]?'/guides/'+GU[n]+'/':'/disposal/'}"><b>${n}</b><span class="fee">${f}</span><small>${d}</small><span class="where">${w.map(x=>`<i>${x}</i>`).join('')}</span></a>`).join('');
 
 const veh=[['Car trunk','≈ 0.1 ton',0.1],['SUV, seats down','≈ 0.2 ton',0.2],['Pickup truck','≈ 0.5 ton',0.5],['Pickup + trailer','≈ 1.2 tons',1.2]];
 let vi=2;
