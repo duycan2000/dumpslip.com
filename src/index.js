@@ -15,7 +15,7 @@ export default {
     let path = url.pathname;
     if (!path.endsWith('/') && !path.includes('.')) return Response.redirect(url.origin + path + '/' + url.search, 301);
     const cache = caches.default;
-    const key = new Request(url.origin + path);
+    const key = new Request(url.origin + path + '?rv=' + RENDER_VERSION); // new render version = fresh cache
     let res = await cache.match(key);
     if (res) return res;
     const row = await env.DB.prepare('SELECT html FROM pages WHERE path=?').bind(path).first();
@@ -25,7 +25,7 @@ export default {
     }
     res = new Response(row.html, { headers: {
       'content-type': 'text/html; charset=utf-8',
-      'cache-control': 'public, max-age=1800, s-maxage=21600',
+      'cache-control': 'public, max-age=1800, s-maxage=3600',
       'x-robots-tag': 'noindex, nofollow', // until launch
       'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin',
     } });
