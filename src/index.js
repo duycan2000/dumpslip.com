@@ -5,7 +5,7 @@ import { refreshTceq, refreshLmop, meta, setMeta } from './sources.js';
 import { renderFacility, renderHub, renderNational, matchLmop } from './render.js';
 
 // Bump when the page template changes, so the next cron re-renders every page once.
-const RENDER_VERSION = '2026-12-15.9';
+const RENDER_VERSION = '2026-12-15.10';
 const DAY = 864e5;
 
 export default {
