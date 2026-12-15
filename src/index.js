@@ -5,7 +5,7 @@ import { refreshTceq, refreshLmop, meta, setMeta } from './sources.js';
 import { renderFacility, renderHub, renderNational, matchLmop } from './render.js';
 
 // Bump when the page template changes, so the next cron re-renders every page once.
-const RENDER_VERSION = '2026-12-15.1';
+const RENDER_VERSION = '2026-12-15.2';
 const DAY = 864e5;
 
 export default {
@@ -44,7 +44,6 @@ export default {
     if (since('tceq:checked') > 7 * DAY || ((dow === 5 || dow === 6) && since('tceq:checked') > 20 * 3600e3)) {
       changed = (await step(env, now, 'tceq', refreshTceq)) || changed;
       await setMeta(env, 'tceq:checked', now.toISOString()).run();
-      if (changed) await setMeta(env, 'tceq:at', now.toISOString()).run();
     } else if (since('lmop:checked') > 30 * DAY && m['tceq:at']) {
       // 2) EPA LMOP: monthly, never in the same run as a TCEQ import (keeps CPU per run low).
       changed = (await step(env, now, 'lmop', refreshLmop)) || changed;

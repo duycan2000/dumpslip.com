@@ -19,7 +19,8 @@ const num = (v) => { const n = Number(v); return Number.isFinite(n) && n !== 0 ?
 const title = (s) => s && s === s.toUpperCase()
   ? s.toLowerCase().replace(/\b([a-z])/g, (m) => m.toUpperCase())
       .replace(/\b(Of|And|The|At|On|In|For)\b/g, (m) => m.toLowerCase()).replace(/^./, (m) => m.toUpperCase())
-      .replace(/\b(Tx|Llc|Lp|Inc|Rdf|Ntmwd|Usa|Msw|Ii|Iii|Iv)\b/gi, (m) => m.toUpperCase())
+      .replace(/\b(Tx|Llc|Lp|Inc|Rdf|Ntmwd|Usa|Msw|Ii|Iii|Iv|Ae)\b/gi, (m) => m.toUpperCase())
+      .replace(/\bMc([a-z])/g, (m, c) => 'Mc' + c.toUpperCase())
   : s;
 
 // Conditional GET: returns null when the source has not changed since last time.
@@ -73,8 +74,8 @@ export async function refreshTceq(env, now) {
     if (!id) continue;
     const f = {
       id: 'tx-' + id.toLowerCase(), state: 'TX', auth_id: id, program: clean(r[c.program]),
-      name: title(clean(r[c.name])), ptype, legal: clean(r[c.legal]), phys: clean(r[c.phys]),
-      rn: clean(r[c.rn]), county: title(clean(r[c.county])), region: clean(r[c.region]),
+      name: title(clean(r[c.name])), ptype, legal: clean(r[c.legal]), phys: title(clean(r[c.phys])),
+      rn: clean(r[c.rn]), county: title(clean(r[c.county])), region: title(clean(r[c.region])),
       addr1: title(clean(r[c.a1])), addr2: title(clean(r[c.a2])), city: title(clean(r[c.city])), zip: clean(r[c.zip]),
       near_txt: clean(r[c.near]), near_city: title(clean(r[c.ncity])), near_zip: clean(r[c.nzip]),
       lat: num(r[c.lat]), lon: num(r[c.lon]), kind,
@@ -107,6 +108,8 @@ export async function refreshTceq(env, now) {
   for (const id of old.keys()) stmts.push(env.DB.prepare('DELETE FROM facilities WHERE id=?').bind(id)); // closed or no longer active
   for (let i = 0; i < stmts.length; i += 80) await env.DB.batch(stmts.slice(i, i + 80));
   await saveValidators(env, 'tceq', got);
+  // The date the state last refreshed the file, for the pages' "data as of" line.
+  if (stmts.length) await setMeta(env, 'tceq:at', got.lm ? new Date(got.lm).toISOString() : now.toISOString()).run();
   return { changed: stmts.length, note: `${keep.length} active TX sites` };
 }
 
