@@ -1,0 +1,14 @@
+{
+  // DumpSlip (dumpslip.com). Step 1: static assets only, no Worker script,
+  // so page views do not use Worker requests or CPU on the shared $5 plan.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dumpslip",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "observability": { "enabled": false },
+  "preview_urls": false
+}
