@@ -10,6 +10,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
 import { CURATED } from '../src/curated.js';
 import { serviceImagesAll } from '../src/services.js';
+import { loadGuides, guideImagesAll } from './build_guides.mjs';
 
 const OUT = new URL('../public/img/f/', import.meta.url);
 const UA = 'DumpSlipBuild/1.0 (https://dumpslip.com; static image build)';
@@ -72,6 +73,7 @@ async function webp(buf, w, h, maxKB) {
 const jobs = [];
 for (const [id, c] of Object.entries(CURATED)) (c.images || []).forEach((im, i) => jobs.push({ id, im, first: i === 0 }));
 for (const [id, list] of serviceImagesAll()) list.forEach((im, i) => jobs.push({ id, im, first: i === 0 }));
+for (const [id, list] of guideImagesAll(await loadGuides())) list.forEach((im, i) => jobs.push({ id, im, first: i === 0 }));
 const status = { at: new Date().toISOString(), ok: [], failed: [] };
 let next = 0;
 async function worker() {
