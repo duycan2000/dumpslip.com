@@ -16,7 +16,7 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "dumpslip", "database_id": "c93b5772-4242-4067-8f27-a1fcbeb7d2a4" }
   ],
-  "triggers": { "crons": ["*/10 * * * *"] },
+  "triggers": { "crons": ["30 15 * * *"] },
   // Cron runs may need more CPU for parsing the source files; billed only for CPU used.
   "limits": { "cpu_ms": 120000 },
   "observability": { "enabled": false },
