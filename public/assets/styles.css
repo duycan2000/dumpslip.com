@@ -355,3 +355,11 @@ section > .fig:first-child{margin-top:0}
 
 /* logo */
 .brand .logo{height:34px;width:auto;display:block}@media(max-width:600px){.brand .logo{height:30px}}
+/* 2026-12-15 mobile fixes (DUY's Android screenshots) */
+/* 1) Menu: overflow on body made it the sticky header's scroll box, so the header scrolled away and page text showed above the menu. Lock only html, and pin the header while the menu is open. */
+html.lock{overflow:hidden;overscroll-behavior:none}
+html.lock body{overflow:visible}
+html.lock .top{position:fixed;top:0;left:0;right:0}
+/* 3) Breadcrumb: the mobile .wrap padding reset its top space; keep a gap under the header. */
+.crumbs.wrap{padding-top:22px}
+@media(max-width:600px){.crumbs.wrap{padding-top:20px}}
