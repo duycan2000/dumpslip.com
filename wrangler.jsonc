@@ -19,7 +19,7 @@
   // Build step: fetch the licensed images listed in src/curated.js and write WebP files to public/img/f/.
   // Runs before every deploy; a failed image never fails the deploy (see public/img/f/_status.json).
   "build": { "command": "node scripts/fetch_images.mjs" },
-  "triggers": { "crons": ["*/5 * * * *"] },
+  "triggers": { "crons": ["30 15 * * *"] },
   // Cron runs may need more CPU for parsing the source files; billed only for CPU used.
   "limits": { "cpu_ms": 120000 },
   "observability": { "enabled": false },
