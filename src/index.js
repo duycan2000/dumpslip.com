@@ -8,7 +8,7 @@ import { renderServices } from './services.js';
 import { STATE_ORDER, STATES } from './states.js';
 
 // Bump when the page template changes, so the next cron re-renders every page once.
-const RENDER_VERSION = '2026-12-15.20';
+const RENDER_VERSION = '2026-12-15.21';
 const DAY = 864e5;
 
 export default {
