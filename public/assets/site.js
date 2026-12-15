@@ -1,0 +1,51 @@
+{
+const root=document.documentElement,tc=document.getElementById('tc');
+const setS=s=>{root.dataset.scheme=s;document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));if(tc)tc.content=s==='dark'?'#131312':'#F4F2EC';try{localStorage.setItem('ds-scheme',s)}catch(e){}};
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>setS(b.dataset.s)));
+setS(root.dataset.scheme||'light');
+const links=[...document.querySelectorAll('.toc a[href^="#"]')];
+if(links.length&&'IntersectionObserver' in window){
+  const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
+  const tocObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.remove('on'));const a=map.get(e.target.id);if(a)a.classList.add('on')}})},{rootMargin:'-20% 0px -70% 0px'});
+  map.forEach((a,id)=>{const el=document.getElementById(id);if(el)tocObs.observe(el)});
+  links[0].classList.add('on');
+}
+document.querySelectorAll('form[data-demo]').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();const m=f.querySelector('.msg');if(m)m.textContent=f.dataset.demo}));
+}
+{
+const btn=document.querySelector('.mbtn'),nav=document.getElementById('mnav'),hdr=document.querySelector('.top');
+if(btn&&nav&&hdr){
+  const root=document.documentElement,lbl=btn.lastChild;
+  const isOpen=()=>nav.classList.contains('open');
+  /* the menu starts right under the header, wherever the header is, and grows from the button */
+  const place=()=>{const t=Math.max(0,Math.round(hdr.getBoundingClientRect().bottom)),b=btn.getBoundingClientRect();
+    nav.style.setProperty('--mtop',t+'px');nav.style.setProperty('--cx',Math.round(b.left+b.width/2)+'px');nav.style.setProperty('--cy',Math.round(b.top+b.height/2-t)+'px')};
+  const open=o=>{
+    if(o){place();void nav.offsetWidth}
+    btn.setAttribute('aria-expanded',o);if(lbl&&lbl.nodeType===3)lbl.textContent=o?'Close':'Menu';
+    nav.classList.toggle('open',o);root.classList.toggle('lock',o);nav.toggleAttribute('inert',!o);
+    if(o){setTimeout(()=>{const f=nav.querySelector('input');if(f&&matchMedia('(pointer:fine)').matches)f.focus()},350)}else btn.focus()};
+  nav.setAttribute('inert','');place();
+  btn.addEventListener('click',()=>open(!isOpen()));
+  document.addEventListener('keydown',e=>{
+    if(!isOpen())return;
+    if(e.key==='Escape'){open(false);return}
+    if(e.key==='Tab'){const f=[btn,...nav.querySelectorAll('a[href],button,input')].filter(x=>x.offsetParent!==null);const i=f.indexOf(document.activeElement);
+      if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}});
+  /* iPhone Safari ignores overflow:hidden for touch scrolling, so stop the page behind the menu from moving */
+  document.addEventListener('touchmove',e=>{if(isOpen()&&!nav.contains(e.target))e.preventDefault()},{passive:false});
+  nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>open(false)));
+  addEventListener('resize',()=>{if(isOpen())place()},{passive:true});
+  matchMedia('(min-width:961px)').addEventListener('change',e=>{if(e.matches&&isOpen())open(false)});
+}
+for(const t of document.querySelectorAll('table.stack')){const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>{if(!c.dataset.l)c.dataset.l=h[i]||''}))}
+const tocA=document.querySelector('.toc a.on');
+document.addEventListener('scroll',()=>{const a=document.querySelector('.toc a.on');if(a&&matchMedia('(max-width:960px)').matches){const ol=a.closest('ol');const x=a.offsetLeft-ol.clientWidth/2+a.clientWidth/2;if(Math.abs(ol.scrollLeft-x)>40)ol.scrollTo({left:x,behavior:'smooth'})}},{passive:true});
+document.querySelectorAll('[data-open-now]').forEach(el=>{
+  try{const h=JSON.parse(el.dataset.openNow);const d=new Date();const day=d.getDay();const m=d.getHours()*60+d.getMinutes();const t=h[day];
+    if(t&&m>=t[0]&&m<t[1]){el.textContent='Open now · until '+fmt(t[1]);el.className='pill ok'}else{let k=1;while(k<8&&!h[(day+k)%7])k++;const nx=h[(day+(t&&m<t[0]?0:k))%7];el.textContent='Closed now · opens '+(t&&m<t[0]?'today ':['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][(day+k)%7]+' ')+fmt(nx[0]);el.className='pill warn'}}catch(e){}
+  function fmt(x){const h=Math.floor(x/60),mm=x%60;return (h%12||12)+(mm?':'+String(mm).padStart(2,'0'):'')+(h<12?' AM':' PM')}
+});
+document.querySelectorAll('[data-print]').forEach(b=>b.addEventListener('click',()=>{try{window.print()}catch(e){}}));
+document.querySelectorAll('.filters').forEach(f=>f.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;f.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));const v=b.dataset.f;const list=document.getElementById(f.dataset.for);if(!list)return;let n=0;list.querySelectorAll('[data-t]').forEach(c=>{const show=v==='all'||c.dataset.t.split(' ').includes(v);c.hidden=!show;if(show)n++});const em=list.parentElement.querySelector('.empty');if(em)em.hidden=n>0}));
+}

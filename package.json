@@ -1,0 +1,11 @@
+{
+  "name": "dumpslip",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  },
+  "devDependencies": {
+    "wrangler": "^4"
+  }
+}

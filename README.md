@@ -7,3 +7,12 @@ US landfill, transfer station and bulk trash directory.
 - `public/templates/` holds the approved page templates (preview only).
 - Until launch: `robots.txt` disallows all and `_headers` sends `X-Robots-Tag: noindex`.
 - Resource rules: shared $5 Workers Paid plan. Keep CPU, requests, cron, D1 and KV use small; no extra paid services without asking.
+
+## Data pages (Texas)
+
+- `src/sources.js` reads the TCEQ municipal solid waste facility list (weekly, conditional GET) and the EPA LMOP landfill file (monthly) into D1 `dumpslip`. Only changed rows are written.
+- `src/render.js` pre-renders `/landfills/texas/…` and `/transfer-stations/texas/…` into the `pages` table, only when data or `RENDER_VERSION` change.
+- `src/index.js` serves those pages with one D1 read and a 30-minute cache. Everything else is static.
+- `src/curated.js` holds hand-checked hours, fees, licensed images and fixed slugs. A page counts as ready to index only with hours, fees and 3 licensed images.
+- `schema.sql` is the D1 schema. `scripts/make_shell.py` regenerates `src/shell.js` from the approved template.
+- No GitHub Actions: Cloudflare Workers Builds deploys on push to `main`.

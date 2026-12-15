@@ -1,14 +1,22 @@
 {
-  // DumpSlip (dumpslip.com). Step 1: static assets only, no Worker script,
-  // so page views do not use Worker requests or CPU on the shared $5 plan.
+  // DumpSlip (dumpslip.com). Static pages in ./public are served without running the Worker,
+  // so they use no Worker requests or CPU on the shared $5 plan. The Worker runs only for the
+  // data pages below and for one daily cron that is a single D1 read on most days.
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "dumpslip",
+  "main": "src/index.js",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./public",
+    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/landfills", "/landfills/*", "/transfer-stations", "/transfer-stations/*"]
   },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "dumpslip", "database_id": "c93b5772-4242-4067-8f27-a1fcbeb7d2a4" }
+  ],
+  "triggers": { "crons": ["*/10 * * * *"] },
   "observability": { "enabled": false },
   "preview_urls": false
 }
