@@ -12,6 +12,8 @@ import { CURATED } from '../src/curated.js';
 import { serviceImagesAll } from '../src/services.js';
 import { loadGuides, guideImagesAll } from './build_guides.mjs';
 import { pageImagesAll } from './build_pages.mjs';
+import { HUB_IMAGES } from '../src/images_hubs.js';
+import { imgFrom } from '../src/curated.js';
 
 const OUT = new URL('../public/img/f/', import.meta.url);
 const UA = 'DumpSlipBuild/1.0 (https://dumpslip.com; static image build)';
@@ -76,6 +78,7 @@ for (const [id, c] of Object.entries(CURATED)) (c.images || []).forEach((im, i) 
 for (const [id, list] of serviceImagesAll()) list.forEach((im, i) => jobs.push({ id, im, first: i === 0 }));
 for (const [id, list] of guideImagesAll(await loadGuides())) list.forEach((im, i) => jobs.push({ id, im, first: i === 0 }));
 for (const [id, list] of pageImagesAll()) list.forEach((im, i) => jobs.push({ id, im, first: i === 0 }));
+for (const [id, rows] of Object.entries(HUB_IMAGES)) rows.map(imgFrom).forEach((im, i) => jobs.push({ id: 'hub:' + id, im, first: i === 0 }));
 const status = { at: new Date().toISOString(), ok: [], failed: [] };
 let next = 0;
 async function worker() {

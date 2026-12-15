@@ -5,7 +5,7 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { CURATED } from '../src/curated.js';
 import { SERVICES } from '../src/services_data.js';
-import { page, esc, fmtDate } from '../src/render.js';
+import { page, esc, fmtDate, fig, hubImages, ogOf, ORIGIN } from '../src/render.js';
 import { loadGuides } from './build_guides.mjs';
 
 const PUB = new URL('../public/', import.meta.url);
@@ -134,6 +134,15 @@ async function guidesSec(guides) {
 </div></section>`;
 }
 
+// ---------- photos: 3 licensed Commons images (src/images_hubs.js), first one is the og:image ----------
+const HOME_IMGS = hubImages('/');
+need(HOME_IMGS.length >= 3, 'homepage needs 3 licensed photos');
+const photos = () => `<div class="photos">${HOME_IMGS.map((im) => fig(im)).join('')}</div>`;
+const PHOTO_CSS = `.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:28px 0 8px}
+.photos .fig{margin:0;max-width:none}.photos img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:var(--sunk);border:1.5px solid var(--line2)}
+.photos figcaption{font:12.5px/1.45 var(--mono);color:var(--mute);margin-top:6px}.photos .cr{display:block;font-size:11.5px;opacity:.85}
+@media (max-width:760px){.photos{grid-template-columns:1fr}}`;
+
 // ---------- where the data comes from ----------
 function trust() {
   const checked = Object.values(CURATED).filter((c) => (c.hours || []).length && (c.fees || []).length && !(c.blocking || []).length).length;
@@ -145,6 +154,7 @@ function trust() {
 <div><span class="big">${n(COUNTS.lmop)}</span><h3>Landfills in the EPA file</h3><p>The EPA Landfill Methane Outreach Program database adds size, status and gas data to our landfill pages.</p></div>
 <div><span class="big">${n(checked)}</span><h3>Sites checked by hand</h3><p>Hours and gate fees read from the operator’s own pages, with no open questions. Other pages say what is not confirmed and ask you to call first.</p></div>
 </div>
+${photos()}
 <div class="steps"><div><b>1 Public record</b>Name, address and permit from the state or EPA.</div><div><b>2 Operator site</b>Hours, fees and accepted items from the city, county or company.</div><div><b>3 Date stamp</b>Checked pages show the check date and their sources.</div><div><b>4 Your reports</b>Tell us what changed and we check it before we update the page.</div></div>
 </div></section>`;
 }
@@ -218,7 +228,10 @@ $('#est').innerHTML=rows.map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join('');$
     SEARCH: SEARCH_FORM('find'), NEAR: near, TICKET: ticket(), ITEMS: items(guides), FEE: feeHtml, STATES: states(), BULK: bulk(), GUIDES: await guidesSec(guides), TRUST: trust(), FAQ: faq, JS: js,
   };
   s = s.replace(/\{\{([A-Z]+)\}\}/g, (m, k) => { need(k in T, 'unknown token ' + k); return T[k]; });
-  s = s.replace('</style>\n<script>try', SEARCH_CSS + '\n</style>\n<script>try');
+  s = s.replace('</style>\n<script>try', SEARCH_CSS + '\n' + PHOTO_CSS + '\n</style>\n<script>try');
+  const og = ogOf(HOME_IMGS);
+  s = s.replace('<meta name="twitter:card" content="summary_large_image">', `<meta property="og:image" content="${ORIGIN + og.src}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${esc(og.alt)}">\n<meta name="twitter:card" content="summary_large_image">`);
+  need(s.includes('og:image'), 'og:image not added');
   need(!/sample|\{\{/i.test(s.replace(/<style>[\s\S]*?<\/style>/g, '')), 'leftover sample text or token');
   return s;
 }

@@ -4,7 +4,7 @@
 // step (scripts/fetch_images.mjs) downloads them to public/img/f/. Static pages: no Worker run, no D1 read.
 // Run: node scripts/build_guides.mjs   (then commit public/guides and public/authors)
 import { readdir, readFile, mkdir, writeFile } from 'node:fs/promises';
-import { page, crumbs, crumbLd, faqHtml, faqLd, fig, esc, fmtDate } from '../src/render.js';
+import { page, crumbs, crumbLd, faqHtml, faqLd, fig, esc, fmtDate, hubImages, ogOf, hubLd } from '../src/render.js';
 import { imgFrom } from '../src/curated.js';
 import { GUIDE_IMAGES } from '../src/guides_images.js';
 
@@ -73,11 +73,12 @@ function renderHub(all) {
   const path = '/guides/';
   const trail = [['Home', '/'], ['Guides', path]];
   const ld = [crumbLd(trail), { '@type': 'CollectionPage', name: 'Disposal guides', url: ORIGIN + path, hasPart: all.map((g) => ({ '@type': 'Article', headline: g.h1, url: `${ORIGIN}/guides/${g.slug}/` })) }];
-  const first = all[0]?.images?.[0] ? imgFrom(all[0].images[0]) : null;
+  const imgs = hubImages(path);
+  ld.push(hubLd('Disposal guides', path, imgs));
   const body = `${crumbs(trail)}
 <section class="phero solo"><div class="wrap"><div><h1>Disposal guides</h1><p class="lede">How to get rid of the things a dump or trash cart turns away, written from EPA, state and city rules, with sources on every page.</p></div></div></section>
-<div class="wrap" style="padding-block:clamp(28px,4vw,48px)"><div class="body"><div class="guides">${all.map((g, i) => `<a class="guide${i ? '' : ' lead'}" href="/guides/${g.slug}/"><span class="k">${esc(g.cat)}</span><b>${esc(g.h1)}</b><p>${esc(g.card)}</p><span class="r">Updated ${esc(fmtDate(g.updated))}</span></a>`).join('')}</div></div></div>`;
-  return page({ path, title: 'Disposal guides: how to get rid of anything | DumpSlip', desc: 'Step-by-step guides to disposing of tires, mattresses, paint, concrete, yard waste, batteries, appliances, fuel and more, with official sources.', robots: 'noindex', ld, body, image: first ? { src: first.src.replace(/\.webp$/, '-og.jpg'), alt: first.alt } : null });
+<div class="wrap" style="padding-block:clamp(28px,4vw,48px)"><div class="body">${imgs[0] ? fig(imgs[0], true) : ''}<div class="guides">${all.map((g, i) => `<a class="guide${i ? '' : ' lead'}" href="/guides/${g.slug}/"><span class="k">${esc(g.cat)}</span><b>${esc(g.h1)}</b><p>${esc(g.card)}</p><span class="r">Updated ${esc(fmtDate(g.updated))}</span></a>`).join('')}</div>${imgs.slice(1).map((im) => fig(im)).join('')}</div></div>`;
+  return page({ path, title: 'Disposal guides: how to get rid of anything | DumpSlip', desc: 'Step-by-step guides to disposing of tires, mattresses, paint, concrete, yard waste, batteries, appliances, fuel and more, with official sources.', robots: 'noindex', ld, body, image: ogOf(imgs) });
 }
 
 function renderTeam(all) {

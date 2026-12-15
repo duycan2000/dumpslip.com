@@ -8,9 +8,10 @@ import { curOf } from './curated.js';
 import { SERVICES } from './services_data.js';
 import { renderServices } from './services.js';
 import { STATE_ORDER, STATES } from './states.js';
+import { STATIC_PATHS } from './static_paths.js';
 
 // Bump when the page template changes, so the next cron re-renders every page once.
-const RENDER_VERSION = '2026-12-16.2';
+const RENDER_VERSION = '2026-12-16.3';
 const DAY = 864e5;
 
 export default {
@@ -34,7 +35,7 @@ export default {
     // a deploy and the next cron would pin the old page in the edge cache for an hour.
     const fresh = row.rv === RENDER_VERSION;
     res = new Response(row.html, { headers: {
-      'content-type': 'text/html; charset=utf-8',
+      'content-type': path.endsWith('.xml') ? 'application/xml; charset=utf-8' : 'text/html; charset=utf-8',
       'cache-control': fresh ? 'public, max-age=1800, s-maxage=3600' : 'public, max-age=60',
       'x-robots-tag': 'noindex, nofollow', // until launch
       'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin',
@@ -136,6 +137,10 @@ async function renderAll(env, now) {
   { const seen = new Set(); for (let i = out.length - 1; i >= 0; i--) { if (seen.has(out[i].path)) out.splice(i, 1); else seen.add(out[i].path); } } // later entries (service pages) win on a path clash
   const idx = out.filter((p) => p.indexable).map((p) => p.path);
   await setMeta(env, 'index:ready', JSON.stringify(idx)).run();
+  // /sitemap.xml: only pages that pass the index gate (data pages) or carry 3 photos (static pages).
+  // Stored like a page, so a crawl is one D1 read. robots.txt still blocks crawling until launch.
+  const urls = [...new Set([...STATIC_PATHS, ...idx])].sort();
+  out.push({ path: '/sitemap.xml', html: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>https://dumpslip.com${u}</loc></url>`).join('\n')}\n</urlset>\n` });
 
   const old = new Map((await env.DB.prepare('SELECT path, hash FROM pages').all()).results.map((r) => [r.path, r.hash]));
   const stmts = []; const ts = now.toISOString();

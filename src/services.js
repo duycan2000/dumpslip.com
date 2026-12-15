@@ -4,7 +4,8 @@
 import { SERVICES } from './services_data.js';
 import { IMAGES_MDAZ } from './images_mdaz.js';
 import { STATES } from './states.js';
-import { page, crumbs, crumbLd, faqHtml, faqLd, fig, esc, fmtDate } from './render.js';
+import { page, crumbs, crumbLd, faqHtml, faqLd, fig, esc, fmtDate, hubImages, ogOf, hubLd, hubReady } from './render.js';
+import { SERVICE_IMAGES_TX } from './images_hubs.js';
 import { imgFrom } from './curated.js';
 
 const KIND = {
@@ -14,7 +15,7 @@ const KIND = {
   'drop-off': { hub: '/landfills/maryland/', hubName: 'Maryland landfills', noun: 'drop-off centers' },
 };
 const linkify = (s) => esc(s);
-const imagesOf = (x) => (IMAGES_MDAZ[x.key] || []).map((a) => imgFrom(a));
+const imagesOf = (x) => (IMAGES_MDAZ[x.key] || SERVICE_IMAGES_TX[x.key] || []).map((a) => imgFrom(a));
 
 export const serviceImagesAll = () => SERVICES.map((x) => [x.key, imagesOf(x)]);
 
@@ -71,10 +72,11 @@ export function renderServiceHubs() {
   const out = [];
   const hub = (path, name, list, lede) => {
     const trail = path.split('/').filter(Boolean).length > 1 ? [['Home', '/'], ['Recycling and drop-off', '/recycling-centers/'], [name, path]] : [['Home', '/'], [name, path]];
+    const imgs = hubImages(path);
     const body = `${crumbs(trail)}
 <section class="phero"><div class="wrap"><div><h1>${esc(name)}</h1><p class="lede">${esc(lede)}</p></div></div></section>
-<div class="wrap doc"><div class="body" style="grid-column:1/-1"><section><h2>Places covered so far</h2><div class="near2">${list.map((x) => `<a href="${x.path}"><span><b>${esc(x.h1)}</b><br><small>${esc(x.placeFull || x.place)} · checked ${esc(fmtDate(x.checked))}</small></span></a>`).join('')}</div></section></div></div>`;
-    out.push({ path, indexable: false, html: page({ path, title: `${name} | DumpSlip`, desc: lede, robots: 'noindex', ld: [crumbLd(trail)], body }) });
+<div class="wrap doc"><div class="body" style="grid-column:1/-1">${imgs[0] ? fig(imgs[0], true) : ''}<section><h2>Places covered so far</h2><div class="near2">${list.map((x) => `<a href="${x.path}"><span><b>${esc(x.h1)}</b><br><small>${esc(x.placeFull || x.place)} · checked ${esc(fmtDate(x.checked))}</small></span></a>`).join('')}</div>${imgs.slice(1).map((im) => fig(im)).join('')}</section></div></div>`;
+    out.push({ path, indexable: hubReady(imgs), html: page({ path, title: `${name} | DumpSlip`, desc: lede, robots: 'noindex', ld: [crumbLd(trail), hubLd(name, path, imgs)], body, image: ogOf(imgs) }) });
   };
   hub('/bulk-trash/', 'Bulk trash pickup by city', SERVICES.filter((x) => x.kind === 'bulk-trash'), 'How each city or county collects couches, mattresses and branches: schedules, limits and what to do instead.');
   hub('/trash-pickup/', 'Trash pickup days by place', SERVICES.filter((x) => x.kind === 'trash-pickup'), 'Pickup days, holiday changes and set-out rules, from each city or county’s own pages.');

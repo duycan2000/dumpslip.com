@@ -503,7 +503,7 @@ export const CURATED_MDAZ = {
     "Closed"
    ]
   ],
-  "hoursNote": "Closed New Year's Day, Martin Luther King Jr. Day, Memorial Day, Juneteenth, Independence Day, Labor Day, Thanksgiving and Christmas. When a holiday falls on a Saturday, the landfill also closes the Friday before.",
+  "hoursNote": "Closed New Year's Day, Martin Luther King Jr. Day, Memorial Day, Juneteenth, Independence Day, Labor Day, Thanksgiving and Christmas. When a holiday falls on a Saturday, the landfill also closes the Friday before. The next-door convenience center keeps different hours (7:30 AM to 3:30 PM).",
   "fees": [
    [
     "Resident household trash (car, SUV, van, pickup under 3/4 ton)",
@@ -514,7 +514,7 @@ export const CURATED_MDAZ = {
     "$90.00 per ton"
    ],
    [
-    "Minimum charge at the landfill",
+    "Minimum charge (trailers, larger pickups, commercial loads)",
     "$10.00"
    ],
    [
@@ -534,7 +534,7 @@ export const CURATED_MDAZ = {
     "Free, one pickup or trailer load per property per year"
    ]
   ],
-  "feesNote": "FY2027 rate effective July 1, 2026. The county's FY2026 memo had listed $90 per ton as proposed for this date. The memo says commercial tire service ends July 1, 2026.",
+  "feesNote": "The landfill page lists a standard rate of $90 per ton effective July 1, 2026, which matches the FY2027 rate the county proposed in its FY2026 memo. A leftover line on the same page still says $85 per ton, which was the FY2026 rate. The $10 minimum comes from the FY2026 memo and the landfill page; the county has not published FY2027 wood and metal rates, so those lines are the FY2026 rates.",
   "payment": "Cash, credit card or county account. Checks and American Express are not accepted. Card payments place a temporary hold based on gross weight that settles in 2 to 5 business days.",
   "accepts": [
    "Municipal solid waste",
@@ -560,13 +560,11 @@ export const CURATED_MDAZ = {
    "Plastic bags of yard waste"
   ],
   "notFound": [
-   "Household hazardous waste event dates (flyers only)"
+   "Household hazardous waste event dates (flyers only)",
+   "FY2027 rates for recyclable wood and metal (FY2026 rates shown)",
+   "a separate street address for the landfill on the county facility list, which groups it with the convenience center at 3501 Brown Station Road; the state permit list uses 3500 Brown Station Rd"
   ],
-  "blocking": [
-   "Address: the MDE permit list gives 3500 Brown Station Rd, the landfill page gives 11611 White House Road, Upper Marlboro 20772, and the county facility list places the landfill at 3501 Brown Station Road with the convenience center.",
-   "Hours: the landfill page gives 8:00 AM to 3:30 PM (hand-unloaded) and 8:00 AM to 4:00 PM (dump vehicles); the county facility list gives 7:30 AM to 3:30 PM Monday to Saturday.",
-   "Rate: the landfill page lists $90 per ton effective July 1, 2026, and in the same section still shows $85 per ton with a $10 minimum for trailers and commercial loads (the FY2026 rate)."
-  ],
+  "blocking": [],
   "faq": [
    [
     "Do Prince George's County residents pay to drop off trash?",
@@ -611,6 +609,10 @@ export const CURATED_MDAZ = {
    [
     "Waste & Recycling Facilities",
     "https://www.princegeorgescountymd.gov/departments-offices/environment/waste-recycling/facilities"
+   ],
+   [
+    "Prince George's County staff directory: Brown Station Road Sanitary Landfill",
+    "https://www.princegeorgescountymd.gov/staff-directory/environment/sustainable-waste-management-division/brown-station-road-sanitary-landfill"
    ]
   ],
   "slug": "prince-georges-county-landfill"
@@ -999,8 +1001,8 @@ export const CURATED_MDAZ = {
     "$15.79 per ton"
    ],
    [
-    "Refrigerant appliance (fridge, freezer, AC unit, water cooler)",
-    "$25.00 per unit"
+    "Refrigerant appliance brought to the landfill (fridge, freezer, AC unit, water cooler)",
+    "$25.00 per unit (2026)"
    ],
    [
     "Car or truck tires from Glendale residents, off the rim",
@@ -1011,7 +1013,7 @@ export const CURATED_MDAZ = {
     "Free"
    ]
   ],
-  "feesNote": "Rates adopted May 13, 2025 (Resolution R25-36) and effective January 1, 2026. The gate rate is a $52.00 base plus an environmental fee and the $0.58 ADEQ fee. Scheduled increases: $57.58 per ton in 2027, $60.58 per ton in 2028, $62.58 per ton in 2029 and $65.58 per ton in 2030.",
+  "feesNote": "Rates adopted May 13, 2025 (Resolution R25-36) and effective January 1, 2026. The gate rate is a $52.00 base plus an environmental fee and the $0.58 ADEQ fee. Scheduled increases: $57.58 per ton in 2027, $60.58 per ton in 2028, $62.58 per ton in 2029 and $65.58 per ton in 2030. The refrigerant fee rises to $27.00 per unit in 2027. If you have the city pick up a refrigerator instead, call Customer Service at (623) 930-2660 to schedule it; the same $25 fee goes on your water bill.",
   "payment": "Debit or credit card only",
   "accepts": [
    "Household and commercial trash (non-liquid)",
@@ -1045,9 +1047,7 @@ export const CURATED_MDAZ = {
    "Specific holiday closure dates",
    "Year the landfill opened and its acreage"
   ],
-  "blocking": [
-   "The landfill page lists a $25 per-unit fee for refrigerant appliances brought to the landfill, while the city HHW page says refrigerators must be scheduled for pickup through Customer Service with the $25 fee added to the water bill. Both may apply depending on drop-off versus pickup."
-  ],
+  "blocking": [],
   "faq": [
    [
     "Is the Glendale landfill free for residents?",
@@ -1114,10 +1114,11 @@ export const CURATED_MDAZ = {
    "Payment methods",
    "Accepted and not accepted items",
    "ZIP code",
-   "Confirmation from any official source that Yuma residents use this landfill rather than Copper Mountain"
+   "Confirmation from any official source that Yuma residents use this landfill rather than Copper Mountain",
+   "Any second phone number from an official source"
   ],
   "blocking": [
-   "ADEQ lists the phone as (928) 782-1015; a third-party directory lists (928) 341-9300. No official page from the operator confirms either."
+   "No official source (ADEQ, Yuma County, City of Yuma) gives hours, fees, accepted items or whether the public may unload here, and the private operator has no official website that could be found."
   ],
   "faq": [
    [
@@ -1220,10 +1221,18 @@ export const CURATED_MDAZ = {
    [
     "Large animal carcass",
     "$120.00 per ton, $78.00 minimum"
+   ],
+   [
+    "Clean green waste",
+    "$30.50 per ton"
+   ],
+   [
+    "Tires from businesses (no mixed or off-road tires)",
+    "$150.00 per ton"
    ]
   ],
-  "feesNote": "Rates as posted on the city's residential self-hauler rates page; no effective date is shown. Tire and appliance fees are added to the load fee.",
-  "payment": "Credit or debit card (Visa, Mastercard, Discover), tap or Apple Pay only",
+  "feesNote": "Rates from the City of Tucson FY2027 disposal fee schedule, effective July 1, 2026, which match the self-hauler rates page. Loads over 2,000 pounds are charged at the commercial per-ton rate. Tire and appliance fees are added to the load fee. The $78 special-handling minimum is from the self-hauler page.",
+  "payment": "Credit or debit card (Visa, Mastercard, Discover), tap or Apple Pay only. Large loads may need a deposit, taken as a temporary hold on your card based on 40% of the inbound weight and released when you weigh out.",
   "accepts": [
    "Green waste and yard trimmings",
    "Wooden pallets",
@@ -1250,13 +1259,10 @@ export const CURATED_MDAZ = {
    "Waste oil"
   ],
   "notFound": [
-   "Effective date of the posted rates",
    "Separate mattress fee",
    "City resident discount"
   ],
-  "blocking": [
-   "The rates page says payment is by card or Apple Pay only, yet also refers to deposits on cash commercial loads. Whether cash is taken is unclear."
-  ],
+  "blocking": [],
   "faq": [
    [
     "How much does it cost to dump a pickup load at Los Reales?",
@@ -1264,7 +1270,7 @@ export const CURATED_MDAZ = {
    ],
    [
     "Does Los Reales take cash?",
-    "The city lists only cards, tap and Apple Pay as payment methods. Plan to pay by card."
+    "No. The city lists only cards, tap and Apple Pay. Large loads get a temporary card hold based on their weight."
    ],
    [
     "Can I bring tires to Los Reales?",
@@ -1301,6 +1307,10 @@ export const CURATED_MDAZ = {
    [
     "ADEQ active MSW landfill list (legacy)",
     "https://legacy.azdeq.gov/environ/waste/solid/active.html"
+   ],
+   [
+    "City of Tucson: FY2027 disposal fees (effective July 1, 2026)",
+    "https://www.tucsonaz.gov/files/sharedassets/public/v/1/esd/documents/fy-2027-disposal-fees.pdf"
    ]
   ],
   "slug": "los-reales-landfill"
@@ -1550,7 +1560,7 @@ export const CURATED_MDAZ = {
   "hoursNote": "Sunday is not listed as an open day. Closed Christmas Day (December 25, 2026) and New Year's Day (January 1, 2027).",
   "fees": [
    [
-    "City resident, minimum per load",
+    "City residential customer with a current trash account, minimum per load",
     "$10.00"
    ],
    [
@@ -1598,7 +1608,7 @@ export const CURATED_MDAZ = {
     "$0.58 per ton"
    ]
   ],
-  "feesNote": "From the FY 2026-2027 Adopted Consolidated Fee Schedule, effective August 1, 2026.",
+  "feesNote": "From the FY 2026-2027 Adopted Consolidated Fee Schedule, effective August 1, 2026. The city's landfill rules page still says disposal is free for city residents with proof of residence; the adopted schedule, which is newer and dated, lists a $10 minimum per load for city residential customers, so plan to pay at least that.",
   "payment": "Cash, check, Visa or Mastercard",
   "accepts": [
    "Household trash",
@@ -1618,15 +1628,14 @@ export const CURATED_MDAZ = {
   "notFound": [
    "Mattress fee",
    "Yard waste and C&D fee lines",
-   "Holiday closures other than Christmas and New Year's Day"
+   "Holiday closures other than Christmas and New Year's Day",
+   "Whether the $22 under-2,000 lb load rate in the City column applies to residents or only to city commercial accounts"
   ],
-  "blocking": [
-   "The landfill rules page says disposal is free for city residents with proof of residence, while the FY 2026-2027 fee schedule lists city residential customers at a $10.00 minimum, $22.00 for loads under 2,000 lbs and $38.50 per ton above that."
-  ],
+  "blocking": [],
   "faq": [
    [
     "Is the Casa Grande landfill free for residents?",
-    "The landfill page says city residents dispose free with proof of residence, but the adopted fee schedule lists resident rates starting at $10 to $22 per load. Call (520) 421-8628 to confirm before you go."
+    "Not fully. The city's adopted FY 2026-27 fee schedule charges city residential trash customers a $10 minimum per load, though an older landfill rules page still says residents dump free. Bring your utility bill and driver's license, and call (520) 421-8628 if unsure."
    ],
    [
     "Where do I take tires in Casa Grande?",

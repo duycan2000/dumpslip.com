@@ -1,5 +1,6 @@
 import { HEADER, FOOTER } from './shell.js';
-import { CURATED, SLUGS, curOf } from './curated.js';
+import { CURATED, SLUGS, curOf, imgFrom } from './curated.js';
+import { HUB_IMAGES } from './images_hubs.js';
 import { STATES, STATE_ORDER, tzLabel } from './states.js';
 
 export const ORIGIN = 'https://dumpslip.com';
@@ -98,6 +99,13 @@ function addr(f, o) {
   const city = f.city || f.near_city;
   return { street, city, line: [street, [city, st, f.zip || f.near_zip].filter(Boolean).join(' ')].filter(Boolean).join(', ') };
 }
+
+// Hub pages: 3 licensed photos each (src/images_hubs.js), the first one also used as og:image.
+export const hubImages = (path) => (HUB_IMAGES[path] || []).map((a) => imgFrom(a));
+export const ogOf = (imgs) => (imgs[0] ? { src: imgs[0].src.replace(/\.webp$/, '-og.jpg'), alt: imgs[0].alt } : null);
+export const hubLd = (name, path, imgs) => ({ '@type': 'CollectionPage', name, url: ORIGIN + path, ...(imgs.length ? { image: imgs.map((im) => ({ '@type': 'ImageObject', contentUrl: ORIGIN + im.src, caption: im.alt, license: im.licenseUrl, creditText: im.credit, acquireLicensePage: im.page })) } : {}) });
+// Hubs are indexable once they carry 3 licensed photos (DUY's rule for every page).
+export const hubReady = (imgs) => imgs.length >= 3;
 
 export { page, crumbs, crumbLd, faqHtml, faqLd, fig, esc, fmtDate };
 
@@ -204,16 +212,18 @@ export function renderHub(st, kind, list, meta) {
     ...(st === 'TX' ? [['What is a citizens’ collection station?', 'A drop-off site, usually run by a county or city, where residents bring household trash in their own vehicles.']] : []),
     [`How many are there in ${S.name}?`, `The ${S.reg} data of ${at} shows ${list.length} active sites: ${Object.entries(counts).map(([k, v]) => `${v} ${S.types[k].short.toLowerCase()}${/s$/.test(S.types[k].short) ? '' : 's'}`).join(', ')}.`],
   ];
+  const imgs = hubImages(path);
   const otherHub = isLf ? [`/transfer-stations/${S.slug}/`, `${S.name} transfer stations`] : [`/landfills/${S.slug}/`, `${S.name} landfills`];
   const body = `${crumbs(trail)}
 <section class="phero"><div class="wrap"><div><h1>${esc(name)}</h1><p class="lede">${list.length} active sites across ${counties.length} counties, from the ${esc(S.list[0])} (data of ${esc(at)}). Pick a county to see each site’s type, address and nearby options.</p></div></div></section>
 <div class="wrap doc"><div class="body" style="grid-column:1/-1">
-<section id="types"><h2>Types of sites</h2><div class="scroll"><table class="tbl stack"><thead><tr><th>Type</th><th>Active sites</th><th>What it takes</th></tr></thead><tbody>${Object.entries(counts).map(([k, v]) => `<tr><td>${esc(S.types[k].short)}</td><td class=n>${v}</td><td>${esc(S.types[k].takes)}</td></tr>`).join('')}</tbody></table></div><p style="margin-top:12px">Also see <a href="${otherHub[0]}">${esc(otherHub[1])}</a>.</p></section>
+${imgs[0] ? fig(imgs[0], true) : ''}
+<section id="types"><h2>Types of sites</h2><div class="scroll"><table class="tbl stack"><thead><tr><th>Type</th><th>Active sites</th><th>What it takes</th></tr></thead><tbody>${Object.entries(counts).map(([k, v]) => `<tr><td>${esc(S.types[k].short)}</td><td class=n>${v}</td><td>${esc(S.types[k].takes)}</td></tr>`).join('')}</tbody></table></div><p style="margin-top:12px">Also see <a href="${otherHub[0]}">${esc(otherHub[1])}</a>.</p>${imgs[1] ? fig(imgs[1]) : ''}</section>
 <section id="counties"><h2>By county</h2>${counties.map((c) => `<h3 id="${String(c).toLowerCase().replace(/[^a-z]+/g, '-')}">${esc(c)} County</h3><div class="near2">${byCounty.get(c).sort((p, q) => p.name.localeCompare(q.name)).map((f) => `<a href="${kindPath(f)}"><span><b>${esc(fixName(f.name))}</b><br><small>${esc(S.types[f.ptype].short)}${f.addr1 || f.city ? ' · ' + esc([f.addr1, f.city].filter(Boolean).join(', ')) : ''}</small></span></a>`).join('')}</div>`).join('')}</section>
-<section id="faq"><h2>Questions</h2>${faqHtml(qa)}</section>
+<section id="faq"><h2>Questions</h2>${faqHtml(qa)}${imgs[2] ? fig(imgs[2]) : ''}</section>
 <section id="sources"><h2>Sources</h2><ul class="src"><li><a href="${S.list[1]}" rel="nofollow">${esc(S.list[0])}</a>, data of ${esc(at)}. Only sites with an active status are shown.</li><li>${S.hubTypes}</li></ul><p style="margin-top:12px;font-size:.9em">DumpSlip is an independent guide and is not affiliated with ${esc(S.regulator?.name || 'the Texas Commission on Environmental Quality')} or any government agency.</p></section>
 </div></div>`;
-  return { path, indexable: false, html: page({ path, title: `${name}: ${list.length} Active Sites by County | DumpSlip`, desc: `All ${list.length} active ${isLf ? 'landfills' : 'transfer stations'} in ${S.name} by county, from ${S.reg} data.`, robots: 'noindex', ld: [crumbLd(trail), faqLd(qa)], body }) };
+  return { path, indexable: hubReady(imgs), html: page({ path, title: `${name}: ${list.length} Active Sites by County | DumpSlip`, desc: `All ${list.length} active ${isLf ? 'landfills' : 'transfer stations'} in ${S.name} by county, from ${S.reg} data.`, robots: 'noindex', ld: [crumbLd(trail), hubLd(name, path, imgs), faqLd(qa)], body, image: ogOf(imgs) }) };
 }
 
 // /landfills/ and /transfer-stations/: list the states.
@@ -221,11 +231,12 @@ export function renderNational(kind, counts) {
   const isLf = kind === 'landfill';
   const path = isLf ? '/landfills/' : '/transfer-stations/';
   const trail = [['Home', '/'], [isLf ? 'Landfills' : 'Transfer stations', path]];
+  const imgs = hubImages(path);
   const body = `${crumbs(trail)}
 <section class="phero"><div class="wrap"><div><h1>${isLf ? 'Landfills' : 'Transfer stations'} by state</h1><p class="lede">Public ${isLf ? 'landfill' : 'transfer station'} listings built from state permit data. ${STATE_ORDER.map((k) => STATES[k].name).join(', ').replace(/, ([^,]+)$/, ' and $1')} are live so far.</p></div></div></section>
-<div class="wrap doc"><div class="body" style="grid-column:1/-1"><section><h2>States</h2><div class="near2">${STATE_ORDER.map((k) => { const S = STATES[k]; return `<a href="${isLf ? '/landfills/' : '/transfer-stations/'}${S.slug}/"><span><b>${S.name}</b><br><small>${counts[k]?.[kind] || 0} active sites · ${S.reg} data</small></span></a>`; }).join('')}</div></section>
-<section><h2>Other guides</h2><div class="near2"><a href="${isLf ? '/transfer-stations/' : '/landfills/'}"><span><b>${isLf ? 'Transfer stations' : 'Landfills'} by state</b></span></a><a href="/bulk-trash/"><span><b>Bulk trash pickup by city</b></span></a><a href="/trash-pickup/"><span><b>Trash pickup days</b></span></a></div></section></div></div>`;
-  return { path, indexable: false, html: page({ path, title: `${isLf ? 'Landfills' : 'Transfer Stations'} by State: Hours, Fees and Permit Data | DumpSlip`, desc: `Find ${isLf ? 'landfills' : 'transfer stations'} by state, built from state permit lists and EPA data.`, robots: 'noindex', ld: [crumbLd(trail)], body }) };
+<div class="wrap doc"><div class="body" style="grid-column:1/-1">${imgs[0] ? fig(imgs[0], true) : ''}<section><h2>States</h2><div class="near2">${STATE_ORDER.map((k) => { const S = STATES[k]; return `<a href="${isLf ? '/landfills/' : '/transfer-stations/'}${S.slug}/"><span><b>${S.name}</b><br><small>${counts[k]?.[kind] || 0} active sites · ${S.reg} data</small></span></a>`; }).join('')}</div>${imgs[1] ? fig(imgs[1]) : ''}</section>
+<section><h2>Other guides</h2><div class="near2"><a href="${isLf ? '/transfer-stations/' : '/landfills/'}"><span><b>${isLf ? 'Transfer stations' : 'Landfills'} by state</b></span></a><a href="/bulk-trash/"><span><b>Bulk trash pickup by city</b></span></a><a href="/trash-pickup/"><span><b>Trash pickup days</b></span></a></div>${imgs[2] ? fig(imgs[2]) : ''}</section></div></div>`;
+  return { path, indexable: hubReady(imgs), html: page({ path, title: `${isLf ? 'Landfills' : 'Transfer Stations'} by State: Hours, Fees and Permit Data | DumpSlip`, desc: `Find ${isLf ? 'landfills' : 'transfer stations'} by state, built from state permit lists and EPA data.`, robots: 'noindex', ld: [crumbLd(trail), hubLd(isLf ? 'Landfills by state' : 'Transfer stations by state', path, imgs)], body, image: ogOf(imgs) }) };
 }
 
 // Match a state-listed landfill to an EPA LMOP record: same state, within 2 miles, or name overlap within 10 miles.
