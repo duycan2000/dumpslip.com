@@ -68,21 +68,76 @@ ${x.extra?.length ? `<section id="more"><h2>More to know</h2>${x.extra.map(([h, 
 }
 
 // Hubs: /bulk-trash/, /trash-pickup/, /recycling-centers/, /recycling-centers/maryland/
+// Pick a key fact by label pattern (labels differ by place, since they follow each official page).
+const fact = (x, re) => { const k = (x.keyFacts || []).find(([l]) => re.test(l)); return k ? k[1] : ''; };
+const short = (t, n = 110) => (t.length > n ? t.slice(0, t.lastIndexOf(' ', n)) + '…' : t);
+// Item groups for the "what most places refuse" table, matched against each page's notAccepted items.
+const REFUSED = [
+  ['Construction and remodeling debris', /construct|remodel|demolition|drywall|shingle|roofing|lumber|concrete|brick/i],
+  ['Paint, chemicals and other hazardous waste', /hazard|paint|chemical|pesticide|solvent|pool/i],
+  ['Tires', /\btires?\b/i],
+  ['Car parts and batteries', /batter|car part|auto part|engine|motor oil|oil\b/i],
+  ['Propane and gas tanks', /propane|gas tank|cylinder/i],
+  ['Electronics and TVs', /electronic|\btv|television|computer|monitor/i],
+  ['Large heavy items (pianos, hot tubs, boats)', /piano|hot tub|spa\b|boat|pool table|safe\b/i],
+  ['Dirt, rocks and sod', /\bdirt\b|rock|sod\b|soil/i],
+];
+const HUBTEXT = {
+  'bulk-trash': {
+    cols: [['How often', /how often|frequency|collection months/i], ['How to get it', /schedule|book|how to get|find your|how it works/i], ['Size limit', /limit|pile|size|load/i], ['Cost', /cost|charge/i]],
+    how: ['Most cities either collect bulky items on a set week (often monthly or a few times a year) or by appointment that you book online or by phone.', 'Piles go at the curb, not in the alley or on the sidewalk, and only inside a set-out window, usually a few days before the collection day.', 'Each place caps the size of the pile, sets limits on branch length and bans some items, and may bill you for piles that break the rules.', 'Only homes on city or county trash service qualify. Apartment complexes and businesses usually hire their own hauler.'],
+    qa: (n) => [
+      ['What counts as bulk trash?', 'Large household items that do not fit in your cart: furniture, mattresses, appliances (some places ask that refrigerant is removed first), carpet, and bundled branches. Each city page lists its own accepted and refused items.'],
+      ['Is bulk trash pickup free?', 'In most places it is part of the trash fee for homes on city service, within limits. Extra pickups, oversize piles and some items cost more. The cost row in the table above shows what each place charges.'],
+      ['What if my city does not pick up bulk trash?', 'Take it to a landfill, transfer station or residents’ drop-off site, or hire a junk removal company. See <a href="/landfills/">landfills by state</a> and <a href="/junk-removal/">junk removal</a>.'],
+      ['Which cities are covered?', `${n} cities and counties so far, each checked against its own official pages. More are being added.`],
+    ],
+  },
+  'trash-pickup': {
+    cols: [['Pickup frequency', /frequency|pickup day|^trash$|collection days|find your day/i], ['Set-out time', /set-out/i], ['Bulky items', /bulk|large trash/i], ['Limit or cart', /limit|cart|bin/i]],
+    how: ['Most places collect trash once a week on a fixed day for each address; recycling is weekly or every other week.', 'Carts usually must be at the curb by early morning on pickup day, with the lid closed and space around each cart.', 'Holidays can shift pickup by a day. Each place page lists its holiday rules.', 'Bulky items and brush often follow a separate schedule; see <a href="/bulk-trash/">bulk trash pickup</a>.'],
+    qa: (n) => [
+      ['How do I find my trash day?', 'Most cities and counties have an address lookup or a printed calendar. Each place page links the official tool.'],
+      ['What happens on holidays?', 'Many places push pickup back one day in a week with a holiday, and some skip a day entirely. The place pages list each holiday rule.'],
+      ['What if my trash was missed?', 'Report it to the city or county within a day or two, usually through a 311 line or app. Each place page gives the contact.'],
+      ['Which places are covered?', `${n} cities and counties so far, each checked against its own official pages.`],
+    ],
+  },
+  recycling: {
+    cols: [['Curbside', /curbside|frequency/i], ['Drop-off', /drop-off center|drop-off/i], ['Cost', /cost|free visits/i], ['Who can use it', /who/i]],
+    how: ['Curbside recycling is collected on a set day or week, usually in a separate cart.', 'County drop-off centers take recycling, bulky items and often yard waste from residents, sometimes for a fee.', 'Hazardous items such as paint, batteries and chemicals go to special collection days, not the recycling cart.'],
+    qa: (n) => [
+      ['What can I put in the recycling cart?', 'Usually paper, cardboard, metal cans and plastic bottles and jugs. Plastic bags, food waste and hazardous items are not accepted. Each place page lists its own rules.'],
+      ['Where can I recycle batteries?', 'Not in the cart. See our guide on <a href="/guides/where-to-recycle-batteries/">where to recycle batteries</a>.'],
+      ['Which places are covered?', `${n} so far, each checked against its own official pages.`],
+    ],
+  },
+};
 export function renderServiceHubs() {
   const out = [];
-  const hub = (path, name, list, lede) => {
+  const hub = (path, name, list, lede, kind) => {
     const trail = path.split('/').filter(Boolean).length > 1 ? [['Home', '/'], ['Recycling and drop-off', '/recycling-centers/'], [name, path]] : [['Home', '/'], [name, path]];
     const imgs = hubImages(path);
+    const T = HUBTEXT[kind];
+    const table = `<div class="scroll"><table class="tbl stack"><thead><tr><th>Place</th>${T.cols.map(([h]) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${list.map((x) => `<tr><td><a href="${x.path}">${esc(x.placeFull || x.place)}</a></td>${T.cols.map(([, re]) => `<td>${esc(short(fact(x, re)) || '—')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    const refused = REFUSED.map(([label, re]) => [label, list.filter((x) => (x.notAccepted || []).some((it) => re.test(Array.isArray(it) ? it[0] : it))).length]).filter(([, n]) => n >= 2).sort((p, q) => q[1] - p[1]);
+    const qa = T.qa(list.length);
     const body = `${crumbs(trail)}
 <section class="phero"><div class="wrap"><div><h1>${esc(name)}</h1><p class="lede">${esc(lede)}</p></div></div></section>
-<div class="wrap doc"><div class="body" style="grid-column:1/-1">${imgs[0] ? fig(imgs[0], true) : ''}<section><h2>Places covered so far</h2><div class="near2">${list.map((x) => `<a href="${x.path}"><span><b>${esc(x.h1)}</b><br><small>${esc(x.placeFull || x.place)} · checked ${esc(fmtDate(x.checked))}</small></span></a>`).join('')}</div>${imgs.slice(1).map((im) => fig(im)).join('')}</section></div></div>`;
-    out.push({ path, indexable: hubReady(imgs), html: page({ path, title: `${name} | DumpSlip`, desc: lede, robots: 'noindex', ld: [crumbLd(trail), hubLd(name, path, imgs)], body, image: ogOf(imgs) }) });
+<div class="wrap doc"><div class="body" style="grid-column:1/-1">${imgs[0] ? fig(imgs[0], true) : ''}
+<section id="places"><h2>Places covered so far</h2><div class="near2">${list.map((x) => `<a href="${x.path}"><span><b>${esc(x.h1)}</b><br><small>${esc(x.placeFull || x.place)} · checked ${esc(fmtDate(x.checked))}</small></span></a>`).join('')}</div></section>
+<section id="compare"><h2>How the places compare</h2><p>The main rules side by side, in short. Open a place for the full rules and sources.</p>${table}${imgs[1] ? fig(imgs[1]) : ''}</section>
+<section id="how"><h2>How it usually works</h2><ul style="padding-left:20px">${T.how.map((t) => `<li>${t}</li>`).join('')}</ul></section>
+${refused.length ? `<section id="refused"><h2>What most places refuse</h2><p>Items that at least two of the ${list.length} places on this page will not take, and how many of them refuse it. Each place page says where these items go instead.</p><div class="scroll"><table class="tbl"><thead><tr><th>Item</th><th>Places that refuse it</th></tr></thead><tbody>${refused.map(([l, n]) => `<tr><td>${esc(l)}</td><td class=n>${n} of ${list.length}</td></tr>`).join('')}</tbody></table></div></section>` : ''}
+<section id="faq"><h2>Questions</h2>${faqHtml(qa)}${imgs[2] ? fig(imgs[2]) : ''}</section>
+<section id="sources"><h2>Sources</h2><ul class="src">${list.map((x) => `<li>${esc(x.placeFull || x.place)}: ${x.website ? `<a href="${esc(x.website)}" rel="nofollow">${esc(x.provider || 'official page')}</a>` : esc(x.provider || '')}, checked ${esc(fmtDate(x.checked))}.</li>`).join('')}</ul><p style="margin-top:12px;font-size:.9em">DumpSlip is an independent guide and is not affiliated with any city, county or hauler.</p></section></div></div>`;
+    out.push({ path, indexable: hubReady(imgs), html: page({ path, title: `${name} | DumpSlip`, desc: lede, robots: 'noindex', ld: [crumbLd(trail), hubLd(name, path, imgs), faqLd(qa)], body, image: ogOf(imgs) }) });
   };
-  hub('/bulk-trash/', 'Bulk trash pickup by city', SERVICES.filter((x) => x.kind === 'bulk-trash'), 'How each city or county collects couches, mattresses and branches: schedules, limits and what to do instead.');
-  hub('/trash-pickup/', 'Trash pickup days by place', SERVICES.filter((x) => x.kind === 'trash-pickup'), 'Pickup days, holiday changes and set-out rules, from each city or county’s own pages.');
+  hub('/bulk-trash/', 'Bulk trash pickup by city', SERVICES.filter((x) => x.kind === 'bulk-trash'), 'How each city or county collects couches, mattresses and branches: schedules, limits and what to do instead.', 'bulk-trash');
+  hub('/trash-pickup/', 'Trash pickup days by place', SERVICES.filter((x) => x.kind === 'trash-pickup'), 'Pickup days, holiday changes and set-out rules, from each city or county’s own pages.', 'trash-pickup');
   const rec = SERVICES.filter((x) => x.kind === 'recycling' || x.kind === 'drop-off');
-  hub('/recycling-centers/', 'Recycling centers and drop-off sites', rec, 'County recycling centers and drop-off sites: hours, fees and what they take.');
-  hub('/recycling-centers/maryland/', 'Maryland recycling centers', rec.filter((x) => x.state === 'MD'), 'Maryland county recycling centers and drop-off sites covered so far.');
+  hub('/recycling-centers/', 'Recycling centers and drop-off sites', rec, 'County recycling centers and drop-off sites: hours, fees and what they take.', 'recycling');
+  hub('/recycling-centers/maryland/', 'Maryland recycling centers', rec.filter((x) => x.state === 'MD'), 'Maryland county recycling centers and drop-off sites covered so far.', 'recycling');
   return out;
 }
 

@@ -194,7 +194,7 @@ ${extra.length ? `<section id="more"><h2>More about this site</h2>${extra.map(([
 <section id="sources"><h2>Sources and last check</h2><ul class="src"><li>Name, address, type and permit: <a href="${S.list[1]}" rel="nofollow">${esc(S.list[0])}</a>, data of ${esc(fmtDate(at))}.</li>${S.sources}${L ? `<li>Landfill data: <a href="${LMOP_INFO}" rel="nofollow">EPA LMOP landfill and project database</a>.</li>` : ''}${(cur.sources || []).map(([n, u]) => `<li><a href="${esc(u)}" rel="nofollow">${esc(n)}</a>${checked ? ', checked ' + esc(checked) : ''}.</li>`).join('')}</ul><p style="margin-top:12px;font-size:.9em">DumpSlip is an independent guide. It is not affiliated with ${esc(S.regulator?.name || 'the Texas Commission on Environmental Quality')}, the site operator or any government agency.</p><div class="report"><span>Something wrong or out of date?</span><a href="/contact/">Report a change →</a></div></section>
 </div></div>`;
   const abar = `<nav class="abar" aria-label="Quick actions">${cur.phone ? `<a href="tel:${esc(cur.phone)}">Call</a>` : ''}<a href="${maps}" rel="nofollow noopener" target="_blank">Directions</a><a href="#nearby">Nearby</a></nav>`;
-  return { path, indexable, html: page({ path, title: `${f.name}, ${a.city || f.county + ' County'} ${S.abbr}: ${cur.hours && cur.fees ? 'Hours, Fees and Rules' : (isLf ? 'Landfill' : 'Drop-off') + ' Info'} | DumpSlip`, desc, robots: 'noindex', ld, body, abar, image: imgs[0] ? { src: imgs[0].src.replace(/\.webp$/, '-og.jpg'), alt: imgs[0].alt } : null }) };
+  return { path, indexable, name: f.name, html: page({ path, title: `${f.name}, ${a.city || f.county + ' County'} ${S.abbr}: ${cur.hours && cur.fees ? 'Hours, Fees and Rules' : (isLf ? 'Landfill' : 'Drop-off') + ' Info'} | DumpSlip`, desc, robots: 'noindex', ld, body, abar, image: imgs[0] ? { src: imgs[0].src.replace(/\.webp$/, '-og.jpg'), alt: imgs[0].alt } : null }) };
 }
 
 export function renderHub(st, kind, list, meta) {
@@ -226,17 +226,52 @@ ${imgs[0] ? fig(imgs[0], true) : ''}
   return { path, indexable: hubReady(imgs), html: page({ path, title: `${name}: ${list.length} Active Sites by County | DumpSlip`, desc: `All ${list.length} active ${isLf ? 'landfills' : 'transfer stations'} in ${S.name} by county, from ${S.reg} data.`, robots: 'noindex', ld: [crumbLd(trail), hubLd(name, path, imgs), faqLd(qa)], body, image: ogOf(imgs) }) };
 }
 
-// /landfills/ and /transfer-stations/: list the states.
-export function renderNational(kind, counts) {
+// /landfills/ and /transfer-stations/: list the states, compare them, explain the site types and link the checked sites.
+// extra = { byType: { TX: { '1': n, ... } }, checked: [{ name, path, city, state, type, checked, kind }] }
+export function renderNational(kind, counts, extra = { byType: {}, checked: [] }) {
   const isLf = kind === 'landfill';
   const path = isLf ? '/landfills/' : '/transfer-stations/';
+  const noun = isLf ? 'landfill' : 'transfer station';
   const trail = [['Home', '/'], [isLf ? 'Landfills' : 'Transfer stations', path]];
   const imgs = hubImages(path);
+  const live = STATE_ORDER.map((k) => STATES[k].name).join(', ').replace(/, ([^,]+)$/, ' and $1');
+  const total = STATE_ORDER.reduce((n, k) => n + (counts[k]?.[kind] || 0), 0);
+  const isKind = (S, code) => (isLf ? STATES[S].types[code] && /landfill/i.test(STATES[S].types[code].label) : STATES[S].types[code] && !/landfill/i.test(STATES[S].types[code].label));
+  const typeRows = STATE_ORDER.flatMap((k) => Object.entries(extra.byType[k] || {}).filter(([code]) => isKind(k, code)).sort((p, q) => q[1] - p[1])
+    .map(([code, n]) => `<tr><td>${esc(STATES[k].name)}</td><td>${esc(STATES[k].types[code].short)}</td><td class=n>${n}</td><td>${esc(STATES[k].types[code].takes)}</td></tr>`));
+  const checked = (extra.checked || []).filter((c) => (isLf ? c.kind === 'landfill' : c.kind !== 'landfill'));
+  const checkedHtml = checked.length ? `<div class="near2">${checked.sort((p, q) => p.state.localeCompare(q.state) || p.name.localeCompare(q.name)).map((c) => `<a href="${c.path}"><span><b>${esc(c.name)}</b><br><small>${esc([c.city, STATES[c.state].name].filter(Boolean).join(', '))} · ${esc(c.type)} · checked ${esc(fmtDate(c.checked))}</small></span></a>`).join('')}</div>` : '';
+  const qa = isLf ? [
+    ['What is the difference between a landfill and a transfer station?', 'A landfill is where trash is buried for good, in lined cells that are covered with soil. A transfer station is a stop on the way: trash is unloaded there, packed into big trailers and driven to a landfill. Transfer stations are often closer to town and easier to reach with a car or pickup.'],
+    ['Can anyone dump trash at a landfill?', 'Many public landfills take loads from anyone who pays at the scale house, but some only take waste from their own city or county, and some give residents free visits. Private and construction-only landfills may refuse household trash. Each site page says what the operator allows when we have checked it.'],
+    ['How much does it cost to use a landfill?', `Most landfills charge by the ton, with a minimum charge per load. Rates we have checked are collected on our <a href="/dump-prices/">dump prices</a> page.`],
+    ['What can I not take to a landfill?', 'Every state bars some items, such as lead-acid batteries, used motor oil, hazardous chemicals and, in most places, whole tires. Each site page lists the state rules and where those items go instead. Our <a href="/disposal/">disposal guides</a> cover the common ones.'],
+    ['Why is a landfill I know not listed?', `We list sites with an active permit on the state list (${STATE_ORDER.map((k) => STATES[k].reg).join(', ')}). Closed sites, sites under a different permit holder name and states we have not added yet are not shown.`],
+  ] : [
+    ['What is a transfer station?', 'A site where trucks and the public unload trash so it can be packed into large trailers and hauled to a landfill. Nothing is buried there.'],
+    ['Can residents use a transfer station?', 'Many city and county transfer stations take loads from residents in cars, pickups and small trailers, sometimes free with proof of address. Some private transfer stations take only commercial haulers. Check the site page before you go.'],
+    ['What is a citizens’ collection station?', 'A smaller drop-off site run by a county or city, where residents leave household trash and bulky items in their own vehicles. Texas lists these as their own type of site.'],
+    ['Are transfer stations cheaper than landfills?', `Not always. Some charge more per ton because the trash still has to be hauled to a landfill, others are free for residents. Rates we have checked are on our <a href="/dump-prices/">dump prices</a> page.`],
+  ];
+  const tips = [
+    ['Check the site type', `A construction or rubble landfill will turn away household trash, and some transfer stations take only commercial trucks. The type on each page tells you which is which.`],
+    ['Bring proof of address', 'Resident rates and free visits usually need a driver’s license or a utility bill with a local address.'],
+    ['Cover or tie down the load', `All three states we cover have load-cover rules, and many sites add a fee for loose loads.`],
+    ['Know the last load time', 'Scale houses often stop taking loads 15 to 30 minutes before closing, and many sites close on major holidays.'],
+    ['Sort what you can', 'Brush, metal, tires and appliances often have their own area or fee. Hazardous items such as paint and batteries go elsewhere.'],
+  ];
   const body = `${crumbs(trail)}
-<section class="phero"><div class="wrap"><div><h1>${isLf ? 'Landfills' : 'Transfer stations'} by state</h1><p class="lede">Public ${isLf ? 'landfill' : 'transfer station'} listings built from state permit data. ${STATE_ORDER.map((k) => STATES[k].name).join(', ').replace(/, ([^,]+)$/, ' and $1')} are live so far.</p></div></div></section>
-<div class="wrap doc"><div class="body" style="grid-column:1/-1">${imgs[0] ? fig(imgs[0], true) : ''}<section><h2>States</h2><div class="near2">${STATE_ORDER.map((k) => { const S = STATES[k]; return `<a href="${isLf ? '/landfills/' : '/transfer-stations/'}${S.slug}/"><span><b>${S.name}</b><br><small>${counts[k]?.[kind] || 0} active sites · ${S.reg} data</small></span></a>`; }).join('')}</div>${imgs[1] ? fig(imgs[1]) : ''}</section>
-<section><h2>Other guides</h2><div class="near2"><a href="${isLf ? '/transfer-stations/' : '/landfills/'}"><span><b>${isLf ? 'Transfer stations' : 'Landfills'} by state</b></span></a><a href="/bulk-trash/"><span><b>Bulk trash pickup by city</b></span></a><a href="/trash-pickup/"><span><b>Trash pickup days</b></span></a></div>${imgs[2] ? fig(imgs[2]) : ''}</section></div></div>`;
-  return { path, indexable: hubReady(imgs), html: page({ path, title: `${isLf ? 'Landfills' : 'Transfer Stations'} by State: Hours, Fees and Permit Data | DumpSlip`, desc: `Find ${isLf ? 'landfills' : 'transfer stations'} by state, built from state permit lists and EPA data.`, robots: 'noindex', ld: [crumbLd(trail), hubLd(isLf ? 'Landfills by state' : 'Transfer stations by state', path, imgs)], body, image: ogOf(imgs) }) };
+<section class="phero"><div class="wrap"><div><h1>${isLf ? 'Landfills' : 'Transfer stations'} by state</h1><p class="lede">${total} active ${noun}${isLf ? 's' : 's and drop-off sites'} built from state permit data. ${live} are live so far, and each site page shows what it takes, where it is and the nearest other options.</p></div></div></section>
+<div class="wrap doc"><div class="body" style="grid-column:1/-1">${imgs[0] ? fig(imgs[0], true) : ''}
+<section id="states"><h2>States</h2><div class="near2">${STATE_ORDER.map((k) => { const S = STATES[k]; return `<a href="${path}${S.slug}/"><span><b>${S.name}</b><br><small>${counts[k]?.[kind] || 0} active sites · ${S.reg} data</small></span></a>`; }).join('')}</div></section>
+${typeRows.length ? `<section id="types"><h2>Sites by state and type</h2><p>Each state sorts its sites into types in its own rules. The type decides what a site may take.</p><div class="scroll"><table class="tbl stack"><thead><tr><th>State</th><th>Type</th><th>Active sites</th><th>What it takes</th></tr></thead><tbody>${typeRows.join('')}</tbody></table></div></section>` : ''}
+<section id="which"><h2>${isLf ? 'Landfill, transfer station or drop-off site?' : 'Transfer station, landfill or drop-off site?'}</h2><p><b>Landfills</b> are where trash ends up. Household-trash landfills take the normal mix of garbage, while construction or rubble landfills take only debris such as wood, concrete, shingles and brush.</p><p><b>Transfer stations</b> are collection points. Trash is unloaded, loaded into larger trailers and hauled to a landfill, so they are often the closer and easier choice for a pickup load.</p><p><b>Drop-off and collection sites</b> are run by cities and counties for residents only. They take household trash, bulky items and recycling, but usually not contractor loads.</p>${imgs[1] ? fig(imgs[1]) : ''}</section>
+${checkedHtml ? `<section id="checked"><h2>Sites with checked hours and fees</h2><p>We read the operator’s own pages for these sites and list their hours, gate fees and rules. Other sites show the state data and nearby options until we check them.</p>${checkedHtml}</section>` : ''}
+<section id="before"><h2>Before you haul a load</h2><ol class="steps2">${tips.map(([h, t]) => `<li><span><b>${esc(h)}.</b> ${esc(t)}</span></li>`).join('')}</ol></section>
+<section id="faq"><h2>Questions</h2>${faqHtml(qa)}${imgs[2] ? fig(imgs[2]) : ''}</section>
+<section id="more"><h2>Other guides</h2><div class="near2"><a href="${isLf ? '/transfer-stations/' : '/landfills/'}"><span><b>${isLf ? 'Transfer stations' : 'Landfills'} by state</b></span></a><a href="/dump-prices/"><span><b>Dump prices</b></span></a><a href="/bulk-trash/"><span><b>Bulk trash pickup by city</b></span></a><a href="/trash-pickup/"><span><b>Trash pickup days</b></span></a></div></section>
+<section id="sources"><h2>Sources</h2><ul class="src">${STATE_ORDER.map((k) => `<li>${esc(STATES[k].name)}: <a href="${STATES[k].list[1]}" rel="nofollow">${esc(STATES[k].list[0])}</a>. Only sites with an active status are shown.</li>`).join('')}${isLf ? `<li>Landfill gas and size data: <a href="${LMOP_INFO}" rel="nofollow">EPA Landfill Methane Outreach Program</a>.</li>` : ''}</ul><p style="margin-top:12px;font-size:.9em">DumpSlip is an independent guide and is not affiliated with any state agency or site operator.</p></section></div></div>`;
+  return { path, indexable: hubReady(imgs), html: page({ path, title: `${isLf ? 'Landfills' : 'Transfer Stations'} by State: Hours, Fees and Permit Data | DumpSlip`, desc: `${total} active ${noun}s in ${live}, from state permit lists: site types, checked hours and gate fees, and what to know before you go.`, robots: 'noindex', ld: [crumbLd(trail), hubLd(isLf ? 'Landfills by state' : 'Transfer stations by state', path, imgs), faqLd(qa)], body, image: ogOf(imgs) }) };
 }
 
 // Match a state-listed landfill to an EPA LMOP record: same state, within 2 miles, or name overlap within 10 miles.

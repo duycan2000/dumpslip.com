@@ -7,10 +7,11 @@ import { page, crumbs, crumbLd, faqHtml, faqLd, fig, esc, fmtDate } from '../src
 import { imgFrom, CURATED } from '../src/curated.js';
 import { PAGE_IMAGES } from '../src/pages_images.js';
 import { loadGuides } from './build_guides.mjs';
+import { SERVICES } from '../src/services_data.js';
 
 const PUB = new URL('../public/', import.meta.url);
 const ORIGIN = 'https://dumpslip.com';
-const UPDATED = '2026-12-15';
+const UPDATED = '2026-12-21';
 const TEAM = { name: 'DumpSlip editorial team', path: '/authors/dumpslip-editorial-team/' };
 const ORG = { '@type': 'Organization', '@id': ORIGIN + '/#org', name: 'DumpSlip', url: ORIGIN + '/', logo: { '@type': 'ImageObject', url: ORIGIN + '/logo/dumpslip-logo-600.png' }, email: 'contact@dumpslip.com' };
 const EMAIL = 'contact@dumpslip.com';
@@ -193,6 +194,26 @@ const dumpPrices = () => {
   });
 };
 
+
+// Resident drop-off sites listed on our checked city and county pages (services_data.js), one row per site.
+const shortTxt = (t, n = 150) => (t && t.length > n ? t.slice(0, t.lastIndexOf(' ', n)) + '…' : t || '');
+function dropSites() {
+  const seen = new Set(); const rows = [];
+  for (const x of SERVICES) for (const d of x.dropoff || []) {
+    const k = d.name.toLowerCase(); if (seen.has(k)) continue; seen.add(k);
+    rows.push({ place: x.placeFull || x.place, path: x.path, state: x.state, ...d });
+  }
+  return rows.sort((a, b) => a.state.localeCompare(b.state) || a.place.localeCompare(b.place));
+}
+const dropTable = (rows) => `<div class="scroll"><table class="tbl stack"><thead><tr><th>Site</th><th>Area</th><th>Hours</th><th>Who and what</th></tr></thead><tbody>${rows.map((r) => `<tr><td><b>${esc(r.name)}</b><br><small>${esc(r.address || '')}</small></td><td><a href="${r.path}">${esc(r.place)}</a></td><td>${esc(r.hours || '')}</td><td>${esc(shortTxt(r.note))}</td></tr>`).join('')}</tbody></table></div>`;
+// Per-ton gate rates from checked facility pages (curated.js), for a price range.
+function tonRange() {
+  const v = [];
+  for (const c of Object.values(CURATED)) for (const [, fee] of c.fees || []) { const m = String(fee).match(/\$([\d,]+(?:\.\d\d)?)\s*(?:per|a|\/)\s*ton/i); if (m) v.push(Number(m[1].replace(/,/g, ''))); }
+  v.sort((a, b) => a - b);
+  return v.length ? { n: v.length, lo: v[0], hi: v[v.length - 1], mid: v[Math.floor(v.length / 2)] } : null;
+}
+
 // ---------- Drop-off ----------
 const dropOff = () => docPage({
   path: '/drop-off/', crumb: 'Drop-off sites', key: 'drop-off',
@@ -203,6 +224,7 @@ const dropOff = () => docPage({
   sections: [
     { id: 'kinds', h2: 'Three kinds of drop-off site', html: `<p><b>Citizen collection stations and convenience centers</b> are small, staffed sites where residents bring household trash and recycling in their own vehicle. They are common in rural counties without curbside pickup. Texas lists 185 of them as permitted citizen collection stations.</p><p><b>Transfer stations</b> are larger. Trash is unloaded there and trucked on to a landfill, and many have a public area for self-haul loads. See <a href="/transfer-stations/">transfer stations by state</a>.</p><p><b>Household hazardous waste (HHW) sites</b> take paint, chemicals, batteries, fuel and other items that cannot go in the trash. Some are open year-round. Others are one-day collection events.</p>` },
     { id: 'find', h2: 'Find a drop-off site', html: `<ul><li><a href="/transfer-stations/texas/">Texas transfer stations and citizen collection stations</a></li><li><a href="/landfills/maryland/baltimore-county-drop-off-centers/">Baltimore County drop-off centers, Maryland</a></li><li><a href="/transfer-stations/arizona/">Arizona transfer stations</a></li><li><a href="/recycling-centers/">Recycling centers</a></li></ul>` },
+    { id: 'checked', h2: 'Resident drop-off sites we have checked', toc: 'Checked sites', html: (() => { const r = dropSites(); return `<p>${r.length} drop-off sites, transfer stations and landfills that the cities and counties we cover send residents to, with hours and rules from their official pages. Open the area link for the full rules and sources.</p>${dropTable(r)}`; })() },
     { id: 'rules', h2: 'Typical rules', html: `<ul><li><b>Residents only:</b> most county sites ask for a driver’s license, a utility bill or a decal that shows you live in the area.</li><li><b>Household waste only:</b> contractors and business loads are usually sent to a landfill instead.</li><li><b>Size limits:</b> many sites take cars and pickups but not dump trucks or large trailers.</li><li><b>Sorting:</b> expect separate bins or areas for trash, recycling, metal, yard waste and sometimes tires or oil.</li></ul>` },
     { id: 'hhw', h2: 'Household hazardous waste', html: `<p>Paint, solvents, pesticides, pool chemicals, fuel, antifreeze and many batteries are hazardous and should not go in the trash or down a drain. Take them to an HHW facility or event, in their original containers when you can. Our guides cover the common ones: ${g('how-to-dispose-of-paint', 'paint')}, ${g('how-to-dispose-of-old-gasoline', 'old gasoline')}, ${g('how-to-dispose-of-antifreeze', 'antifreeze')}, ${g('how-to-dispose-of-propane-tanks', 'propane tanks')} and ${g('how-to-dispose-of-lithium-batteries', 'lithium batteries')}. In Texas, the TCEQ keeps a list of local HHW programs.</p>` },
     { id: 'recycling', h2: 'Recycling and yard waste', html: `<p>Many drop-off sites take recycling for free and charge only for trash, so sorting first saves money. Brush, leaves and grass often go to a separate mulch or compost area. See ${g('how-to-dispose-of-yard-waste', 'how to dispose of yard waste')} and ${g('where-to-recycle-batteries', 'where to recycle batteries')}.</p>` },
@@ -210,6 +232,8 @@ const dropOff = () => docPage({
   faq: [
     ['Can I use another county’s drop-off site?', 'Usually not. Most county sites are for their own residents and ask for proof of address. Some let others in for a higher fee.'],
     ['Do drop-off sites take furniture and mattresses?', 'Some do, often for a per-item fee. Others send bulky items to the landfill or to curbside bulk pickup. Check the site’s page or call first.'],
+    ['What should I bring to a drop-off site?', 'Proof of address (a driver’s license, utility bill or county decal), a load you have sorted into trash, recycling, metal and yard waste, and a tarp or straps to cover it on the way.'],
+    ['Are drop-off sites free?', 'Many are free for residents up to a set number of visits or a weight limit, and charge after that. The table above shows the limits for the sites we have checked.'],
   ],
   sources: [['TCEQ: household hazardous waste program contacts', 'https://www.tceq.texas.gov/p2/hhw/contacts.html'], ['EPA: household hazardous waste', 'https://www.epa.gov/hw/household-hazardous-waste-hhw']],
 });
@@ -232,11 +256,15 @@ const junk = () => docPage({
     { id: 'diy', h2: 'Hauling it yourself', html: `<p>If you have a pickup or trailer, the dump is often the cheapest choice for a full load. Check the site’s rules first: some only take residents, some charge a minimum, and many turn away tires, paint or appliances with refrigerant. See <a href="/dump-prices/">dump prices</a> and <a href="/landfills/">landfills by state</a>.</p>` },
     { id: 'dumpster', h2: 'Renting a dumpster', html: `<p>Roll-off dumpsters are priced by size, the number of days and a weight allowance. Going over the weight limit adds a charge per ton. Concrete, dirt and roofing are heavy and may need a special container. If the dumpster sits on the street, your city may require a permit.</p>` },
     { id: 'hauler', h2: 'Hiring a junk removal service', html: `<p>Haulers price by how much of the truck your load fills, with extra charges for heavy or special items. Get at least two quotes, ask whether the dump fee is included, and ask where the load goes. A good hauler donates or recycles what it can and uses a permitted landfill or transfer station for the rest. Be wary of anyone offering a very low cash price without a business name, since illegally dumped junk can be traced back to you.</p>` },
+    { id: 'free', h2: 'Free drop-offs that beat a hauler', toc: 'Free drop-offs', html: (() => { const r = dropSites().filter((d) => /\bfree\b/i.test(d.note || '')); return `<p>Before you pay a hauler, check whether your city gives free dump visits. These are the free or resident-rate drop-offs on the city and county pages we have checked.</p>${dropTable(r)}`; })() },
+    { id: 'cost', h2: 'What the dump part costs', toc: 'Dump fees', html: (() => { const t = tonRange(); return t ? `<p>Whoever hauls the load, someone pays the gate fee. Across the ${t.n} per-ton rates on the landfills and transfer stations we have checked, gate fees run from $${t.lo.toFixed(2)} to $${t.hi.toFixed(2)} a ton, with a middle value of $${t.mid.toFixed(2)}. Most sites also charge a minimum per load, so a single couch can cost the minimum. See <a href="/dump-prices/">dump prices</a> for each site.</p><p>When a junk removal company quotes you, ask whether its price includes this fee. A pickup load of household junk usually weighs well under a ton, so the gate fee is often a small part of a hauler’s price; most of it is labor and the truck.</p>` : ''; })() },
     { id: 'scrap', h2: 'Donate, sell or scrap first', html: `<p>Working furniture and appliances can often be donated or sold. Metal items, such as old grills, bed frames and water heaters, are worth something at a scrap yard. Taking those out first shrinks the load you pay to dump. Item guides: ${g('how-to-get-rid-of-a-couch', 'couch')}, ${g('how-to-dispose-of-a-mattress', 'mattress')}, ${g('how-to-dispose-of-a-refrigerator', 'refrigerator')} and ${g('how-to-dispose-of-a-microwave', 'microwave')}.</p>` },
   ],
   faq: [
     ['What is cheapest for one couch?', 'Usually city bulk pickup, or a resident drop-off if your county has one. A hauler’s minimum charge is often more than the dump fee for a single item.'],
     ['Can a junk hauler take paint and chemicals?', 'Many won’t, because they are hazardous. Take them to a household hazardous waste site instead.'],
+    ['How do I check a junk removal company?', 'Ask for its business name, insurance and where it takes loads. Get the price in writing, by volume, with any extra item fees listed. Avoid cash-only offers with no business name.'],
+    ['Should I rent a dumpster or hire a hauler?', 'A dumpster suits projects that fill it over several days, such as a remodel. A hauler suits a one-time cleanout where you want the heavy lifting done for you.'],
   ],
 });
 

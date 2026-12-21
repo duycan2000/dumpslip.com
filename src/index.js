@@ -11,7 +11,7 @@ import { STATE_ORDER, STATES } from './states.js';
 import { STATIC_PATHS } from './static_paths.js';
 
 // Bump when the page template changes, so the next cron re-renders every page once.
-const RENDER_VERSION = '2026-12-21.2';
+const RENDER_VERSION = '2026-12-21.3';
 const DAY = 864e5;
 
 export default {
@@ -122,18 +122,24 @@ async function renderAll(env, now) {
   const at = {};
   for (const st of STATE_ORDER) at[st] = (await meta(env, STATES[st].atKey)) || now.toISOString();
   const metaObj = { at };
-  const out = []; const counts = {};
+  const out = []; const counts = {}; const byType = {}; const checked = [];
   for (const st of STATE_ORDER) {
     const all = allRows.filter((f) => f.state === st);
     if (!all.length) continue;
     const lm = lmAll.filter((l) => l.state === st);
-    for (const f of all) out.push(renderFacility(f, all, f.kind === 'landfill' ? matchLmop(f, lm) : null, metaObj));
+    byType[st] = {};
+    for (const f of all) {
+      const r = renderFacility(f, all, f.kind === 'landfill' ? matchLmop(f, lm) : null, metaObj);
+      out.push(r);
+      byType[st][f.ptype] = (byType[st][f.ptype] || 0) + 1;
+      if (r.indexable) { const c = curOf(f); checked.push({ name: c.name || r.name || f.name, path: r.path, city: (c.address && c.address.city) || f.city, state: st, type: typeOf(f).short, checked: c.checked, kind: f.kind }); }
+    }
     const lfs = all.filter((f) => f.kind === 'landfill'); const ts = all.filter((f) => f.kind !== 'landfill');
     counts[st] = { landfill: lfs.length, transfer: ts.length };
     out.push(renderHub(st, 'landfill', lfs, metaObj));
     if (ts.length) out.push(renderHub(st, 'transfer', ts, metaObj));
   }
-  out.push(renderNational('landfill', counts), renderNational('transfer', counts), ...renderServices());
+  out.push(renderNational('landfill', counts, { byType, checked }), renderNational('transfer', counts, { byType, checked }), ...renderServices());
   { const seen = new Set(); for (let i = out.length - 1; i >= 0; i--) { if (seen.has(out[i].path)) out.splice(i, 1); else seen.add(out[i].path); } } // later entries (service pages) win on a path clash
   const idx = out.filter((p) => p.indexable).map((p) => p.path);
   await setMeta(env, 'index:ready', JSON.stringify(idx)).run();
