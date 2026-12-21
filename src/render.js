@@ -48,7 +48,7 @@ function page({ path, title, desc, robots, ld, body, abar, image }) {
 <link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/styles.css?v=20261215b">
+<link rel="stylesheet" href="/assets/styles.css?v=20261221a">
 <script>try{var s=localStorage.getItem('ds-scheme');if(s==='dark'||s==='light')document.documentElement.dataset.scheme=s}catch(e){}</script>
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': ld }).replace(/</g, '\\u003c')}</script>
 </head>
