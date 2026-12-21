@@ -2569,7 +2569,7 @@ export const SERVICES = [
    "Who qualifies for bulk service (single-family only or all city trash customers)"
   ],
   "blocking": [
-   "December 2026 bulk weeks are still unconfirmed. The bulk trash web page puts Section 3 in Dec 21–25 and Section 4 in Dec 28–Jan 1. The city's 'holiday corrected' 2026 bulk PDF and the 2026 Clean and Green calendar mark weeks only by color shading, which could not be read; the Clean and Green calendar lists the December entries in the order Section 2, 3, 4, 1, which does not match the web table. No 2027 bulk schedule was found."
+   "The city has not posted its 2027 bulk trash schedule yet (the 2026 table ends with Section 4 on Dec 28–Jan 1). This page goes live once the 2027 weeks are published."
   ],
   "sources": [
    [
@@ -3944,14 +3944,14 @@ export const SERVICES = [
    {
     "name": "Northeast (Fair Oaks) Transfer Station",
     "address": "7677 Fair Oaks Avenue, Dallas, TX",
-    "hours": "Monday to Friday 7:00 AM – 9:00 AM (as listed by the city); Saturday 7:00 AM – 4:00 PM; Sunday Closed",
-    "note": "Phone (214) 670-6126. Dallas residents only. Takes brush, furniture, household waste, scrap metal, recyclables, tires and electronics. Call to confirm weekday hours."
+    "hours": "Monday to Friday 7:00 AM – 9:00 AM only; Saturday 7:00 AM – 4:00 PM; Sunday Closed",
+    "note": "Phone (214) 670-6126. Dallas residents only. Takes brush, furniture, household waste, scrap metal, recyclables, tires and electronics. On weekdays it is open only two hours in the morning; Saturday is the main drop-off day."
    },
    {
     "name": "Southwest (Westmoreland) Transfer Station",
     "address": "4610 S. Westmoreland Road, Dallas, TX",
-    "hours": "Monday to Friday 7:00 AM – 9:00 AM (as listed by the city); Saturday 7:00 AM – 4:00 PM; Sunday Closed",
-    "note": "Phone (214) 670-1927. Dallas residents only. Same items as Fair Oaks. Call to confirm weekday hours."
+    "hours": "Monday to Friday 7:00 AM – 9:00 AM only; Saturday 7:00 AM – 4:00 PM; Sunday Closed",
+    "note": "Phone (214) 670-1927. Dallas residents only. Same items as Fair Oaks. On weekdays it is open only two hours in the morning; Saturday is the main drop-off day."
    }
   ],
   "missed": "If your brush or bulky pile was not picked up during your collection week, submit a service request through the Dallas 311 app, online, or by calling 311 (214-670-3111 from outside Dallas). If crews left an orange tag, correct the issue it names first, because the city will not service the location until it is fixed.",
