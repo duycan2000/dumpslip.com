@@ -4,7 +4,8 @@
 import { SERVICES } from './services_data.js';
 import { IMAGES_MDAZ } from './images_mdaz.js';
 import { STATES } from './states.js';
-import { page, crumbs, crumbLd, faqHtml, faqLd, fig, esc, fmtDate, hubImages, ogOf, hubLd, hubReady } from './render.js';
+import { page, crumbs, crumbLd, faqHtml, faqLd, fig, esc, fmtDate, hubImages, ogOf, hubLd, hubReady, facReady, facLink } from './render.js';
+import { closest, placeOf, servicesNear, guidesFor } from './links.js';
 import { SERVICE_IMAGES_TX } from './images_hubs.js';
 import { imgFrom } from './curated.js';
 
@@ -26,16 +27,30 @@ function trailOf(x, S) {
   return [['Home', '/'], [k.hubName, k.hub], [x.h1, x.path]];
 }
 
-export function renderService(x) {
+// Links to dumps near the place, to other places in the state and to guides that fit the page.
+function relatedHtml(x, S, facilities) {
+  const at = placeOf(x);
+  const inState = facilities.filter((f) => f.state === x.state);
+  let sites = closest(at, inState.filter(facReady), 75, 4);
+  const checked = sites.length > 0;
+  if (!checked) sites = closest(at, inState.filter((f) => f.kind === 'landfill'), 40, 3);
+  const others = servicesNear(at, x.state, 120, 4, x.path);
+  const intro = checked ? 'These sites are the closest ones with hours and gate fees we have checked. Check who can use each site before you load up.' : 'These are the closest landfills on the state list. We have not checked their hours or fees yet, so call first.';
+  return `${sites.length ? `<section id="dumps"><h2>Dumps near ${esc(x.place)}</h2><p>${intro}</p><div class="near2">${sites.map(([f]) => facLink(f)).join('')}</div><p style="margin-top:12px">See all <a href="/landfills/${S.slug}/">${S.name} landfills</a> or <a href="/transfer-stations/${S.slug}/">${S.name} transfer stations</a>.</p></section>` : ''}
+<section id="related"><h2>${others.length ? 'Nearby places and disposal guides' : 'Prices and disposal guides'}</h2><ul style="padding-left:20px">${others.map((o) => `<li><a href="${o.path}">${esc(o.h1)}</a></li>`).join('')}<li><a href="/dump-prices/">Dump prices: what a load costs by state</a></li>${x.kind === 'bulk-trash' ? '<li><a href="/junk-removal/">Junk removal: when to hire someone</a></li>' : ''}${guidesFor(x.kind).map(([u, n]) => `<li><a href="${u}">${n}</a></li>`).join('')}</ul></section>`;
+}
+
+export function renderService(x, facilities = []) {
   const S = STATES[x.state];
   const imgs = imagesOf(x);
   const blocking = x.blocking || [];
   const indexable = Boolean((x.keyFacts || []).length && x.shortAnswer && imgs.length >= 3 && !blocking.length);
   const trail = trailOf(x, S);
   const checked = fmtDate(x.checked);
+  const related = relatedHtml(x, S, facilities);
   const toc = [['short', 'In short'], ...(x.keyFacts?.length ? [['facts', 'Key facts']] : []), ...(x.schedule ? [['schedule', 'Schedule']] : []), ...(x.steps?.length ? [['steps', 'How to do it']] : []),
     ...(x.accepted?.length || x.notAccepted?.length ? [['what', 'What is taken']] : []), ...(x.fees?.length ? [['fees', 'Fees']] : []), ...(x.holidays?.length ? [['holidays', 'Holidays']] : []),
-    ...(x.dropoff?.length ? [['dropoff', 'Drop-off sites']] : []), ...(x.missed || x.report ? [['missed', 'Missed pickups and dumping']] : []), ...(x.extra?.length ? [['more', 'More to know']] : []), ['faq', 'Questions'], ['sources', 'Sources']];
+    ...(x.dropoff?.length ? [['dropoff', 'Drop-off sites']] : []), ...(x.missed || x.report ? [['missed', 'Missed pickups and dumping']] : []), ...(x.extra?.length ? [['more', 'More to know']] : []), ...(related.includes('id="dumps"') ? [['dumps', 'Dumps nearby']] : []), ['related', 'Prices and guides'], ['faq', 'Questions'], ['sources', 'Sources']];
   const qa = (x.faq || []).map(([q, a]) => [q, esc(a)]);
   qa.push([`Is DumpSlip the official ${KIND[x.kind].noun} site for ${x.place}?`, `No. DumpSlip is an independent guide and is not affiliated with ${esc(x.provider || x.place)}. We summarize the official pages listed under Sources${x.phone ? `; the provider’s number is ${esc(x.phone)}` : ''}.`]);
   const tbl = (headers, rows) => `<div class="scroll"><table class="tbl stack"><thead><tr>${headers.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td${i ? ' class=n' : ''}>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
@@ -60,6 +75,7 @@ ${x.holidays?.length ? `<section id="holidays"><h2>Holidays</h2>${tbl(['Holiday'
 ${x.dropoff?.length ? `<section id="dropoff"><h2>Drop-off sites</h2><div class="near2">${x.dropoff.map((d) => `<div class="box"><b>${esc(d.name)}</b><br><small>${esc(d.address || '')}</small>${d.hours ? `<p><b>Hours:</b> ${esc(d.hours)}</p>` : ''}${d.note ? `<p>${esc(d.note)}</p>` : ''}</div>`).join('')}</div></section>` : ''}
 ${x.missed || x.report ? `<section id="missed"><h2>Missed pickups and illegal dumping</h2>${x.missed ? `<p><b>Missed pickup.</b> ${esc(x.missed)}</p>` : ''}${x.report ? `<p><b>Report dumping or a problem.</b> ${esc(x.report)}</p>` : ''}${imgs[2] ? fig(imgs[2]) : ''}</section>` : (imgs[2] ? fig(imgs[2]) : '')}
 ${x.extra?.length ? `<section id="more"><h2>More to know</h2>${x.extra.map(([h, p]) => `<h3>${esc(h)}</h3><p>${esc(p)}</p>`).join('')}</section>` : ''}
+${related}
 <section id="faq"><h2>Questions</h2>${faqHtml(qa)}</section>
 <section id="sources"><h2>Sources and last check</h2><ul class="src">${(x.sources || []).map(([n, u]) => `<li><a href="${esc(u)}" rel="nofollow">${esc(n)}</a>, checked ${esc(checked)}.</li>`).join('')}</ul><p style="margin-top:12px;font-size:.9em">DumpSlip is an independent guide. It is not affiliated with ${esc(x.provider || x.place)}, the State of ${esc(S.name)} or any government agency. Facts are summarized in our own words from the pages above; rules change, so confirm with the provider.</p><div class="report"><span>Something wrong or out of date?</span><a href="/contact/">Report a change →</a></div></section>
 </div></div>`;
@@ -141,5 +157,5 @@ ${refused.length ? `<section id="refused"><h2>What most places refuse</h2><p>Ite
   return out;
 }
 
-export const renderServices = () => [...SERVICES.map(renderService), ...renderServiceHubs()];
+export const renderServices = (facilities) => [...SERVICES.map((x) => renderService(x, facilities)), ...renderServiceHubs()];
 export { SERVICES };

@@ -11,7 +11,7 @@ import { STATE_ORDER, STATES } from './states.js';
 import { STATIC_PATHS } from './static_paths.js';
 
 // Bump when the page template changes, so the next cron re-renders every page once.
-const RENDER_VERSION = '2026-12-22.3';
+const RENDER_VERSION = '2026-12-22.4';
 const DAY = 864e5;
 
 export default {
@@ -139,7 +139,7 @@ async function renderAll(env, now) {
     out.push(renderHub(st, 'landfill', lfs, metaObj));
     if (ts.length) out.push(renderHub(st, 'transfer', ts, metaObj));
   }
-  out.push(renderNational('landfill', counts, { byType, checked }), renderNational('transfer', counts, { byType, checked }), ...renderServices());
+  out.push(renderNational('landfill', counts, { byType, checked }), renderNational('transfer', counts, { byType, checked }), ...renderServices(allRows));
   { const seen = new Set(); for (let i = out.length - 1; i >= 0; i--) { if (seen.has(out[i].path)) out.splice(i, 1); else seen.add(out[i].path); } } // later entries (service pages) win on a path clash
   const idx = out.filter((p) => p.indexable).map((p) => p.path);
   await setMeta(env, 'index:ready', JSON.stringify(idx)).run();
