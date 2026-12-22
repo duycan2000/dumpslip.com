@@ -378,3 +378,18 @@ form.estim .calc-out{display:block;font:600 17px/1.4 var(--mono);border-top:1.5p
 .mapbox small{color:var(--mute);font:500 13px var(--mono)}
 .mapbox iframe{width:100%;height:340px;border:0;display:block}
 .mapbox:has(iframe){padding:0;min-height:0}
+
+/* 2026-12-22 on-page navigation: pinned right under the header on every page that has a .toc */
+:root{--hh:66px}
+@media(max-width:600px){:root{--hh:62px}}
+.toc{top:calc(var(--hh) + 18px)}
+/* .doc reset the side padding of .wrap, so content touched the screen edge on tablets */
+@media(min-width:601px){.doc{padding-inline:max(20px,4vw)}}
+.body>.fig:first-child{margin-bottom:28px}
+@media(min-width:961px){.toc{max-height:calc(100vh - var(--hh) - 36px);overflow-y:auto;scrollbar-width:thin}.body>.fig:first-child{margin-top:0}}
+@media(max-width:960px){
+.toc{top:calc(var(--hh) - 1px);padding-block:6px}
+.toc ol{padding-right:28px;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent)}
+.toc a{min-height:44px;padding:0 13px}
+html:has(.toc){scroll-padding-top:calc(var(--hh) + 68px)}
+}
