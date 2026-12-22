@@ -806,6 +806,7 @@ export const SLUGS = {
 import { CURATED_MDAZ } from './curated_mdaz.js';
 import { IMAGES_MDAZ } from './images_mdaz.js';
 import { curatedB3 } from './curated_b3.js';
+import { curatedB4 } from './curated_b4.js';
 const normName = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 const BY_NAME = {};
 for (const [k, c] of Object.entries(CURATED_MDAZ)) {
@@ -813,7 +814,7 @@ for (const [k, c] of Object.entries(CURATED_MDAZ)) {
   CURATED[k] = c; // Arizona keys (az-<name>) never clash with ADEQ ids; they are here so the image build sees them
   if (c.adeqName) BY_NAME['AZ:' + normName(c.adeqName)] = c;
 }
-Object.assign(CURATED, curatedB3(IMG, NARA_PD));
+Object.assign(CURATED, curatedB3(IMG, NARA_PD), curatedB4(IMG, NARA_PD));
 for (const c of Object.values(CURATED)) if (c.adeqName && !BY_NAME['AZ:' + normName(c.adeqName)]) BY_NAME['AZ:' + normName(c.adeqName)] = c;
 // Curated content for a facility row: by id, or for Arizona by the ADEQ name.
 export const curOf = (f) => (f.state === 'AZ' ? null : CURATED[f.id]) || BY_NAME[f.state + ':' + normName(f.raw_name || f.name)] || {};
