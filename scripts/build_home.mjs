@@ -95,7 +95,7 @@ function states() {
   const n = (x) => x.toLocaleString('en-US');
   const cards = st.map(([name, sl, ab, f]) => `<div class="scard"><h3><a href="/landfills/${sl}/">${name}</a><span>${n(COUNTS[ab].landfill)} landfills · ${n(COUNTS[ab].other)} other sites</span></h3><ul>${f.map(([a, c, u]) => `<li><a href="${u}">${esc(a)}<small>${esc(c)}</small></a></li>`).join('')}</ul></div>`).join('');
   return `<section class="sec" id="states"><div class="wrap">
-<div class="sechead"><div><h2>Browse by state</h2><p>We list every landfill, transfer station and drop-off site on the state permit lists for Texas, Maryland and Arizona. The sites listed under each state have hours and fees we checked on the operator’s own pages.</p></div><a class="more" href="/landfills/">All states →</a></div>
+<div class="sechead"><div><h2>Landfills and transfer stations by state</h2><p>We list every landfill, transfer station and drop-off site on the state permit lists for Texas, Maryland and Arizona. The sites listed under each state have hours and fees we checked on the operator’s own pages.</p></div><a class="more" href="/landfills/">All states →</a></div>
 <div class="states" id="stategrid">${cards}</div>
 <p class="soon">Planned next: California, North Carolina, Florida</p>
 </div></section>`;
@@ -140,7 +140,7 @@ need(HOME_IMGS.length >= 3, 'homepage needs 3 licensed photos');
 const photos = () => `<div class="photos">${HOME_IMGS.map((im) => fig(im)).join('')}</div>`;
 const PHOTO_CSS = `.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:28px 0 8px}
 .photos .fig{margin:0;max-width:none}.photos img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:var(--sunk);border:1.5px solid var(--line2)}
-.photos figcaption{font:12.5px/1.45 var(--mono);color:var(--mute);margin-top:6px}.photos .cr{display:block;font-size:11.5px;opacity:.85}
+.photos figcaption{font:12.5px/1.45 var(--mono);color:var(--mute);margin-top:6px}.photos .cr{display:block;font-size:12px;opacity:.85}
 @media (max-width:760px){.photos{grid-template-columns:1fr}}`;
 
 // ---------- where the data comes from ----------
@@ -191,7 +191,7 @@ out.sort((a,b)=>b[3]-a[3]);return{out,ok:!!d}}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function show(q,max){const m=document.getElementById('msg'),r=document.getElementById('res');if(!q.trim()){r.hidden=true;m.textContent='Type a city, county, ZIP or facility name.';return}
 m.textContent='Searching…';const {out,ok}=await find(q);
-if(!ok){m.textContent='Search could not load. Browse by state below instead.';r.hidden=true;return}
+if(!ok){m.textContent='Search could not load. Pick a state below instead.';r.hidden=true;return}
 m.textContent=out.length?(out.length>max?'Top '+max+' of '+out.length+' results':out.length+(out.length===1?' result':' results')):'No match yet. We cover Texas, Maryland and Arizona so far.';
 r.innerHTML=out.slice(0,max).map(([t,s,u])=>'<li><a href="'+u+'"><b>'+esc(t)+'</b><small>'+esc(s)+'</small></a></li>').join('');r.hidden=!out.length}`;
 
@@ -205,7 +205,7 @@ async function home() {
   const guides = await loadGuides();
   let s = await readFile(TPL, 'utf8');
   const [feeHtml, sites] = feeCalc();
-  const desc = 'Hours, gate fees and accepted items for landfills, transfer stations and drop-off sites in Texas, Maryland and Arizona, plus city bulk trash rules and how-to-dispose guides.';
+  const desc = 'Hours, gate fees and accepted items for landfills, transfer stations and drop-off sites in Texas, Maryland and Arizona, plus bulk trash rules and guides.';
   const js = `${searchJs(guides)}
 let tq;$('#q').addEventListener('input',e=>{clearTimeout(tq);const v=e.target.value;if(v.trim().length<2){$('#res').hidden=true;$('#msg').textContent='';return}tq=setTimeout(()=>show(v,8),180)});
 $('#q').addEventListener('focus',()=>loadIx(),{once:true});

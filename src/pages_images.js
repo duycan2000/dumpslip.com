@@ -37,7 +37,7 @@ export const PAGE_IMAGES = {
   ],
   'dump-prices': [
     ['truck-scale-at-recycling-plant', '2009-07-05 Truck scale at Strategic Materials.jpg', 3888, 'CC BY-SA 4.0', 'Ildar Sagdejev',
-      'Truck scale at the entrance of a recycling plant', 'A truck scale. Most landfills weigh you in and out and charge by the ton.'],
+      'Truck scale at a recycling plant entrance; dump prices are often set by weight', 'A truck scale. Most landfills weigh you in and out and charge by the ton.'],
     ['old-truck-scale-house', 'Old Truck Scale In Prineville, Oregon - USA.jpg', 2250, 'CC BY-SA 4.0', 'Tequask',
       'Old truck scale and scale house beside a road', 'An old scale house in Oregon. The scale house is where you pay at a dump.'],
     ['truck-on-weigh-scale', 'TruckWeighScale.jpg', 1715, 'CC BY-SA 3.0', 'SriMesh',

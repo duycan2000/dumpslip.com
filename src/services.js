@@ -6,6 +6,7 @@ import { IMAGES_MDAZ } from './images_mdaz.js';
 import { STATES } from './states.js';
 import { page, crumbs, crumbLd, faqHtml, faqLd, fig, esc, fmtDate, hubImages, ogOf, hubLd, hubReady, facReady, facLink } from './render.js';
 import { closest, placeOf, servicesNear, guidesFor } from './links.js';
+import { PLACE_SEO } from './seo.js';
 import { SERVICE_IMAGES_TX } from './images_hubs.js';
 import { imgFrom } from './curated.js';
 
@@ -47,6 +48,7 @@ export function renderService(x, facilities = []) {
   const indexable = Boolean((x.keyFacts || []).length && x.shortAnswer && imgs.length >= 3 && !blocking.length);
   const trail = trailOf(x, S);
   const checked = fmtDate(x.checked);
+  const [phrase, metaDesc] = PLACE_SEO[x.path] || [x.h1, x.shortAnswer || x.lede || ''];
   const related = relatedHtml(x, S, facilities);
   const toc = [['short', 'In short'], ...(x.keyFacts?.length ? [['facts', 'Key facts']] : []), ...(x.schedule ? [['schedule', 'Schedule']] : []), ...(x.steps?.length ? [['steps', 'How to do it']] : []),
     ...(x.accepted?.length || x.notAccepted?.length ? [['what', 'What is taken']] : []), ...(x.fees?.length ? [['fees', 'Fees']] : []), ...(x.holidays?.length ? [['holidays', 'Holidays']] : []),
@@ -65,7 +67,7 @@ export function renderService(x, facilities = []) {
 <div class="btns">${x.website ? `<a class="btn2 dark" href="${esc(x.website)}" rel="nofollow noopener" target="_blank">Official page</a>` : ''}${x.phone ? `<a class="btn2" href="tel:${esc(x.phone)}">Call ${esc(x.phone)}</a>` : ''}</div></div>
 <aside class="ticket flat" aria-label="At a glance"><div class="hd"><b>${esc((x.h1 || '').toUpperCase())}</b>${esc(x.provider || '')}</div><dl>${(x.keyFacts || []).slice(0, 5).map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl><div class="foot"><span>Checked ${esc(checked)}</span><a href="/contact/">Report a change</a></div></aside></div></section>
 <div class="wrap doc"><aside class="toc" aria-label="On this page"><h2>On this page</h2><ol>${toc.map(([id, n]) => `<li><a href="#${id}">${n}</a></li>`).join('')}</ol><div class="side"><b>Data</b>${esc(x.provider || x.place)} pages, checked ${esc(checked)}.<br><a href="/contact/">Report a change</a></div></aside><div class="body">
-<section id="short"><h2>In short</h2><div class="answer"><b>Short answer</b><p>${esc(x.shortAnswer || '')}</p></div>${blocking.length || x.notFound?.length ? `<div class="answer"><b>Not verified yet</b><p>${esc([...blocking, ...(x.notFound?.length ? ['Not on the official pages: ' + x.notFound.join('; ') + '.'] : [])].join(' '))}</p></div>` : ''}${imgs[0] ? fig(imgs[0], true) : ''}</section>
+<section id="short"><h2>${esc(phrase)}: the short answer</h2><div class="answer"><b>Short answer</b><p>${esc(x.shortAnswer || '')}</p></div>${blocking.length || x.notFound?.length ? `<div class="answer"><b>Not verified yet</b><p>${esc([...blocking, ...(x.notFound?.length ? ['Not on the official pages: ' + x.notFound.join('; ') + '.'] : [])].join(' '))}</p></div>` : ''}${imgs[0] ? fig(imgs[0], true) : ''}</section>
 ${x.keyFacts?.length ? `<section id="facts"><h2>Key facts</h2>${tbl(['', 'Details'], x.keyFacts)}</section>` : ''}
 ${x.schedule ? `<section id="schedule"><h2>Schedule</h2>${x.schedule.intro ? `<p>${esc(x.schedule.intro)}</p>` : ''}${tbl(x.schedule.headers || [], x.schedule.rows || [])}</section>` : ''}
 ${x.steps?.length ? `<section id="steps"><h2>How to do it</h2><ol class="steps2">${x.steps.map((st) => `<li><span>${linkify(st)}</span></li>`).join('')}</ol></section>` : ''}
@@ -76,11 +78,11 @@ ${x.dropoff?.length ? `<section id="dropoff"><h2>Drop-off sites</h2><div class="
 ${x.missed || x.report ? `<section id="missed"><h2>Missed pickups and illegal dumping</h2>${x.missed ? `<p><b>Missed pickup.</b> ${esc(x.missed)}</p>` : ''}${x.report ? `<p><b>Report dumping or a problem.</b> ${esc(x.report)}</p>` : ''}${imgs[2] ? fig(imgs[2]) : ''}</section>` : (imgs[2] ? fig(imgs[2]) : '')}
 ${x.extra?.length ? `<section id="more"><h2>More to know</h2>${x.extra.map(([h, p]) => `<h3>${esc(h)}</h3><p>${esc(p)}</p>`).join('')}</section>` : ''}
 ${related}
-<section id="faq"><h2>Questions</h2>${faqHtml(qa)}</section>
+<section id="faq"><h2>Questions about ${esc(/^(Bulk|Heavy)/.test(phrase) ? phrase[0].toLowerCase() + phrase.slice(1) : phrase)}</h2>${faqHtml(qa)}</section>
 <section id="sources"><h2>Sources and last check</h2><ul class="src">${(x.sources || []).map(([n, u]) => `<li><a href="${esc(u)}" rel="nofollow">${esc(n)}</a>, checked ${esc(checked)}.</li>`).join('')}</ul><p style="margin-top:12px;font-size:.9em">DumpSlip is an independent guide. It is not affiliated with ${esc(x.provider || x.place)}, the State of ${esc(S.name)} or any government agency. Facts are summarized in our own words from the pages above; rules change, so confirm with the provider.</p><div class="report"><span>Something wrong or out of date?</span><a href="/contact/">Report a change →</a></div></section>
 </div></div>`;
   const abar = `<nav class="abar" aria-label="Quick actions">${x.phone ? `<a href="tel:${esc(x.phone)}">Call</a>` : ''}${x.website ? `<a href="${esc(x.website)}" rel="nofollow noopener" target="_blank">Official page</a>` : ''}<a href="#faq">Questions</a></nav>`;
-  return { path: x.path, indexable, html: page({ path: x.path, title: `${x.title} | DumpSlip`, desc: (x.shortAnswer || x.lede || '').slice(0, 300), robots: 'noindex', ld, body, abar, image: imgs[0] ? { src: imgs[0].src.replace(/\.webp$/, '-og.jpg'), alt: imgs[0].alt } : null }) };
+  return { path: x.path, indexable, html: page({ path: x.path, title: `${x.title} | DumpSlip`, desc: metaDesc, robots: 'noindex', ld, body, abar, image: imgs[0] ? { src: imgs[0].src.replace(/\.webp$/, '-og.jpg'), alt: imgs[0].alt } : null }) };
 }
 
 // Hubs: /bulk-trash/, /trash-pickup/, /recycling-centers/, /recycling-centers/maryland/
@@ -129,9 +131,24 @@ const HUBTEXT = {
     ],
   },
 };
+// Recycling hubs: the drop-off sites from each place page, and where common items go.
+function recyclingExtra(list) {
+  const sites = list.flatMap((x) => (x.dropoff || []).map((d) => [d, x]));
+  const items = [
+    ['Paper, cardboard, cans, bottles and jugs', 'The curbside cart or the recycling area at a drop-off center. Empty and rinse containers, and leave plastic bags out.'],
+    ['Batteries', 'Never the cart, because damaged cells can start fires. See <a href="/guides/where-to-recycle-batteries/">where to recycle batteries</a>.'],
+    ['Paint and chemicals', 'A household hazardous waste site or collection day. See <a href="/guides/how-to-dispose-of-paint/">how to dispose of paint</a>.'],
+    ['Used cooking oil', 'A drop-off site that lists it, or sealed in the trash in small amounts. See <a href="/guides/how-to-get-rid-of-cooking-oil/">how to get rid of cooking oil</a>.'],
+    ['Leaves, grass and brush', 'Yard waste pickup or a mulch area, kept apart from trash. See <a href="/guides/how-to-dispose-of-yard-waste/">how to dispose of yard waste</a>.'],
+    ['Refrigerators and freezers', 'A site that handles refrigerant, or a booked pickup. See <a href="/guides/how-to-dispose-of-a-refrigerator/">how to dispose of a refrigerator</a>.'],
+  ];
+  return `${sites.length ? `<section id="sites"><h2>Drop-off sites, addresses and hours</h2><div class="scroll"><table class="tbl stack"><thead><tr><th>Site</th><th>Address</th><th>Hours</th></tr></thead><tbody>${sites.map(([d, x]) => `<tr><td><a href="${x.path}">${esc(d.name)}</a></td><td>${esc(d.address || 'See the place page')}</td><td>${esc(d.hours || 'See the place page')}</td></tr>`).join('')}</tbody></table></div></section>` : ''}
+<section id="items"><h2>What goes where</h2><p>A recycling center does not take everything. These are the items people ask about most.</p><div class="scroll"><table class="tbl stack"><thead><tr><th>Item</th><th>Where it goes</th></tr></thead><tbody>${items.map(([a, b]) => `<tr><td><b>${a}</b></td><td>${b}</td></tr>`).join('')}</tbody></table></div></section>
+`;
+}
 export function renderServiceHubs() {
   const out = [];
-  const hub = (path, name, list, lede, kind) => {
+  const hub = (path, name, list, lede, kind, desc, extra = '') => {
     const trail = path.split('/').filter(Boolean).length > 1 ? [['Home', '/'], ['Recycling and drop-off', '/recycling-centers/'], [name, path]] : [['Home', '/'], [name, path]];
     const imgs = hubImages(path);
     const T = HUBTEXT[kind];
@@ -141,19 +158,19 @@ export function renderServiceHubs() {
     const body = `${crumbs(trail)}
 <section class="phero"><div class="wrap"><div><h1>${esc(name)}</h1><p class="lede">${esc(lede)}</p></div></div></section>
 <div class="wrap doc"><div class="body" style="grid-column:1/-1">${imgs[0] ? fig(imgs[0], true) : ''}
-<section id="places"><h2>Places covered so far</h2><div class="near2">${list.map((x) => `<a href="${x.path}"><span><b>${esc(x.h1)}</b><br><small>${esc(x.placeFull || x.place)} · checked ${esc(fmtDate(x.checked))}</small></span></a>`).join('')}</div></section>
+<section id="places"><h2>${esc(name)}: places covered so far</h2><div class="near2">${list.map((x) => `<a href="${x.path}"><span><b>${esc(x.h1)}</b><br><small>${esc(x.placeFull || x.place)} · checked ${esc(fmtDate(x.checked))}</small></span></a>`).join('')}</div></section>
 <section id="compare"><h2>How the places compare</h2><p>The main rules side by side, in short. Open a place for the full rules and sources.</p>${table}${imgs[1] ? fig(imgs[1]) : ''}</section>
 <section id="how"><h2>How it usually works</h2><ul style="padding-left:20px">${T.how.map((t) => `<li>${t}</li>`).join('')}</ul></section>
-${refused.length ? `<section id="refused"><h2>What most places refuse</h2><p>Items that at least two of the ${list.length} places on this page will not take, and how many of them refuse it. Each place page says where these items go instead.</p><div class="scroll"><table class="tbl"><thead><tr><th>Item</th><th>Places that refuse it</th></tr></thead><tbody>${refused.map(([l, n]) => `<tr><td>${esc(l)}</td><td class=n>${n} of ${list.length}</td></tr>`).join('')}</tbody></table></div></section>` : ''}
+${extra}${refused.length ? `<section id="refused"><h2>What most places refuse</h2><p>Items that at least two of the ${list.length} places on this page will not take, and how many of them refuse it. Each place page says where these items go instead.</p><div class="scroll"><table class="tbl"><thead><tr><th>Item</th><th>Places that refuse it</th></tr></thead><tbody>${refused.map(([l, n]) => `<tr><td>${esc(l)}</td><td class=n>${n} of ${list.length}</td></tr>`).join('')}</tbody></table></div></section>` : ''}
 <section id="faq"><h2>Questions</h2>${faqHtml(qa)}${imgs[2] ? fig(imgs[2]) : ''}</section>
 <section id="sources"><h2>Sources</h2><ul class="src">${list.map((x) => `<li>${esc(x.placeFull || x.place)}: ${x.website ? `<a href="${esc(x.website)}" rel="nofollow">${esc(x.provider || 'official page')}</a>` : esc(x.provider || '')}, checked ${esc(fmtDate(x.checked))}.</li>`).join('')}</ul><p style="margin-top:12px;font-size:.9em">DumpSlip is an independent guide and is not affiliated with any city, county or hauler.</p></section></div></div>`;
-    out.push({ path, indexable: hubReady(imgs), html: page({ path, title: `${name} | DumpSlip`, desc: lede, robots: 'noindex', ld: [crumbLd(trail), hubLd(name, path, imgs), faqLd(qa)], body, image: ogOf(imgs) }) });
+    out.push({ path, indexable: hubReady(imgs), html: page({ path, title: `${name} | DumpSlip`, desc, robots: 'noindex', ld: [crumbLd(trail), hubLd(name, path, imgs), faqLd(qa)], body, image: ogOf(imgs) }) });
   };
-  hub('/bulk-trash/', 'Bulk trash pickup by city', SERVICES.filter((x) => x.kind === 'bulk-trash'), 'How each city or county collects couches, mattresses and branches: schedules, limits and what to do instead.', 'bulk-trash');
-  hub('/trash-pickup/', 'Trash pickup days by place', SERVICES.filter((x) => x.kind === 'trash-pickup'), 'Pickup days, holiday changes and set-out rules, from each city or county’s own pages.', 'trash-pickup');
+  hub('/bulk-trash/', 'Bulk trash pickup by city', SERVICES.filter((x) => x.kind === 'bulk-trash'), 'How each city or county collects couches, mattresses and branches: schedules, limits and what to do instead.', 'bulk-trash', 'Bulk trash pickup by city and county: how often it comes, how to book, size limits, costs and refused items, checked on each official page.');
+  hub('/trash-pickup/', 'Trash pickup days by place', SERVICES.filter((x) => x.kind === 'trash-pickup'), 'Pickup days, holiday changes and set-out rules, from each city or county’s own pages.', 'trash-pickup', 'Trash pickup days by city and county in Texas and Maryland: how to find your day, set-out times, cart limits, bulky items and holiday changes.');
   const rec = SERVICES.filter((x) => x.kind === 'recycling' || x.kind === 'drop-off');
-  hub('/recycling-centers/', 'Recycling centers and drop-off sites', rec, 'County recycling centers and drop-off sites: hours, fees and what they take.', 'recycling');
-  hub('/recycling-centers/maryland/', 'Maryland recycling centers', rec.filter((x) => x.state === 'MD'), 'Maryland county recycling centers and drop-off sites covered so far.', 'recycling');
+  hub('/recycling-centers/', 'Recycling centers and drop-off sites', rec, 'County recycling centers and drop-off sites: hours, fees and what they take.', 'recycling', 'Recycling centers and drop-off sites run by counties: addresses, hours, who can use them, what they take, fees and free visits, from official pages.', recyclingExtra(rec));
+  hub('/recycling-centers/maryland/', 'Maryland recycling centers', rec.filter((x) => x.state === 'MD'), 'Maryland county recycling centers and drop-off sites covered so far.', 'recycling', 'Maryland recycling centers and county drop-off sites: addresses, hours, resident rules, fees and what goes where, checked on official county pages.', recyclingExtra(rec.filter((x) => x.state === 'MD')));
   return out;
 }
 

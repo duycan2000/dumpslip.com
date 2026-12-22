@@ -53,8 +53,8 @@ ${foot ? `<div class="report" style="margin-top:24px"><span>Something wrong or o
 // ---------- About ----------
 const about = () => docPage({
   path: '/about/', crumb: 'About', key: 'about', type: 'AboutPage',
-  title: 'About DumpSlip: an independent guide to US dumps and transfer stations',
-  desc: 'DumpSlip lists landfills, transfer stations and drop-off sites in Texas, Maryland and Arizona from state permit data, with hours and fees checked on official pages.',
+  title: 'About DumpSlip: an independent guide to US dumps',
+  desc: 'DumpSlip lists landfills, transfer stations and drop-off sites in Texas, Maryland and Arizona from state data, with hours and fees checked on official pages.',
   h1: 'About DumpSlip', lede: 'An independent guide to where you can take trash, junk and bulky items in the US, and what it will cost when you get there.',
   imgAfter: ['how', 'independent'],
   sections: [
@@ -177,11 +177,11 @@ const dumpPrices = () => {
   return docPage({
     path: '/dump-prices/', crumb: 'Dump prices', key: 'dump-prices', pill: 'Fees checked Dec 2026',
     title: 'Dump prices 2026: landfill fees per ton in TX, MD and AZ | DumpSlip',
-    desc: `Gate fees at ${n} public landfills and transfer stations in Texas, Maryland and Arizona, taken from each operator’s own rate page, with the date checked.`,
+    desc: `Dump prices at ${n} public landfills and transfer stations in Texas, Maryland and Arizona, from each operator’s own rate page, with the date checked.`,
     h1: 'How much does the dump cost?', lede: `Gate fees at ${n} public landfills and transfer stations in Texas, Maryland and Arizona, taken only from each operator’s own rate page.`,
     imgAfter: ['how', 'save'],
     sections: [
-      { id: 'answer', h2: 'The short answer', html: `<div class="answer"><b>Short answer</b><p>Most public landfills charge by weight, and the general trash rates we checked run from about $25 to $125 per ton, often with a minimum charge for small loads. Tires and hard-to-handle waste cost more, up to about $290 per ton. Many county sites charge residents a flat fee per carload or pickup, and some are free for residents with proof of address. Items like tires, mattresses and appliances often carry their own per-item fee.</p></div>` },
+      { id: 'answer', h2: 'Dump prices: the short answer', toc: 'The short answer', html: `<div class="answer"><b>Short answer</b><p>Most public landfills charge by weight, and the general trash rates we checked run from about $25 to $125 per ton, often with a minimum charge for small loads. Tires and hard-to-handle waste cost more, up to about $290 per ton. Many county sites charge residents a flat fee per carload or pickup, and some are free for residents with proof of address. Items like tires, mattresses and appliances often carry their own per-item fee.</p></div>` },
       { id: 'how', h2: 'How dump fees work', html: `<ul><li><b>By weight:</b> you drive onto a scale, unload, and weigh out again. You pay the difference times the rate per ton, often with a minimum charge.</li><li><b>Per load:</b> some county sites charge a flat amount per car, pickup or trailer instead of weighing.</li><li><b>Per item:</b> tires, mattresses, appliances with refrigerant and electronics are often priced per piece.</li><li><b>Extra charges:</b> look for environmental fees, uncovered-load fines and higher rates for loads from outside the county.</li></ul><p>See our guides for items that need special handling, such as ${g('how-to-dispose-of-tires', 'tires')}, ${g('how-to-dispose-of-a-mattress', 'mattresses')} and ${g('how-to-dispose-of-a-refrigerator', 'refrigerators')}.</p>` },
       ...byState.map(({ s, list }) => ({ id: STATE[s][1], h2: `${STATE[s][0]} dump fees`, toc: STATE[s][0], html: `<p>${list.length} sites. For the rest of the state, see <a href="/landfills/${STATE[s][1]}/">all ${STATE[s][0]} landfills</a>.</p>${list.map(facBlock).join('')}` })),
       { id: 'save', h2: 'Ways to pay less', html: `<ul><li>Check if your city or county gives residents free or cheaper drop-off, and bring a driver’s license or utility bill showing your address.</li><li>Separate clean concrete, brush and metal. Recycling yards and compost sites often take them for less, or free.</li><li>Use your city’s bulk trash pickup for furniture and mattresses if it has one. See <a href="/bulk-trash/">bulk trash pickup</a>.</li><li>Cover and tie down your load. Many sites charge extra for uncovered loads.</li></ul>` },
@@ -217,8 +217,8 @@ function tonRange() {
 // ---------- Drop-off ----------
 const dropOff = () => docPage({
   path: '/drop-off/', crumb: 'Drop-off sites', key: 'drop-off',
-  title: 'Trash and recycling drop-off sites: what they take and how they work | DumpSlip',
-  desc: 'Citizen collection stations, county drop-off centers and household hazardous waste sites explained, with links to drop-off sites in Texas, Maryland and Arizona.',
+  title: 'Trash and Recycling Drop-Off Sites: What They Take | DumpSlip',
+  desc: 'Trash and recycling drop-off sites in Texas, Maryland and Arizona: hours, who can use them, what they take and where hazardous waste goes.',
   h1: 'Trash and recycling drop-off sites', lede: 'Many counties run small drop-off sites for residents that are cheaper and quicker than a landfill. Here is what each kind takes.',
   imgAfter: ['hhw', 'recycling'],
   sections: [
@@ -227,7 +227,7 @@ const dropOff = () => docPage({
     { id: 'checked', h2: 'Resident drop-off sites we have checked', toc: 'Checked sites', html: (() => { const r = dropSites(); return `<p>${r.length} drop-off sites, transfer stations and landfills that the cities and counties we cover send residents to, with hours and rules from their official pages. Open the area link for the full rules and sources.</p>${dropTable(r)}`; })() },
     { id: 'rules', h2: 'Typical rules', html: `<ul><li><b>Residents only:</b> most county sites ask for a driver’s license, a utility bill or a decal that shows you live in the area.</li><li><b>Household waste only:</b> contractors and business loads are usually sent to a landfill instead.</li><li><b>Size limits:</b> many sites take cars and pickups but not dump trucks or large trailers.</li><li><b>Sorting:</b> expect separate bins or areas for trash, recycling, metal, yard waste and sometimes tires or oil.</li></ul>` },
     { id: 'hhw', h2: 'Household hazardous waste', html: `<p>Paint, solvents, pesticides, pool chemicals, fuel, antifreeze and many batteries are hazardous and should not go in the trash or down a drain. Take them to an HHW facility or event, in their original containers when you can. Our guides cover the common ones: ${g('how-to-dispose-of-paint', 'paint')}, ${g('how-to-dispose-of-old-gasoline', 'old gasoline')}, ${g('how-to-dispose-of-antifreeze', 'antifreeze')}, ${g('how-to-dispose-of-propane-tanks', 'propane tanks')} and ${g('how-to-dispose-of-lithium-batteries', 'lithium batteries')}. In Texas, the TCEQ keeps a list of local HHW programs.</p>` },
-    { id: 'recycling', h2: 'Recycling and yard waste', html: `<p>Many drop-off sites take recycling for free and charge only for trash, so sorting first saves money. Brush, leaves and grass often go to a separate mulch or compost area. See ${g('how-to-dispose-of-yard-waste', 'how to dispose of yard waste')} and ${g('where-to-recycle-batteries', 'where to recycle batteries')}.</p>` },
+    { id: 'recycling', h2: 'Recycling drop-off sites and yard waste', html: `<p>Many drop-off sites take recycling for free and charge only for trash, so sorting first saves money. Brush, leaves and grass often go to a separate mulch or compost area. See ${g('how-to-dispose-of-yard-waste', 'how to dispose of yard waste')} and ${g('where-to-recycle-batteries', 'where to recycle batteries')}.</p>` },
   ],
   faq: [
     ['Can I use another county’s drop-off site?', 'Usually not. Most county sites are for their own residents and ask for proof of address. Some let others in for a higher fee.'],
@@ -241,8 +241,8 @@ const dropOff = () => docPage({
 // ---------- Junk removal ----------
 const junk = () => docPage({
   path: '/junk-removal/', crumb: 'Junk removal', key: 'junk-removal',
-  title: 'Junk removal options: haul it yourself, rent a dumpster or hire a hauler | DumpSlip',
-  desc: 'Compare hauling junk to the dump yourself, renting a dumpster, city bulk pickup and junk removal services, and what drives the cost of each.',
+  title: 'Junk Removal Options: Haul It, Rent a Dumpster or Hire | DumpSlip',
+  desc: 'Compare junk removal services with hauling it to the dump yourself, renting a dumpster and city bulk pickup, and see what drives the cost of each.',
   h1: 'Junk removal: your options compared', lede: 'Four ways to clear out junk, and what decides which one costs least for your load.',
   imgAfter: ['dumpster', 'scrap'],
   sections: [
@@ -292,11 +292,11 @@ const disposal = (guides) => {
   return docPage({
     path: '/disposal/', crumb: 'Disposal', key: 'disposal', pill: `${rows.length} items`,
     title: 'How to dispose of anything: where each item goes | DumpSlip',
-    desc: 'Where to take mattresses, tires, paint, concrete, batteries, appliances, yard waste and more, with a step-by-step guide for each item.',
+    desc: 'How to dispose of anything: where to take mattresses, tires, paint, concrete, batteries, appliances, yard waste and more, with a guide for each.',
     h1: 'How to dispose of anything', lede: 'Some things can’t go in your trash cart or to every dump. Find your item to see where it can go.',
     imgAfter: ['hazardous', 'bulky'],
     sections: [
-      { id: 'table', h2: 'Where each item goes', html: `<div class="scroll"><table class="tbl stack"><thead><tr><th>Item</th><th>Where it usually goes</th><th>Guide</th></tr></thead><tbody>${rows.map(([i, w, s]) => `<tr><td>${esc(i)}</td><td>${esc(w)}</td><td><a href="/guides/${s}/">Read the guide</a></td></tr>`).join('')}</tbody></table></div><p>Rules differ by city and county. Each guide links the official pages it is based on.</p>` },
+      { id: 'table', h2: 'How to dispose of anything, item by item', toc: 'Where each item goes', html: `<div class="scroll"><table class="tbl stack"><thead><tr><th>Item</th><th>Where it usually goes</th><th>Guide</th></tr></thead><tbody>${rows.map(([i, w, s]) => `<tr><td>${esc(i)}</td><td>${esc(w)}</td><td><a href="/guides/${s}/">Read the guide</a></td></tr>`).join('')}</tbody></table></div><p>Rules differ by city and county. Each guide links the official pages it is based on.</p>` },
       { id: 'hazardous', h2: 'Hazardous items', html: `<p>Batteries, fuel, paint thinners, pesticides and antifreeze can cause fires at trash plants or pollute water. Most areas send them to a household hazardous waste facility or a collection event. Read the label: words such as flammable, corrosive or poison mean it should not go in the trash. See <a href="/drop-off/">drop-off sites</a>.</p>` },
       { id: 'bulky', h2: 'Bulky items and appliances', html: `<p>Furniture, mattresses and appliances are too big for a trash cart. Check for city bulk pickup first, then a transfer station or landfill that takes them. Appliances that hold refrigerant, like fridges, freezers and window air conditioners, need the refrigerant removed by a certified technician, so many sites charge extra or ask for a tag. See <a href="/bulk-trash/">bulk trash pickup</a> and <a href="/junk-removal/">junk removal options</a>.</p>` },
       { id: 'construction', h2: 'Construction debris and yard waste', html: `<p>Concrete, brick, dirt and brush are heavy and are often cheaper at a recycling yard or mulch site than at a landfill, which charges by the ton. See <a href="/dump-prices/">dump prices</a> to compare.</p>` },
