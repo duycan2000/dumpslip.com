@@ -56,7 +56,7 @@ export const curatedB3 = (IMG, NARA_PD) => {
     },
 
     'az-phx-27th': {
-      adeqName: 'CITY OF PHOENIX - 27TH AVE TRANSFER STATION', name: '27th Avenue Transfer Station (Phoenix)', checked: '2026-12-22', operator: 'City of Phoenix Public Works', phone: '(602) 262-6251',
+      adeqName: 'CITY OF PHOENIX - 27TH AVE TRANSFER STATION', name: '27th Avenue Transfer Station', checked: '2026-12-22', operator: 'City of Phoenix Public Works', phone: '(602) 262-6251',
       address: { street: '3060 S. 27th Ave.', city: 'Phoenix', zip: '85009' },
       lede: 'The City of Phoenix transfer station on South 27th Avenue. Phoenix residents drop off up to a ton a month free; everyone else pays $55 a ton.',
       about: 'One of two city transfer stations, in southwest Phoenix near the Salt River. It also has a drop-off area for gently used building materials.',
@@ -82,7 +82,7 @@ export const curatedB3 = (IMG, NARA_PD) => {
     },
 
     'az-phx-north-gateway': {
-      adeqName: 'CITY OF PHOENIX - NORTH GATEWAY TRANSFER STATION', name: 'North Gateway Transfer Station (Phoenix)', checked: '2026-12-22', operator: 'City of Phoenix Public Works', phone: '(602) 262-6251',
+      adeqName: 'CITY OF PHOENIX - NORTH GATEWAY TRANSFER STATION', name: 'North Gateway Transfer Station', checked: '2026-12-22', operator: 'City of Phoenix Public Works', phone: '(602) 262-6251',
       address: { street: '30205 N. Black Canyon Hwy.', city: 'Phoenix', zip: '85085' },
       lede: 'The City of Phoenix transfer station off I-17 in north Phoenix. Phoenix residents drop off up to a ton a month free; everyone else pays $55 a ton.',
       about: 'The northern of the city’s two transfer stations, on the Black Canyon Highway south of Anthem. Maricopa County also sends waste from its Cave Creek station here.',

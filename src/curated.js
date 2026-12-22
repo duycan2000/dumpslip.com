@@ -569,7 +569,7 @@ export const CURATED = {
   },
 
   'md-944': {
-    name: 'Central Acceptance Facility (Cockeysville)', checked: '2026-12-22', operator: 'Baltimore County Department of Public Works and Transportation', phone: '(410) 887-2000',
+    name: 'Central Acceptance Facility', checked: '2026-12-22', operator: 'Baltimore County Department of Public Works and Transportation', phone: '(410) 887-2000',
     address: { street: '201 West Warren Road', city: 'Cockeysville', zip: '21030' },
     lede: 'Baltimore County’s resident drop-off center in Cockeysville, off I-83 at Warren Road. Free for county residents up to 10 visits a year, and the only county site that takes household paint and chemicals.',
     about: 'The Central Acceptance Facility is a county transfer station and drop-off center that also houses the county’s single-stream recycling plant. Some map apps put it on the east side of York Road; the entrance is on West Warren Road, west of York Road.',
@@ -603,7 +603,7 @@ export const CURATED = {
   },
 
   'md-10889': {
-    name: 'Western Acceptance Facility (Halethorpe)', checked: '2026-12-22', operator: 'Baltimore County Department of Public Works and Transportation', phone: '(410) 887-2000',
+    name: 'Western Acceptance Facility', checked: '2026-12-22', operator: 'Baltimore County Department of Public Works and Transportation', phone: '(410) 887-2000',
     address: { street: '3310 Transway Road', city: 'Halethorpe', zip: '21227' },
     lede: 'Baltimore County’s resident drop-off center for the west side, on Transway Road in Halethorpe. Free for county residents up to 10 visits a year.',
     about: 'The Western Acceptance Facility is a county transfer station near I-95 and I-695 in southwest Baltimore County. Residents unload trash, recycling and bulky items here, and the waste is trucked on for disposal.',
