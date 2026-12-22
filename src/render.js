@@ -3,6 +3,7 @@ import { CURATED, SLUGS, curOf, imgFrom } from './curated.js';
 import { HUB_IMAGES } from './images_hubs.js';
 import { STATES, STATE_ORDER, tzLabel } from './states.js';
 import { SERVICES } from './services_data.js';
+import { dist, closest, servicesNear, guidesFor } from './links.js';
 
 export const ORIGIN = 'https://dumpslip.com';
 const LMOP_INFO = 'https://www.epa.gov/lmop/landfill-technical-data';
@@ -21,14 +22,6 @@ export function kindPath(f) {
   const S = STATES[f.state];
   const base = f.kind === 'landfill' ? `/landfills/${S.slug}/` : `/transfer-stations/${S.slug}/`;
   return base + (curOf(f).slug || SLUGS[f.id] || f.slug) + '/';
-}
-
-function dist(a, b) {
-  if (!a.lat || !b.lat) return Infinity;
-  const R = 3958.8, r = Math.PI / 180;
-  const dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(h));
 }
 
 function page({ path, title, desc, robots, ld, body, abar, image }) {
@@ -110,6 +103,17 @@ export const hubReady = (imgs) => imgs.length >= 3;
 
 export { page, crumbs, crumbLd, faqHtml, faqLd, fig, esc, fmtDate };
 
+// A facility page can be indexed once it has checked hours, fees, 3 photos and no open gaps.
+export function facReady(f) {
+  const cur = curOf(f);
+  return Boolean(cur.hours && cur.fees && (cur.images || []).length >= 3 && !(cur.blocking || []).length);
+}
+const dispName = (f) => curOf(f).name || fixName(f.name);
+// One linked row for a facility; d is the distance in miles, if known.
+export function facLink(x, d) {
+  return `<a href="${kindPath(x)}"><span><b>${esc(dispName(x))}</b><br><small>${esc(typeOf(x).short)} · ${esc([x.addr1, x.city].filter(Boolean).join(', ') || x.county + ' County')}${facReady(x) ? ' · hours and fees checked' : ''}</small></span>${Number.isFinite(d) ? `<span class="d">${d.toFixed(1)} mi</span>` : ''}</a>`;
+}
+
 export function renderFacility(f0, all, lmop, meta) {
   const f = { ...f0, raw_name: f0.name, name: curOf(f0).name || fixName(f0.name), phys: tc(f0.phys) };
   const S = STATES[f.state];
@@ -122,14 +126,14 @@ export function renderFacility(f0, all, lmop, meta) {
   const a = addr(f, cur.address);
   const where = a.city ? `${a.city}, ${f.county} County` : `${f.county} County`;
   const isLf = f.kind === 'landfill';
-  const trail = isLf ? [['Home', '/'], ['Landfills', '/landfills/'], [S.name, lfHub], [f.name, path]] : [['Home', '/'], [`${S.name} transfer stations`, tsHub], [f.name, path]];
+  const trail = isLf ? [['Home', '/'], ['Landfills', '/landfills/'], [S.name, lfHub], [f.name, path]] : [['Home', '/'], ['Transfer stations', '/transfer-stations/'], [S.name, tsHub], [f.name, path]];
   const near = all.filter((x) => x.id !== f.id).map((x) => [x, dist(f, x)]).filter(([, d]) => d < 60).sort((p, q) => p[1] - q[1]).slice(0, 6);
   const sameCounty = all.filter((x) => x.id !== f.id && x.county === f.county);
   const maps = f.lat ? `https://www.google.com/maps/search/?api=1&query=${f.lat},${f.lon}` : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(f.name + ' ' + a.line)}`;
   const accepts = S.accepts(f, t);
   const L = lmop ? JSON.parse(lmop.data || '{}') : null;
   const checked = cur.checked ? fmtDate(cur.checked) : null;
-  const indexable = Boolean(cur.hours && cur.fees && (cur.images || []).length >= 3 && !(cur.blocking || []).length);
+  const indexable = facReady(f0);
   const desc = cur.lede ? `${f.name}, ${where}, ${S.name}: ${[cur.hours && 'hours', cur.fees && 'gate fees'].filter(Boolean).join(' and ') || 'what it takes'}, rules and nearby sites. ${cur.lede}`.slice(0, 300) : `${f.name} in ${where}, ${S.name}: ${t.label.toLowerCase()} listed by ${S.reg} (${S.permit(f)}). Address, what it can take, nearby sites${isLf ? ' and EPA landfill data' : ''}.`;
 
   const qa = [
@@ -151,14 +155,18 @@ export function renderFacility(f0, all, lmop, meta) {
   const ld = [crumbLd(trail), {
     '@type': 'Place', name: f.name, url: ORIGIN + path, ...(f.lat ? { geo: { '@type': 'GeoCoordinates', latitude: f.lat, longitude: f.lon } } : {}),
     ...(cur.phone ? { telephone: cur.phone } : {}),
-    address: { '@type': 'PostalAddress', ...(a.street ? { streetAddress: a.street } : {}), ...(a.city ? { addressLocality: a.city } : {}), addressRegion: 'TX', ...((cur.address?.zip || f.zip) ? { postalCode: cur.address?.zip || f.zip } : {}), addressCountry: 'US' },
+    address: { '@type': 'PostalAddress', ...(a.street ? { streetAddress: a.street } : {}), ...(a.city ? { addressLocality: a.city } : {}), addressRegion: S.abbr, ...((cur.address?.zip || f.zip) ? { postalCode: cur.address?.zip || f.zip } : {}), addressCountry: 'US' },
     ...((cur.images || []).length ? { image: cur.images.map((im) => ({ '@type': 'ImageObject', contentUrl: ORIGIN + im.src, caption: im.alt, license: im.licenseUrl, creditText: im.credit })) } : {}),
   }, faqLd(qa)];
 
   const nearIds = new Set(near.map(([x]) => x.id));
   const countyMore = sameCounty.filter((x) => !nearIds.has(x.id)).sort((p, q) => p.name.localeCompare(q.name)).slice(0, 20);
+  // Checked sites that are not already linked under "Nearby sites" or the county list.
+  const linked = new Set([f.id, ...nearIds, ...countyMore.map((x) => x.id)]);
+  const checkedNear = closest(f, all.filter((x) => !linked.has(x.id) && facReady(x)), 120, 4);
+  const pickup = servicesNear(f, f.state, 40, 3);
   const extra = cur.extra || [];
-  const toc = [['glance', 'At a glance'], ['what', 'What this site is'], ...(cur.hours ? [['hours', 'Hours']] : []), ...(cur.fees ? [['fees', 'Gate fees']] : []), ...(baseRate ? [['cost', 'Cost estimate']] : []), ['accepts', 'What it can take'], ['elsewhere', 'Where else to take things'], ['location', 'Location'], ...(L ? [['epa', 'EPA landfill data']] : []), ['visit', 'How a visit works'], ...(extra.length ? [['more', 'More about this site']] : []), ['rules', 'Before you go'], ['nearby', 'Nearby sites'], ...(countyMore.length ? [['county', `${f.county} County sites`]] : []), ['faq', 'Questions'], ['sources', 'Sources']];
+  const toc = [['glance', 'At a glance'], ['what', 'What this site is'], ...(cur.hours ? [['hours', 'Hours']] : []), ...(cur.fees ? [['fees', 'Gate fees']] : []), ...(baseRate ? [['cost', 'Cost estimate']] : []), ['accepts', 'What it can take'], ['elsewhere', 'Where else to take things'], ['location', 'Location'], ...(L ? [['epa', 'EPA landfill data']] : []), ['visit', 'How a visit works'], ...(extra.length ? [['more', 'More about this site']] : []), ['rules', 'Before you go'], ['nearby', 'Nearby sites'], ...(countyMore.length ? [['county', `${f.county} County sites`]] : []), ['related', 'Prices, pickup and guides'], ['faq', 'Questions'], ['sources', 'Sources']];
   const imgs = cur.images || [];
 
   const body = `${crumbs(trail)}
@@ -188,8 +196,9 @@ ${baseRate ? `<section id="cost"><h2>Cost estimate</h2><p>Landfills charge by th
 ${L ? `<section id="epa"><h2>EPA landfill data</h2><p>The EPA’s Landfill Methane Outreach Program tracks this landfill as “${esc(lmop.name)}”.</p><div class="scroll"><table class="tbl stack"><tbody>${[['Status', L.status], ['Ownership', L.ownType || L.owner], ['Year opened', L.opened], ['Planned closure year', L.closed], ['Waste in place', L.wip ? n0(L.wip) + ' tons' + (L.wipYear ? ' (' + L.wipYear + ')' : '') : null], ['Landfill gas collection', L.lfg], ['Gas flaring', L.flaring]].filter(([, v]) => v !== undefined && v !== null && v !== '').map(([k, v]) => `<tr><td>${k}</td><td class=n>${esc(v)}</td></tr>`).join('')}</tbody></table></div><p style="margin-top:12px">EPA updates this data a few times a year. Waste in place is the total buried at the site so far.</p></section>` : ''}
 <section id="visit"><h2>How a visit works</h2><ol class="steps2">${isLf || cur.fees ? `<li><span><b>Weigh in.</b> Stop at the scale house. Staff weigh your vehicle, ask what you are bringing and may check ID for resident rates.</span></li><li><span><b>Unload where you are sent.</b> Staff direct you to the unloading area${isLf && !f.ptype.startsWith('4') ? ', often near the working face where machines spread and pack the trash' : ''}. Brush, metal or tires may have their own spot.</span></li><li><span><b>Weigh out and pay.</b> You cross the scale again empty, and the difference is what you pay for.</span></li>` : `<li><span><b>Check in.</b> Staff at the gate ask what you are bringing and may check ID or proof of address.</span></li><li><span><b>Unload where you are sent.</b> Household trash, brush, metal and recyclables often go in separate bins or areas.</span></li><li><span><b>Pay if needed.</b> Some sites charge by load or vehicle size, others are free for residents up to a limit.</span></li>`}<li><span><b>Stay safe.</b> Heavy machines move around the unloading area. Follow staff directions and keep children and pets in the vehicle. Some sites require a safety vest and closed shoes.</span></li></ol><p style="margin-top:12px">This is how most ${S.name} ${isLf ? 'landfills' : 'drop-off sites'} work. ${cur.checked ? 'Rules specific to this site are in the sections above.' : 'Ask the operator about anything specific to this site.'}</p></section>
 <section id="rules"><h2>Before you go</h2><ol class="steps2"><li><span><b>Call ahead.</b> ${cur.hours && cur.fees ? 'Hours and rates change, and sites close early in bad weather.' : 'The state list has no hours, fees or rules on who can unload.'} ${cur.phone ? `The operator’s number is <a href="tel:${esc(cur.phone)}">${esc(cur.phone)}</a>.` : ''}</span></li><li><span><b>Cover your load.</b> ${S.cover} Many sites charge extra for uncovered loads.</span></li><li><span><b>Sort it first.</b> Keep batteries, oil, paint and tires out of the load. They go to a household hazardous waste event or a retailer take-back.</span></li><li><span><b>${cur.payment ? 'Bring ID and the right payment.' : 'Bring ID and a card or cash.'}</b> ${cur.payment ? `This site takes: ${esc(cur.payment.charAt(0).toLowerCase() + cur.payment.slice(1))}. Residents usually need ID and a utility bill for resident rates.` : 'Many public sites check residency and weigh loads on a scale.'}</span></li></ol>${imgs[2] ? fig(imgs[2]) : ''}</section>
-<section id="nearby"><h2>Nearby sites</h2>${near.length ? `<div class="near2">${near.map(([x, d]) => `<a href="${kindPath(x)}"><span><b>${esc(fixName(x.name))}</b><br><small>${esc(S.types[x.ptype].short)} · ${esc([x.addr1, x.city || x.county + ' County'].filter(Boolean).join(', '))}</small></span><span class="d">${d.toFixed(1)} mi</span></a>`).join('')}</div>` : '<p>No other active sites within 60 miles on the state list.</p>'}<p style="margin-top:12px">See all <a href="${lfHub}">${S.name} landfills</a> or <a href="${tsHub}">${S.name} transfer stations</a>.</p></section>
-${countyMore.length ? `<section id="county"><h2>Other sites in ${esc(f.county)} County</h2><div class="near2">${countyMore.map((x) => `<a href="${kindPath(x)}"><span><b>${esc(fixName(x.name))}</b><br><small>${esc(S.types[x.ptype].short)} · ${esc([x.addr1, x.city].filter(Boolean).join(', ') || x.county + ' County')}</small></span>${Number.isFinite(dist(f, x)) ? `<span class="d">${dist(f, x).toFixed(1)} mi</span>` : ''}</a>`).join('')}</div></section>` : ''}
+<section id="nearby"><h2>Nearby sites</h2>${near.length ? `<div class="near2">${near.map(([x, d]) => facLink(x, d)).join('')}</div>` : '<p>No other active sites within 60 miles on the state list.</p>'}${checkedNear.length ? `<h3 style="margin-top:20px">Farther out, with hours and fees checked</h3><div class="near2">${checkedNear.map(([x, d]) => facLink(x, d)).join('')}</div>` : ''}<p style="margin-top:12px">See all <a href="${lfHub}">${S.name} landfills</a> or <a href="${tsHub}">${S.name} transfer stations</a>.</p></section>
+${countyMore.length ? `<section id="county"><h2>Other sites in ${esc(f.county)} County</h2><div class="near2">${countyMore.map((x) => facLink(x, dist(f, x))).join('')}</div></section>` : ''}
+<section id="related"><h2>Prices, pickup and disposal guides</h2><ul style="padding-left:20px">${pickup.map((p) => `<li><a href="${p.path}">${esc(p.h1)}</a></li>`).join('')}<li><a href="/dump-prices/">Dump prices: what a load costs by state</a></li>${guidesFor(t.cd ? 'debris' : 'facility').map(([u, n]) => `<li><a href="${u}">${n}</a></li>`).join('')}</ul></section>
 ${extra.length ? `<section id="more"><h2>More about this site</h2>${extra.map(([h, p]) => `<h3>${esc(h)}</h3><p>${esc(p)}</p>`).join('')}</section>` : ''}
 <section id="faq"><h2>Questions about ${esc(f.name)}</h2>${faqHtml(qa)}</section>
 <section id="sources"><h2>Sources and last check</h2><ul class="src"><li>Name, address, type and permit: <a href="${S.list[1]}" rel="nofollow">${esc(S.list[0])}</a>, data of ${esc(fmtDate(at))}.</li>${S.sources}${L ? `<li>Landfill data: <a href="${LMOP_INFO}" rel="nofollow">EPA LMOP landfill and project database</a>.</li>` : ''}${(cur.sources || []).map(([n, u]) => `<li><a href="${esc(u)}" rel="nofollow">${esc(n)}</a>${checked ? ', checked ' + esc(checked) : ''}.</li>`).join('')}</ul><p style="margin-top:12px;font-size:.9em">DumpSlip is an independent guide. It is not affiliated with ${esc(S.regulator?.name || 'the Texas Commission on Environmental Quality')}, the site operator or any government agency.</p><div class="report"><span>Something wrong or out of date?</span><a href="/contact/">Report a change →</a></div></section>

@@ -1,0 +1,71 @@
+// Internal links between facility pages, city service pages and guides.
+// Everything is worked out from the facility rows the cron has already read, so it costs no extra D1 reads.
+import { SERVICES } from './services_data.js';
+
+// Rough center of each place that has a service page. Only used to sort by distance, never shown.
+const CENTER = {
+  '/trash-pickup/anne-arundel-county-md/': [39.0, -76.57],
+  '/trash-pickup/howard-county-md/': [39.25, -76.93],
+  '/trash-pickup/rockville-md/': [39.084, -77.153],
+  '/recycling-centers/maryland/frederick-county/': [39.414, -77.411],
+  '/bulk-trash/montgomery-county-md/': [39.14, -77.2],
+  '/bulk-trash/prince-georges-county-md/': [38.83, -76.85],
+  '/bulk-trash/baltimore-county-md/': [39.44, -76.62],
+  '/landfills/maryland/baltimore-county-drop-off-centers/': [39.44, -76.62],
+  '/bulk-trash/phoenix-az/': [33.448, -112.074],
+  '/bulk-trash/gilbert-az/': [33.353, -111.789],
+  '/bulk-trash/glendale-az/': [33.539, -112.186],
+  '/bulk-trash/scottsdale-az/': [33.494, -111.926],
+  '/bulk-trash/buckeye-az/': [33.37, -112.584],
+  '/bulk-trash/surprise-az/': [33.629, -112.368],
+  '/bulk-trash/mesa-az/': [33.415, -111.831],
+  '/bulk-trash/peoria-az/': [33.581, -112.237],
+  '/bulk-trash/dallas-tx/': [32.777, -96.797],
+  '/bulk-trash/fort-worth-tx/': [32.755, -97.331],
+  '/bulk-trash/houston-tx/': [29.76, -95.37],
+  '/bulk-trash/austin-tx/': [30.267, -97.743],
+  '/trash-pickup/arlington-tx/': [32.736, -97.108],
+  '/trash-pickup/plano-tx/': [33.02, -96.699],
+  '/trash-pickup/el-paso-tx/': [31.762, -106.485],
+};
+
+export function dist(a, b) {
+  if (!a.lat || !b.lat) return Infinity;
+  const R = 3958.8, r = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * r, dLon = (b.lon - a.lon) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+// The closest `n` items of `list` within `max` miles of `from`, as [item, miles].
+export const closest = (from, list, max, n) => list.map((x) => [x, dist(from, x)]).filter(([, d]) => d <= max).sort((p, q) => p[1] - q[1]).slice(0, n);
+
+export const placeOf = (x) => { const c = CENTER[x.path]; return c ? { lat: c[0], lon: c[1] } : {}; };
+
+// Service pages near a point in the same state. Pages that still have a blocking gap are left out.
+export function servicesNear(from, state, max, n, skipPath) {
+  const list = SERVICES.filter((x) => x.state === state && x.path !== skipPath && !(x.blocking || []).length);
+  return closest(from, list.map((x) => ({ x, ...placeOf(x) })), max, n).map(([p]) => p.x);
+}
+
+const G = {
+  mattress: ['/guides/how-to-dispose-of-a-mattress/', 'How to dispose of a mattress'],
+  couch: ['/guides/how-to-get-rid-of-a-couch/', 'How to get rid of a couch'],
+  fridge: ['/guides/how-to-dispose-of-a-refrigerator/', 'How to dispose of a refrigerator'],
+  tires: ['/guides/how-to-dispose-of-tires/', 'How to dispose of tires'],
+  paint: ['/guides/how-to-dispose-of-paint/', 'How to dispose of paint'],
+  carBattery: ['/guides/where-to-dispose-of-a-car-battery/', 'Where to dispose of a car battery'],
+  batteries: ['/guides/where-to-recycle-batteries/', 'Where to recycle batteries'],
+  yard: ['/guides/how-to-dispose-of-yard-waste/', 'How to dispose of yard waste'],
+  concrete: ['/guides/how-to-dispose-of-concrete/', 'How to dispose of concrete'],
+  oil: ['/guides/how-to-get-rid-of-cooking-oil/', 'How to get rid of cooking oil'],
+};
+const PICK = {
+  facility: ['mattress', 'tires', 'paint', 'carBattery'],
+  debris: ['concrete', 'yard', 'tires', 'paint'],
+  'bulk-trash': ['couch', 'mattress', 'fridge', 'yard'],
+  'trash-pickup': ['yard', 'batteries', 'paint', 'oil'],
+  recycling: ['batteries', 'paint', 'oil', 'yard'],
+  'drop-off': ['mattress', 'fridge', 'paint', 'tires'],
+};
+export const guidesFor = (kind) => PICK[kind].map((k) => G[k]);
