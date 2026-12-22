@@ -4,11 +4,23 @@ const setS=s=>{root.dataset.scheme=s;document.querySelectorAll('.seg button').fo
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>setS(b.dataset.s)));
 setS(root.dataset.scheme||'light');
 const links=[...document.querySelectorAll('.toc a[href^="#"]')];
-if(links.length&&'IntersectionObserver' in window){
-  const map=new Map(links.map(a=>[a.getAttribute('href').slice(1),a]));
-  const tocObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(a=>a.classList.remove('on'));const a=map.get(e.target.id);if(a)a.classList.add('on')}})},{rootMargin:'-20% 0px -70% 0px'});
-  map.forEach((a,id)=>{const el=document.getElementById(id);if(el)tocObs.observe(el)});
-  links[0].classList.add('on');
+if(links.length){
+  /* current section = the last one whose top has passed the pinned header (and the chip bar on phones) */
+  const secs=links.map(a=>[a,document.getElementById(a.getAttribute('href').slice(1))]).filter(x=>x[1]),ol=links[0].closest('ol');
+  let cur=null,tick=false;
+  const mark=()=>{tick=false;if(!secs.length)return;
+    const line=(parseFloat(getComputedStyle(root).scrollPaddingTop)||80)+24;
+    let a=secs[0][0];
+    for(const [l,el] of secs)if(el.getBoundingClientRect().top<=line)a=l;
+    if(scrollY>0&&innerHeight+scrollY>=root.scrollHeight-2)a=secs[secs.length-1][0];
+    if(a===cur)return;
+    if(cur){cur.classList.remove('on');cur.removeAttribute('aria-current')}
+    cur=a;a.classList.add('on');a.setAttribute('aria-current','true');
+    /* keep the current chip in view on phones; scroll only the bar, never the page */
+    if(ol.scrollWidth>ol.clientWidth){const r=a.getBoundingClientRect(),o=ol.getBoundingClientRect();
+      ol.scrollTo({left:ol.scrollLeft+r.left-o.left-(o.width-r.width)/2,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}};
+  const ask=()=>{if(!tick){tick=true;requestAnimationFrame(mark)}};
+  addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask,{passive:true});mark();
 }
 document.querySelectorAll('form[data-demo]').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();const m=f.querySelector('.msg');if(m)m.textContent=f.dataset.demo}));
 }
@@ -39,8 +51,6 @@ if(btn&&nav&&hdr){
   matchMedia('(min-width:961px)').addEventListener('change',e=>{if(e.matches&&isOpen())open(false)});
 }
 for(const t of document.querySelectorAll('table.stack')){const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent);t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>{if(!c.dataset.l)c.dataset.l=h[i]||''}))}
-const tocA=document.querySelector('.toc a.on');
-document.addEventListener('scroll',()=>{const a=document.querySelector('.toc a.on');if(a&&matchMedia('(max-width:960px)').matches){const ol=a.closest('ol');const x=a.offsetLeft-ol.clientWidth/2+a.clientWidth/2;if(Math.abs(ol.scrollLeft-x)>40)ol.scrollTo({left:x,behavior:'smooth'})}},{passive:true});
 document.querySelectorAll('[data-open-now]').forEach(el=>{
   /* posted hours are in the site's own time zone, not the visitor's */
   try{const h=JSON.parse(el.dataset.openNow),tz=el.dataset.tz||'America/Chicago';

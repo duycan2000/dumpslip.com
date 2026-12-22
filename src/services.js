@@ -4,7 +4,7 @@
 import { SERVICES } from './services_data.js';
 import { IMAGES_MDAZ } from './images_mdaz.js';
 import { STATES } from './states.js';
-import { page, crumbs, crumbLd, faqHtml, faqLd, fig, esc, fmtDate, hubImages, ogOf, hubLd, hubReady, facReady, facLink } from './render.js';
+import { hubDoc, page, crumbs, crumbLd, faqHtml, faqLd, fig, esc, fmtDate, hubImages, ogOf, hubLd, hubReady, facReady, facLink } from './render.js';
 import { closest, placeOf, servicesNear, guidesFor } from './links.js';
 import { PLACE_SEO } from './seo.js';
 import { SERVICE_IMAGES_TX } from './images_hubs.js';
@@ -157,13 +157,13 @@ export function renderServiceHubs() {
     const qa = T.qa(list.length);
     const body = `${crumbs(trail)}
 <section class="phero"><div class="wrap"><div><h1>${esc(name)}</h1><p class="lede">${esc(lede)}</p></div></div></section>
-<div class="wrap doc"><div class="body" style="grid-column:1/-1">${imgs[0] ? fig(imgs[0], true) : ''}
+${hubDoc(`${imgs[0] ? fig(imgs[0], true) : ''}
 <section id="places"><h2>${esc(name)}: places covered so far</h2><div class="near2">${list.map((x) => `<a href="${x.path}"><span><b>${esc(x.h1)}</b><br><small>${esc(x.placeFull || x.place)} · checked ${esc(fmtDate(x.checked))}</small></span></a>`).join('')}</div></section>
 <section id="compare"><h2>How the places compare</h2><p>The main rules side by side, in short. Open a place for the full rules and sources.</p>${table}${imgs[1] ? fig(imgs[1]) : ''}</section>
 <section id="how"><h2>How it usually works</h2><ul style="padding-left:20px">${T.how.map((t) => `<li>${t}</li>`).join('')}</ul></section>
 ${extra}${refused.length ? `<section id="refused"><h2>What most places refuse</h2><p>Items that at least two of the ${list.length} places on this page will not take, and how many of them refuse it. Each place page says where these items go instead.</p><div class="scroll"><table class="tbl"><thead><tr><th>Item</th><th>Places that refuse it</th></tr></thead><tbody>${refused.map(([l, n]) => `<tr><td>${esc(l)}</td><td class=n>${n} of ${list.length}</td></tr>`).join('')}</tbody></table></div></section>` : ''}
 <section id="faq"><h2>Questions</h2>${faqHtml(qa)}${imgs[2] ? fig(imgs[2]) : ''}</section>
-<section id="sources"><h2>Sources</h2><ul class="src">${list.map((x) => `<li>${esc(x.placeFull || x.place)}: ${x.website ? `<a href="${esc(x.website)}" rel="nofollow">${esc(x.provider || 'official page')}</a>` : esc(x.provider || '')}, checked ${esc(fmtDate(x.checked))}.</li>`).join('')}</ul><p style="margin-top:12px;font-size:.9em">DumpSlip is an independent guide and is not affiliated with any city, county or hauler.</p></section></div></div>`;
+<section id="sources"><h2>Sources</h2><ul class="src">${list.map((x) => `<li>${esc(x.placeFull || x.place)}: ${x.website ? `<a href="${esc(x.website)}" rel="nofollow">${esc(x.provider || 'official page')}</a>` : esc(x.provider || '')}, checked ${esc(fmtDate(x.checked))}.</li>`).join('')}</ul><p style="margin-top:12px;font-size:.9em">DumpSlip is an independent guide and is not affiliated with any city, county or hauler.</p></section>`)}`;
     out.push({ path, indexable: hubReady(imgs), html: page({ path, title: `${name} | DumpSlip`, desc, robots: 'noindex', ld: [crumbLd(trail), hubLd(name, path, imgs), faqLd(qa)], body, image: ogOf(imgs) }) });
   };
   hub('/bulk-trash/', 'Bulk trash pickup by city', SERVICES.filter((x) => x.kind === 'bulk-trash'), 'How each city or county collects couches, mattresses and branches: schedules, limits and what to do instead.', 'bulk-trash', 'Bulk trash pickup by city and county: how often it comes, how to book, size limits, costs and refused items, checked on each official page.');

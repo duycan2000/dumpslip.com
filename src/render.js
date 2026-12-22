@@ -44,7 +44,7 @@ function page({ path, title: fullTitle, desc: fullDesc, robots, ld, body: rawBod
 <link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/styles.css?v=20261221a">
+<link rel="stylesheet" href="/assets/styles.css?v=20261222a">
 <script>try{var s=localStorage.getItem('ds-scheme');if(s==='dark'||s==='light')document.documentElement.dataset.scheme=s}catch(e){}</script>
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': ld }).replace(/</g, '\\u003c')}</script>
 </head>
@@ -54,9 +54,18 @@ ${body}
 </main>
 ${FOOTER}
 ${abar || ''}
-<script src="/assets/site.js?v=20261215b"></script>
+<script src="/assets/site.js?v=20261222a"></script>
 </body>
 </html>`;
+}
+
+// Short chip labels for the hub section ids; a section without one uses its own <h2>.
+const TOC_LABELS = { states: 'By state', types: 'Site types', which: 'Which site do I need?', checked: 'Checked sites', before: 'Before you go', more: 'Other guides', places: 'Places covered', compare: 'Compare places', how: 'How it works', refused: 'What is refused', sites: 'Drop-off sites', items: 'What goes where', cost: 'What it costs', free: 'Free drop-offs', extras: 'Extra fees', banned: 'Banned items', cover: 'Cover your load', top: 'Top counties', counties: 'All counties', faq: 'Questions', sources: 'Sources' };
+// Hub layout: the sections plus a sticky "On this page" list built from every <section id> with an <h2>.
+// Desktop: left column. Up to 960px: a chip bar pinned under the header (.toc in styles.css, active item in site.js).
+export function hubDoc(sections, labels = {}) {
+  const toc = [...sections.matchAll(/<section id="([^"]+)"[^>]*><h2>([\s\S]*?)<\/h2>/g)].map(([, id, h]) => [id, labels[id] || TOC_LABELS[id] || h.replace(/<[^>]+>/g, '')]);
+  return `<div class="wrap doc"><aside class="toc" aria-label="On this page"><h2>On this page</h2><ol>${toc.map(([id, n]) => `<li><a href="#${id}">${n}</a></li>`).join('')}</ol></aside><div class="body">${sections}</div></div>`;
 }
 
 const crumbLd = (items) => ({ '@type': 'BreadcrumbList', itemListElement: items.map(([name, p], i) => ({ '@type': 'ListItem', position: i + 1, name, item: ORIGIN + p })) });
@@ -254,7 +263,7 @@ function hubExtras(S, st, isLf, list, byCounty, counties) {
   const nf = list.length, nc = counties.length;
   const sections = [];
   // How it works
-  sections.push(['how', `How dumping works in ${S.name}`, `<p>${esc(regName)} permits these sites, but it does not run them or set their prices. Cities, counties, regional authorities and private companies do. That is why two landfills an hour apart can have very different rules: one may take anyone who pays at the scale, another only residents of its own county.</p><p>This page lists ${nf} active ${isLf ? 'landfills' : 'sites'} in ${nc} counties. For ${rows.length ? `${rows.length} of them` : 'a few of them'} we have read the operator’s own pages and list hours, gate fees and rules on the site page. For the rest, call before you load the truck.</p><p>Most public sites ask for proof of address for resident rates or free visits: a driver’s license with a local address or a recent utility bill. Many weigh your vehicle on the way in and out and charge by the ton, with a minimum per load.</p>`]);
+  sections.push(['how', `How dumping works in ${S.name}`, `<p>${esc(regName[0].toUpperCase() + regName.slice(1))} permits these sites, but it does not run them or set their prices. Cities, counties, regional authorities and private companies do. That is why two landfills an hour apart can have very different rules: one may take anyone who pays at the scale, another only residents of its own county.</p><p>This page lists ${nf} active ${isLf ? 'landfills' : 'sites'} in ${nc} counties. For ${rows.length ? `${rows.length} of them` : 'a few of them'} we have read the operator’s own pages and list hours, gate fees and rules on the site page. For the rest, call before you load the truck.</p><p>Most public sites ask for proof of address for resident rates or free visits: a driver’s license with a local address or a recent utility bill. Many weigh your vehicle on the way in and out and charge by the ton, with a minimum per load.</p>`]);
   // What it costs
   if (rows.length) sections.push(['cost', `What it costs: sites we have checked`, `<p>Gate fees from the operators’ own pages. The last column is our estimate for a pickup load of about 500 pounds (a quarter ton) at the per-ton rate, or the minimum charge if that is higher. Your load may weigh more or less.</p><div class="scroll"><table class="tbl stack"><thead><tr><th>Site</th><th>Residents</th><th>Per ton (general rate)</th><th>Minimum</th><th>500 lb load, general rate (estimate)</th></tr></thead><tbody>${rows.map((r) => `<tr><td><a href="${r.path}">${esc(r.name)}</a></td><td>${esc(r.sum.resident || '—')}</td><td>${r.sum.perTon ? esc(usd(r.sum.perTon)) : '—'}</td><td>${r.sum.min ? esc(usd(r.sum.min)) : '—'}</td><td>${r.sum.est ? esc(usd(r.sum.est)) : (r.sum.perTon ? 'Small-load rate; see site' : '—')}</td></tr>`).join('')}</tbody></table></div><p>See <a href="/dump-prices/">dump prices</a> for every fee line and the date we checked it.</p>`]);
   // Free and resident drop-offs
@@ -306,14 +315,13 @@ export function renderHub(st, kind, list, meta) {
   const otherHub = isLf ? [`/transfer-stations/${S.slug}/`, `${S.name} transfer stations`] : [`/landfills/${S.slug}/`, `${S.name} landfills`];
   const body = `${crumbs(trail)}
 <section class="phero"><div class="wrap"><div><h1>${esc(name)}</h1><p class="lede">${list.length} active sites across ${counties.length} counties, from the ${esc(S.list[0])} (data of ${esc(at)}). Pick a county to see each site’s type, address and nearby options.</p></div></div></section>
-<div class="wrap doc"><div class="body" style="grid-column:1/-1">
+${hubDoc(`
 ${imgs[0] ? fig(imgs[0], true) : ''}
 <section id="types"><h2>${esc(shortName)} by type</h2><div class="scroll"><table class="tbl stack"><thead><tr><th>Type</th><th>Active sites</th><th>What it takes</th></tr></thead><tbody>${Object.entries(counts).map(([k, v]) => `<tr><td>${esc(S.types[k].short)}</td><td class=n>${v}</td><td>${esc(S.types[k].takes)}</td></tr>`).join('')}</tbody></table></div><p style="margin-top:12px">Also see <a href="${otherHub[0]}">${esc(otherHub[1])}</a>.</p>${imgs[1] ? fig(imgs[1]) : ''}</section>
 ${X.sections.map(([id, h, html]) => `<section id="${id}"><h2>${esc(h)}</h2>${html}</section>`).join('\n')}
 <section id="counties"><h2>${esc(shortName)} by county</h2>${counties.map((c) => `<h3 id="${String(c).toLowerCase().replace(/[^a-z]+/g, '-')}">${esc(c)} County</h3><div class="near2">${byCounty.get(c).sort((p, q) => p.name.localeCompare(q.name)).map((f) => `<a href="${kindPath(f)}"><span><b>${esc(fixName(f.name))}</b><br><small>${esc(S.types[f.ptype].short)}${f.addr1 || f.city ? ' · ' + esc([f.addr1, f.city].filter(Boolean).join(', ')) : ''}</small></span></a>`).join('')}</div>`).join('')}</section>
 <section id="faq"><h2>Questions</h2>${faqHtml(qa)}${imgs[2] ? fig(imgs[2]) : ''}</section>
-<section id="sources"><h2>Sources</h2><ul class="src"><li><a href="${S.list[1]}" rel="nofollow">${esc(S.list[0])}</a>, data of ${esc(at)}. Only sites with an active status are shown.</li><li>${S.hubTypes}</li></ul><p style="margin-top:12px;font-size:.9em">DumpSlip is an independent guide and is not affiliated with ${esc(S.regulator?.name || 'the Texas Commission on Environmental Quality')} or any government agency.</p></section>
-</div></div>`;
+<section id="sources"><h2>Sources</h2><ul class="src"><li><a href="${S.list[1]}" rel="nofollow">${esc(S.list[0])}</a>, data of ${esc(at)}. Only sites with an active status are shown.</li><li>${S.hubTypes}</li></ul><p style="margin-top:12px;font-size:.9em">DumpSlip is an independent guide and is not affiliated with ${esc(S.regulator?.name || 'the Texas Commission on Environmental Quality')} or any government agency.</p></section>`)}`;
   return { path, indexable: hubReady(imgs), html: page({ path, title: `${shortName}: ${list.length} Active Sites by County | DumpSlip`, desc: `${shortName} by county: ${list.length} active sites from the ${S.reg} list, with checked hours and gate fees, banned items and free resident drop-offs.`, robots: 'noindex', ld: [crumbLd(trail), hubLd(name, path, imgs), faqLd(qa)], body, image: ogOf(imgs) }) };
 }
 
@@ -353,7 +361,7 @@ export function renderNational(kind, counts, extra = { byType: {}, checked: [] }
   ];
   const body = `${crumbs(trail)}
 <section class="phero"><div class="wrap"><div><h1>${isLf ? 'Landfills' : 'Transfer stations'} by state</h1><p class="lede">${total} active ${noun}${isLf ? 's' : 's and drop-off sites'} built from state permit data. ${live} are live so far, and each site page shows what it takes, where it is and the nearest other options.</p></div></div></section>
-<div class="wrap doc"><div class="body" style="grid-column:1/-1">${imgs[0] ? fig(imgs[0], true) : ''}
+${hubDoc(`${imgs[0] ? fig(imgs[0], true) : ''}
 <section id="states"><h2>${isLf ? 'Landfills' : 'Transfer stations'} by state</h2><div class="near2">${STATE_ORDER.map((k) => { const S = STATES[k]; return `<a href="${path}${S.slug}/"><span><b>${S.name}</b><br><small>${counts[k]?.[kind] || 0} active sites · ${S.reg} data</small></span></a>`; }).join('')}</div></section>
 ${typeRows.length ? `<section id="types"><h2>Sites by state and type</h2><p>Each state sorts its sites into types in its own rules. The type decides what a site may take.</p><div class="scroll"><table class="tbl stack"><thead><tr><th>State</th><th>Type</th><th>Active sites</th><th>What it takes</th></tr></thead><tbody>${typeRows.join('')}</tbody></table></div></section>` : ''}
 <section id="which"><h2>${isLf ? 'Landfill, transfer station or drop-off site?' : 'Transfer station, landfill or drop-off site?'}</h2><p><b>Landfills</b> are where trash ends up. Household-trash landfills take the normal mix of garbage, while construction or rubble landfills take only debris such as wood, concrete, shingles and brush.</p><p><b>Transfer stations</b> are collection points. Trash is unloaded, loaded into larger trailers and hauled to a landfill, so they are often the closer and easier choice for a pickup load.</p><p><b>Drop-off and collection sites</b> are run by cities and counties for residents only. They take household trash, bulky items and recycling, but usually not contractor loads.</p>${imgs[1] ? fig(imgs[1]) : ''}</section>
@@ -361,7 +369,7 @@ ${checkedHtml ? `<section id="checked"><h2>Sites with checked hours and fees</h2
 <section id="before"><h2>Before you haul a load</h2><ol class="steps2">${tips.map(([h, t]) => `<li><span><b>${esc(h)}.</b> ${esc(t)}</span></li>`).join('')}</ol></section>
 <section id="faq"><h2>Questions</h2>${faqHtml(qa)}${imgs[2] ? fig(imgs[2]) : ''}</section>
 <section id="more"><h2>Other guides</h2><div class="near2"><a href="${isLf ? '/transfer-stations/' : '/landfills/'}"><span><b>${isLf ? 'Transfer stations' : 'Landfills'} by state</b></span></a><a href="/dump-prices/"><span><b>Dump prices</b></span></a><a href="/bulk-trash/"><span><b>Bulk trash pickup by city</b></span></a><a href="/trash-pickup/"><span><b>Trash pickup days</b></span></a></div></section>
-<section id="sources"><h2>Sources</h2><ul class="src">${STATE_ORDER.map((k) => `<li>${esc(STATES[k].name)}: <a href="${STATES[k].list[1]}" rel="nofollow">${esc(STATES[k].list[0])}</a>. Only sites with an active status are shown.</li>`).join('')}${isLf ? `<li>Landfill gas and size data: <a href="${LMOP_INFO}" rel="nofollow">EPA Landfill Methane Outreach Program</a>.</li>` : ''}</ul><p style="margin-top:12px;font-size:.9em">DumpSlip is an independent guide and is not affiliated with any state agency or site operator.</p></section></div></div>`;
+<section id="sources"><h2>Sources</h2><ul class="src">${STATE_ORDER.map((k) => `<li>${esc(STATES[k].name)}: <a href="${STATES[k].list[1]}" rel="nofollow">${esc(STATES[k].list[0])}</a>. Only sites with an active status are shown.</li>`).join('')}${isLf ? `<li>Landfill gas and size data: <a href="${LMOP_INFO}" rel="nofollow">EPA Landfill Methane Outreach Program</a>.</li>` : ''}</ul><p style="margin-top:12px;font-size:.9em">DumpSlip is an independent guide and is not affiliated with any state agency or site operator.</p></section>`)}`;
   return { path, indexable: hubReady(imgs), html: page({ path, title: `${isLf ? 'Landfills' : 'Transfer Stations'} by State: Hours, Fees and Permit Data | DumpSlip`, desc: `${isLf ? 'Landfills' : 'Transfer stations'} by state: ${total} active sites in ${live}, with site types, checked hours, gate fees and what to know before you go.`, robots: 'noindex', ld: [crumbLd(trail), hubLd(isLf ? 'Landfills by state' : 'Transfer stations by state', path, imgs), faqLd(qa)], body, image: ogOf(imgs) }) };
 }
 
