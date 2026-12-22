@@ -4,6 +4,7 @@ import { HUB_IMAGES } from './images_hubs.js';
 import { STATES, STATE_ORDER, tzLabel } from './states.js';
 import { SERVICES } from './services_data.js';
 import { dist, closest, servicesNear, guidesFor } from './links.js';
+import { fitTitle, pickTitle, clipDesc, buildDesc, sentencesOf, followOfficial, FACILITY_DESC } from './seo.js';
 
 export const ORIGIN = 'https://dumpslip.com';
 const LMOP_INFO = 'https://www.epa.gov/lmop/landfill-technical-data';
@@ -24,7 +25,8 @@ export function kindPath(f) {
   return base + (curOf(f).slug || SLUGS[f.id] || f.slug) + '/';
 }
 
-function page({ path, title, desc, robots, ld, body, abar, image }) {
+function page({ path, title: fullTitle, desc: fullDesc, robots, ld, body: rawBody, abar, image }) {
+  const title = fitTitle(fullTitle), desc = clipDesc(fullDesc), body = followOfficial(rawBody);
   const url = ORIGIN + path;
   return `<!doctype html>
 <html lang="en">
@@ -108,6 +110,8 @@ export function facReady(f) {
   const cur = curOf(f);
   return Boolean(cur.hours && cur.fees && (cur.images || []).length >= 3 && !(cur.blocking || []).length);
 }
+// State landfill bans, one rule per line.
+const rulesList = (S) => (S.neverRules ? `<ul class="src" style="margin-top:12px">${S.neverRules.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>` : '');
 const dispName = (f) => curOf(f).name || fixName(f.name);
 // One linked row for a facility; d is the distance in miles, if known.
 export function facLink(x, d) {
@@ -134,7 +138,10 @@ export function renderFacility(f0, all, lmop, meta) {
   const L = lmop ? JSON.parse(lmop.data || '{}') : null;
   const checked = cur.checked ? fmtDate(cur.checked) : null;
   const indexable = facReady(f0);
-  const desc = cur.lede ? `${f.name}, ${where}, ${S.name}: ${[cur.hours && 'hours', cur.fees && 'gate fees'].filter(Boolean).join(' and ') || 'what it takes'}, rules and nearby sites. ${cur.lede}`.slice(0, 300) : `${f.name} in ${where}, ${S.name}: ${t.label.toLowerCase()} listed by ${S.reg} (${S.permit(f)}). Address, what it can take, nearby sites${isLf ? ' and EPA landfill data' : ''}.`;
+  const plain = f.name.replace(/\s*\([^)]*\)/g, ''); // name without the part in brackets
+  const at2 = plain.includes(a.city || f.county) ? S.abbr : `${a.city || f.county + ' County'}, ${S.abbr}`;
+  const facts = cur.hours && cur.fees ? 'hours, gate fees and rules' : `${t.short.toLowerCase()} address, permit and rules`;
+  const desc = FACILITY_DESC[path] || buildDesc(`${plain}, ${at2}: ${facts}.`, [...sentencesOf(cur.lede), 'See what it takes, how a visit works and nearby sites.', cur.hours && cur.fees ? 'Checked on the operator’s own page.' : 'From state permit data.']);
 
   const qa = [
     [`What kind of site is ${f.name}?`, `${S.reg} lists it as ${esc(art(t.short))} (${esc(S.permit(f))}), with an active status. That means it is ${esc(t.what)}`],
@@ -190,7 +197,7 @@ ${imgs[0] ? fig(imgs[0], true) : ''}</section>
 ${cur.hours ? `<section id="hours"><h2>Hours</h2><div class="scroll"><table class="tbl stack"><thead><tr><th>Day</th><th>Gate hours</th></tr></thead><tbody>${cur.hours.map(([d, h]) => `<tr><td>${esc(d)}</td><td class=n>${esc(h)}</td></tr>`).join('')}</tbody></table></div><p style="margin-top:12px">${hrs ? `<span class="pill" data-open-now='${JSON.stringify(hrs)}' data-tz="${tz}">Posted hours</span> ` : ''}${cur.hoursNote ? esc(cur.hoursNote) + ' ' : ''}Times are local (${tzLabel(tz)}). Checked ${esc(checked)} against the operator’s own page. Holiday hours can differ.</p></section>` : ''}
 ${cur.fees ? `<section id="fees"><h2>Gate fees</h2><div class="scroll"><table class="tbl stack"><thead><tr><th>What you bring</th><th>Fee</th></tr></thead><tbody>${cur.fees.map(([w, p]) => `<tr><td>${esc(w)}</td><td class=n>${esc(p)}</td></tr>`).join('')}</tbody></table></div><p style="margin-top:12px">${cur.feesNote ? esc(cur.feesNote) + ' ' : ''}${cur.payment ? `Payment: ${esc(cur.payment.replace(/\.$/, ''))}. ` : ''}Checked ${esc(checked)}.</p></section>` : ''}
 ${baseRate ? `<section id="cost"><h2>Cost estimate</h2><p>Landfills charge by the weight on their scale, so the price is only known at the gate. Enter a weight to get a rough figure from the rates above.</p><form class="estim box" data-calc onsubmit="return false"><label class="wt">Weight of your load <span><input type="number" inputmode="decimal" min="0" step="50" value="1000" name="lb" aria-label="Weight in pounds"> lb</span></label><fieldset><legend>Rates that apply to you</legend>${tonRows.map((r, i) => `<label class="rate"><input type="checkbox" name="r" value="${r.rate}" data-min="${r.min}"${i === tonRows.indexOf(baseRate) || r.addon ? ' checked' : ''}><span>${esc(r.w)}: $${r.rate.toFixed(2)}/ton${r.min ? `, ${r.min}-ton min.` : ''}</span></label>`).join('')}</fieldset><output class="calc-out" aria-live="polite"></output></form><p style="margin-top:12px">For reference, 2,000 lb is one ton. Flat fees from the table, such as help unloading or an uncovered load, are not in this figure. If a resident or free rate in the table fits you, that rate applies instead.</p></section>` : ''}
-<section id="accepts"><h2>What it can take</h2><div class="cols"><div class="box"><h3>${cur.accepts ? 'What the operator lists' : isLf ? 'Allowed at this type of site' : 'Usually accepted'}</h3><ul class="yes">${(cur.accepts || accepts).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div><div class="box"><h3>${cur.notAccepted ? 'The operator does not take' : `Banned at ${S.name} landfills`}</h3><ul class="no">${(cur.notAccepted || S.never).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div></div>${cur.notAccepted ? `<div class="box" style="margin-top:12px"><h3>Banned at ${S.name} landfills</h3><ul class="no">${S.never.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}<p style="margin-top:12px">${S.neverNote} ${cur.accepts ? '' : 'Each site can be stricter than its type allows, so check with the operator.'}</p>${imgs[1] ? fig(imgs[1]) : ''}</section>
+<section id="accepts"><h2>What it can take</h2><div class="cols"><div class="box"><h3>${cur.accepts ? 'What the operator lists' : isLf ? 'Allowed at this type of site' : 'Usually accepted'}</h3><ul class="yes">${(cur.accepts || accepts).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div><div class="box"><h3>${cur.notAccepted ? 'The operator does not take' : `Banned at ${S.name} landfills`}</h3><ul class="no">${(cur.notAccepted || S.never).map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div></div>${cur.notAccepted ? `<div class="box" style="margin-top:12px"><h3>Banned at ${S.name} landfills</h3><ul class="no">${S.never.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>` : ''}${rulesList(S)}<p style="margin-top:12px">${S.neverNote} ${cur.accepts ? '' : 'Each site can be stricter than its type allows, so check with the operator.'}</p>${imgs[1] ? fig(imgs[1]) : ''}</section>
 <section id="elsewhere"><h2>Where to take what this site won’t</h2><p>These items are banned from ${S.name} landfills or have a better place to go.</p><div class="scroll"><table class="tbl stack"><thead><tr><th>Item</th><th>Where it goes</th></tr></thead><tbody>${S.elsewhere.map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td>${v}</td></tr>`).join('')}</tbody></table></div><p style="margin-top:12px">${S.hhwNote(f.county)}</p></section>
 <section id="location"><h2>Location</h2><p>${a.line ? `The state list gives the address as <b>${esc(a.line)}</b>.` : ''} ${f.near_txt ? `${S.reg} describes the location as “${esc(f.near_txt.toLowerCase())}”.` : ''}</p>${f.lat ? `<div class="mapbox" data-map="https://maps.google.com/maps?q=${f.lat},${f.lon}&z=13&output=embed"><button type="button" class="btn2">Show map</button><small>Loads Google Maps</small></div>` : ''}<p><a class="btn2" href="${maps}" rel="nofollow noopener" target="_blank">Open in Google Maps</a></p></section>
 ${L ? `<section id="epa"><h2>EPA landfill data</h2><p>The EPA’s Landfill Methane Outreach Program tracks this landfill as “${esc(lmop.name)}”.</p><div class="scroll"><table class="tbl stack"><tbody>${[['Status', L.status], ['Ownership', L.ownType || L.owner], ['Year opened', L.opened], ['Planned closure year', L.closed], ['Waste in place', L.wip ? n0(L.wip) + ' tons' + (L.wipYear ? ' (' + L.wipYear + ')' : '') : null], ['Landfill gas collection', L.lfg], ['Gas flaring', L.flaring]].filter(([, v]) => v !== undefined && v !== null && v !== '').map(([k, v]) => `<tr><td>${k}</td><td class=n>${esc(v)}</td></tr>`).join('')}</tbody></table></div><p style="margin-top:12px">EPA updates this data a few times a year. Waste in place is the total buried at the site so far.</p></section>` : ''}
@@ -203,8 +210,12 @@ ${extra.length ? `<section id="more"><h2>More about this site</h2>${extra.map(([
 <section id="faq"><h2>Questions about ${esc(f.name)}</h2>${faqHtml(qa)}</section>
 <section id="sources"><h2>Sources and last check</h2><ul class="src"><li>Name, address, type and permit: <a href="${S.list[1]}" rel="nofollow">${esc(S.list[0])}</a>, data of ${esc(fmtDate(at))}.</li>${S.sources}${L ? `<li>Landfill data: <a href="${LMOP_INFO}" rel="nofollow">EPA LMOP landfill and project database</a>.</li>` : ''}${(cur.sources || []).map(([n, u]) => `<li><a href="${esc(u)}" rel="nofollow">${esc(n)}</a>${checked ? ', checked ' + esc(checked) : ''}.</li>`).join('')}</ul><p style="margin-top:12px;font-size:.9em">DumpSlip is an independent guide. It is not affiliated with ${esc(S.regulator?.name || 'the Texas Commission on Environmental Quality')}, the site operator or any government agency.</p><div class="report"><span>Something wrong or out of date?</span><a href="/contact/">Report a change →</a></div></section>
 </div></div>`;
+  const kindInfo = cur.hours && cur.fees ? 'Hours, Fees and Rules' : (isLf ? 'Landfill' : 'Drop-off') + ' Info';
+  const shortInfo = cur.hours && cur.fees ? 'Hours and Fees' : 'Site Info';
+  const full = `${f.name}, ${a.city || f.county + ' County'} ${S.abbr}`;
+  const facTitle = pickTitle([`${full}: ${kindInfo} | DumpSlip`, `${full}: ${kindInfo}`, `${plain}, ${at2}: ${kindInfo}`, `${plain}, ${at2}: ${shortInfo}`, `${plain}, ${S.abbr}: ${shortInfo}`, `${plain}: ${shortInfo}`, plain]);
   const abar = `<nav class="abar" aria-label="Quick actions">${cur.phone ? `<a href="tel:${esc(cur.phone)}">Call</a>` : ''}<a href="${maps}" rel="nofollow noopener" target="_blank">Directions</a><a href="#nearby">Nearby</a></nav>`;
-  return { path, indexable, name: f.name, html: page({ path, title: `${f.name}, ${a.city || f.county + ' County'} ${S.abbr}: ${cur.hours && cur.fees ? 'Hours, Fees and Rules' : (isLf ? 'Landfill' : 'Drop-off') + ' Info'} | DumpSlip`, desc, robots: 'noindex', ld, body, abar, image: imgs[0] ? { src: imgs[0].src.replace(/\.webp$/, '-og.jpg'), alt: imgs[0].alt } : null }) };
+  return { path, indexable, name: f.name, html: page({ path, title: facTitle, desc, robots: 'noindex', ld, body, abar, image: imgs[0] ? { src: imgs[0].src.replace(/\.webp$/, '-og.jpg'), alt: imgs[0].alt } : null }) };
 }
 
 
@@ -258,7 +269,7 @@ function hubExtras(S, st, isLf, list, byCounty, counties) {
   // Banned items and where they go
   const never = (S.never || []).map((x) => `<li>${esc(x)}</li>`).join('');
   const elsewhere = (S.elsewhere || []).map(([item, html]) => `<tr><td>${esc(item)}</td><td>${html}</td></tr>`).join('');
-  if (never) sections.push(['banned', `What you cannot take to ${art(S.name)} landfill`, `<ul class="no">${never}</ul><p style="font-size:.95em">${S.neverIsHtml ? S.neverNote : esc(S.neverNote || '')}</p>${elsewhere ? `<h3>Where those items go instead</h3><div class="scroll"><table class="tbl stack"><thead><tr><th>Item</th><th>Where to take it</th></tr></thead><tbody>${elsewhere}</tbody></table></div>` : ''}`]);
+  if (never) sections.push(['banned', `What you cannot take to ${art(S.name)} landfill`, `<ul class="no">${never}</ul>${rulesList(S)}<p style="font-size:.95em">${S.neverIsHtml ? S.neverNote : esc(S.neverNote || '')}</p>${elsewhere ? `<h3>Where those items go instead</h3><div class="scroll"><table class="tbl stack"><thead><tr><th>Item</th><th>Where to take it</th></tr></thead><tbody>${elsewhere}</tbody></table></div>` : ''}`]);
   // Cover your load
   if (S.cover) sections.push(['cover', 'Cover and tie down your load', `<p>${S.coverIsHtml ? S.cover : esc(S.cover)}</p><p>A tarp with ratchet straps or a cargo net is enough for most pickup loads. Several sites we have checked charge extra when a load arrives uncovered.</p>`]);
   // Counties with the most sites
@@ -278,6 +289,7 @@ export function renderHub(st, kind, list, meta) {
   const isLf = kind === 'landfill';
   const path = isLf ? `/landfills/${S.slug}/` : `/transfer-stations/${S.slug}/`;
   const name = isLf ? `${S.name} landfills` : `${S.name} transfer stations${st === 'TX' ? ' and collection sites' : ''}`;
+  const shortName = `${S.name} ${isLf ? 'landfills' : 'transfer stations'}`;
   const byCounty = new Map();
   for (const f of list) { if (!byCounty.has(f.county)) byCounty.set(f.county, []); byCounty.get(f.county).push(f); }
   const counties = [...byCounty.keys()].sort();
@@ -296,13 +308,13 @@ export function renderHub(st, kind, list, meta) {
 <section class="phero"><div class="wrap"><div><h1>${esc(name)}</h1><p class="lede">${list.length} active sites across ${counties.length} counties, from the ${esc(S.list[0])} (data of ${esc(at)}). Pick a county to see each site’s type, address and nearby options.</p></div></div></section>
 <div class="wrap doc"><div class="body" style="grid-column:1/-1">
 ${imgs[0] ? fig(imgs[0], true) : ''}
-<section id="types"><h2>Types of sites</h2><div class="scroll"><table class="tbl stack"><thead><tr><th>Type</th><th>Active sites</th><th>What it takes</th></tr></thead><tbody>${Object.entries(counts).map(([k, v]) => `<tr><td>${esc(S.types[k].short)}</td><td class=n>${v}</td><td>${esc(S.types[k].takes)}</td></tr>`).join('')}</tbody></table></div><p style="margin-top:12px">Also see <a href="${otherHub[0]}">${esc(otherHub[1])}</a>.</p>${imgs[1] ? fig(imgs[1]) : ''}</section>
+<section id="types"><h2>${esc(shortName)} by type</h2><div class="scroll"><table class="tbl stack"><thead><tr><th>Type</th><th>Active sites</th><th>What it takes</th></tr></thead><tbody>${Object.entries(counts).map(([k, v]) => `<tr><td>${esc(S.types[k].short)}</td><td class=n>${v}</td><td>${esc(S.types[k].takes)}</td></tr>`).join('')}</tbody></table></div><p style="margin-top:12px">Also see <a href="${otherHub[0]}">${esc(otherHub[1])}</a>.</p>${imgs[1] ? fig(imgs[1]) : ''}</section>
 ${X.sections.map(([id, h, html]) => `<section id="${id}"><h2>${esc(h)}</h2>${html}</section>`).join('\n')}
-<section id="counties"><h2>By county</h2>${counties.map((c) => `<h3 id="${String(c).toLowerCase().replace(/[^a-z]+/g, '-')}">${esc(c)} County</h3><div class="near2">${byCounty.get(c).sort((p, q) => p.name.localeCompare(q.name)).map((f) => `<a href="${kindPath(f)}"><span><b>${esc(fixName(f.name))}</b><br><small>${esc(S.types[f.ptype].short)}${f.addr1 || f.city ? ' · ' + esc([f.addr1, f.city].filter(Boolean).join(', ')) : ''}</small></span></a>`).join('')}</div>`).join('')}</section>
+<section id="counties"><h2>${esc(shortName)} by county</h2>${counties.map((c) => `<h3 id="${String(c).toLowerCase().replace(/[^a-z]+/g, '-')}">${esc(c)} County</h3><div class="near2">${byCounty.get(c).sort((p, q) => p.name.localeCompare(q.name)).map((f) => `<a href="${kindPath(f)}"><span><b>${esc(fixName(f.name))}</b><br><small>${esc(S.types[f.ptype].short)}${f.addr1 || f.city ? ' · ' + esc([f.addr1, f.city].filter(Boolean).join(', ')) : ''}</small></span></a>`).join('')}</div>`).join('')}</section>
 <section id="faq"><h2>Questions</h2>${faqHtml(qa)}${imgs[2] ? fig(imgs[2]) : ''}</section>
 <section id="sources"><h2>Sources</h2><ul class="src"><li><a href="${S.list[1]}" rel="nofollow">${esc(S.list[0])}</a>, data of ${esc(at)}. Only sites with an active status are shown.</li><li>${S.hubTypes}</li></ul><p style="margin-top:12px;font-size:.9em">DumpSlip is an independent guide and is not affiliated with ${esc(S.regulator?.name || 'the Texas Commission on Environmental Quality')} or any government agency.</p></section>
 </div></div>`;
-  return { path, indexable: hubReady(imgs), html: page({ path, title: `${name}: ${list.length} Active Sites by County | DumpSlip`, desc: `All ${list.length} active ${isLf ? 'landfills' : 'transfer stations'} in ${S.name} by county, from ${S.reg} data.`, robots: 'noindex', ld: [crumbLd(trail), hubLd(name, path, imgs), faqLd(qa)], body, image: ogOf(imgs) }) };
+  return { path, indexable: hubReady(imgs), html: page({ path, title: `${shortName}: ${list.length} Active Sites by County | DumpSlip`, desc: `${shortName} by county: ${list.length} active sites from the ${S.reg} list, with checked hours and gate fees, banned items and free resident drop-offs.`, robots: 'noindex', ld: [crumbLd(trail), hubLd(name, path, imgs), faqLd(qa)], body, image: ogOf(imgs) }) };
 }
 
 // /landfills/ and /transfer-stations/: list the states, compare them, explain the site types and link the checked sites.
@@ -342,7 +354,7 @@ export function renderNational(kind, counts, extra = { byType: {}, checked: [] }
   const body = `${crumbs(trail)}
 <section class="phero"><div class="wrap"><div><h1>${isLf ? 'Landfills' : 'Transfer stations'} by state</h1><p class="lede">${total} active ${noun}${isLf ? 's' : 's and drop-off sites'} built from state permit data. ${live} are live so far, and each site page shows what it takes, where it is and the nearest other options.</p></div></div></section>
 <div class="wrap doc"><div class="body" style="grid-column:1/-1">${imgs[0] ? fig(imgs[0], true) : ''}
-<section id="states"><h2>States</h2><div class="near2">${STATE_ORDER.map((k) => { const S = STATES[k]; return `<a href="${path}${S.slug}/"><span><b>${S.name}</b><br><small>${counts[k]?.[kind] || 0} active sites · ${S.reg} data</small></span></a>`; }).join('')}</div></section>
+<section id="states"><h2>${isLf ? 'Landfills' : 'Transfer stations'} by state</h2><div class="near2">${STATE_ORDER.map((k) => { const S = STATES[k]; return `<a href="${path}${S.slug}/"><span><b>${S.name}</b><br><small>${counts[k]?.[kind] || 0} active sites · ${S.reg} data</small></span></a>`; }).join('')}</div></section>
 ${typeRows.length ? `<section id="types"><h2>Sites by state and type</h2><p>Each state sorts its sites into types in its own rules. The type decides what a site may take.</p><div class="scroll"><table class="tbl stack"><thead><tr><th>State</th><th>Type</th><th>Active sites</th><th>What it takes</th></tr></thead><tbody>${typeRows.join('')}</tbody></table></div></section>` : ''}
 <section id="which"><h2>${isLf ? 'Landfill, transfer station or drop-off site?' : 'Transfer station, landfill or drop-off site?'}</h2><p><b>Landfills</b> are where trash ends up. Household-trash landfills take the normal mix of garbage, while construction or rubble landfills take only debris such as wood, concrete, shingles and brush.</p><p><b>Transfer stations</b> are collection points. Trash is unloaded, loaded into larger trailers and hauled to a landfill, so they are often the closer and easier choice for a pickup load.</p><p><b>Drop-off and collection sites</b> are run by cities and counties for residents only. They take household trash, bulky items and recycling, but usually not contractor loads.</p>${imgs[1] ? fig(imgs[1]) : ''}</section>
 ${checkedHtml ? `<section id="checked"><h2>Sites with checked hours and fees</h2><p>We read the operator’s own pages for these sites and list their hours, gate fees and rules. Other sites show the state data and nearby options until we check them.</p>${checkedHtml}</section>` : ''}
@@ -350,7 +362,7 @@ ${checkedHtml ? `<section id="checked"><h2>Sites with checked hours and fees</h2
 <section id="faq"><h2>Questions</h2>${faqHtml(qa)}${imgs[2] ? fig(imgs[2]) : ''}</section>
 <section id="more"><h2>Other guides</h2><div class="near2"><a href="${isLf ? '/transfer-stations/' : '/landfills/'}"><span><b>${isLf ? 'Transfer stations' : 'Landfills'} by state</b></span></a><a href="/dump-prices/"><span><b>Dump prices</b></span></a><a href="/bulk-trash/"><span><b>Bulk trash pickup by city</b></span></a><a href="/trash-pickup/"><span><b>Trash pickup days</b></span></a></div></section>
 <section id="sources"><h2>Sources</h2><ul class="src">${STATE_ORDER.map((k) => `<li>${esc(STATES[k].name)}: <a href="${STATES[k].list[1]}" rel="nofollow">${esc(STATES[k].list[0])}</a>. Only sites with an active status are shown.</li>`).join('')}${isLf ? `<li>Landfill gas and size data: <a href="${LMOP_INFO}" rel="nofollow">EPA Landfill Methane Outreach Program</a>.</li>` : ''}</ul><p style="margin-top:12px;font-size:.9em">DumpSlip is an independent guide and is not affiliated with any state agency or site operator.</p></section></div></div>`;
-  return { path, indexable: hubReady(imgs), html: page({ path, title: `${isLf ? 'Landfills' : 'Transfer Stations'} by State: Hours, Fees and Permit Data | DumpSlip`, desc: `${total} active ${noun}s in ${live}, from state permit lists: site types, checked hours and gate fees, and what to know before you go.`, robots: 'noindex', ld: [crumbLd(trail), hubLd(isLf ? 'Landfills by state' : 'Transfer stations by state', path, imgs), faqLd(qa)], body, image: ogOf(imgs) }) };
+  return { path, indexable: hubReady(imgs), html: page({ path, title: `${isLf ? 'Landfills' : 'Transfer Stations'} by State: Hours, Fees and Permit Data | DumpSlip`, desc: `${isLf ? 'Landfills' : 'Transfer stations'} by state: ${total} active sites in ${live}, with site types, checked hours, gate fees and what to know before you go.`, robots: 'noindex', ld: [crumbLd(trail), hubLd(isLf ? 'Landfills by state' : 'Transfer stations by state', path, imgs), faqLd(qa)], body, image: ogOf(imgs) }) };
 }
 
 // Match a state-listed landfill to an EPA LMOP record: same state, within 2 miles, or name overlap within 10 miles.

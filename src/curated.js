@@ -138,7 +138,7 @@ export const CURATED = {
     hoursNote: "Closed Jan 1, Nov 26 and Dec 25, 2026 and Jan 1, 2027. Open 7 AM to noon on Jan 19, May 25, June 19, July 3, July 4, Sept 7, Nov 11, Nov 27 and Dec 24, 2026. The landfill may close early for weather.",
     images: [
       IMG('denton-county-courthouse-on-the-square', 'Denton_County_Courthouse_On_The_Square.jpg', 5568, 'CC BY-SA 4.0', 'Michael Modecki',
-        'Denton County Courthouse on the Square in Denton, Texas, home of the city landfill', 'The Denton County Courthouse on the Square. The City of Denton runs its own landfill on South Mayhill Road.'),
+        'Denton County Courthouse on the Square in Denton, Texas, the city that runs Denton Landfill', 'The Denton County Courthouse on the Square. The City of Denton runs its own landfill on South Mayhill Road.'),
       IMG('landfill-gas-to-energy-plant-california', 'Puente_Hills_Gas-To-Energy_Facility.jpg', 972, 'CC BY 2.0', 'Heidi De Vries',
         'Landfill gas-to-energy plant beside a large landfill', 'A landfill gas-to-energy plant in California. Example photo, not taken at Denton.'),
       IMG('landfill-cell-and-cover-soil-oregon', 'Coffin_Butte_Landfill.jpg', 1737, 'CC BY-SA 4.0', 'Bigcran',
@@ -271,7 +271,7 @@ export const CURATED = {
     ],
     images: [
       IMG('museum-of-south-texas-history-edinburg', 'Old_Hidalgo_County_Jail_Edinburg_Texas_2021.jpg', 2719, 'CC BY 4.0', 'Larry D. Moore',
-        'Old Hidalgo County Jail, now the Museum of South Texas History, in Edinburg, Texas', 'The old Hidalgo County jail in downtown Edinburg, now part of the Museum of South Texas History.'),
+        'Old Hidalgo County Jail, now the Museum of South Texas History, in Edinburg, Texas, the city that runs Edinburg Landfill', 'The old Hidalgo County jail in downtown Edinburg, now part of the Museum of South Texas History.'),
       IMG('dump-truck-unloading-debris', 'M817_dump_truck_unloads_debris.jpg', 2822, 'Public domain', 'PH2 T. A. Hanes, US Navy',
         'Dump truck raising its bed to unload debris', 'A dump truck unloads debris. Example photo, not taken at the Edinburg landfill.'),
       IMG('hillside-open-dump-epa-documerica', 'HILLSIDE_DUMP_-_NARA_-_542585.jpg', 2019, NARA_PD, 'Gene Daniels, EPA Documerica (US National Archives)',
@@ -309,7 +309,7 @@ export const CURATED = {
     ],
     images: [
       IMG('waco-suspension-bridge-brazos-river', '2013-11-18SuspensionBridgeWaco.jpg', 3264, 'CC BY-SA 3.0', 'Drdianas',
-        'Waco Suspension Bridge over the Brazos River in Waco, Texas', 'The Waco Suspension Bridge over the Brazos. The city landfill is about 15 miles east, near Axtell.'),
+        'Waco Suspension Bridge over the Brazos River in Waco, Texas, the city that runs Waco Landfill', 'The Waco Suspension Bridge over the Brazos. The city landfill is about 15 miles east, near Axtell.'),
       IMG('landfill-compactor-packing-trash-waco', 'Landfill_compactor.jpg', 1280, 'Public domain', 'Ropable',
         'Landfill compactor driving over and packing down trash', 'A compactor packs trash on a landfill working face. Example photo, not taken at Waco.'),
       IMG('new-landfill-cell-with-liner-example', 'Knott_Landfill_-_Deschutes_County,_Oregon.jpg', 2576, 'CC BY-SA 4.0', 'Tequask',
@@ -356,7 +356,7 @@ export const CURATED = {
     ],
     images: [
       IMG('waco-texas-from-space-station', 'ISS046-E-48176_-_View_of_Waco,_Texas.jpg', 4928, 'Public domain', 'NASA, ISS Expedition 46',
-        'Waco, Texas seen from the International Space Station', 'Waco from the International Space Station. The transfer station is on the south side of the city.'),
+        'Waco, Texas, home of the Waco Transfer Station Facility, seen from the International Space Station', 'Waco from the International Space Station. The transfer station is on the south side of the city.'),
       IMG('garbage-truck-on-collection-route', 'Peterbilt_320_waste_collecting_truck_in_Georgetown.jpg', 4324, 'CC BY-SA 3.0', 'Mr.choppers',
         'Front-loading garbage truck on a collection route', 'A garbage truck like the ones that tip their loads at a transfer station. Example photo.'),
       IMG('trucks-unloading-at-landfill-documerica', 'DUMPING_LANDFILL_AT_FRESH_KILLS,_ON_THE_WEST_SHORE_OF_STATEN_ISLAND_-_NARA_-_548348.jpg', 2928, NARA_PD, 'Chester Higgins Jr., EPA Documerica (US National Archives)',
@@ -393,7 +393,7 @@ export const CURATED = {
     ],
     images: [
       IMG('downtown-brownsville-texas-aerial', 'Brownsville,_Texas.jpg', 6289, 'CC BY 4.0', 'Quintin Soloviev',
-        'Aerial view of downtown Brownsville, Texas, on the Rio Grande', 'Downtown Brownsville on the Rio Grande. The city landfill is northeast of the airport.'),
+        'Aerial view of downtown Brownsville, Texas, the city that runs Brownsville Landfill', 'Downtown Brownsville on the Rio Grande. The city landfill is northeast of the airport.'),
       IMG('trash-load-dumped-into-landfill-trench', 'SOLID_WASTE_IS_DUMPED_INTO_TRENCHES_AT_THIS_SANITARY_LANDFILL_-_NARA_-_543896.jpg', 3000, NARA_PD, 'Jim Olive, EPA Documerica (US National Archives)',
         'Loads of trash being dumped into a landfill trench', 'Trash going into a landfill trench, from the EPA’s Documerica project in the 1970s. Not this site.'),
       IMG('scrap-and-bulky-items-for-disposal', 'Collection_of_leftover_scrap_metal_items.jpg', 3325, 'CC BY 2.0', 'Anne Lindblom',
@@ -428,7 +428,7 @@ export const CURATED = {
     ],
     images: [
       IMG('lubbock-texas-skyline', 'Lubbock,_Texas_skyline.jpg', 3648, 'CC BY 4.0', 'Quintin Soloviev',
-        'Lubbock, Texas skyline', 'The Lubbock skyline. The regional landfill is about 15 miles north, near Abernathy.'),
+        'Lubbock, Texas skyline, the city served by West Texas Regional Disposal Landfill', 'The Lubbock skyline. The regional landfill is about 15 miles north, near Abernathy.'),
       IMG('landfill-working-face-with-equipment', 'Landfill_face.JPG', 3264, 'Public domain', 'Ashley Felton',
         'Trash and heavy equipment on a landfill working face', 'A landfill working face. Example photo, not taken at the Lubbock site.'),
       IMG('trash-heaped-before-daily-cover', 'Trash_Landfill.jpg', 3648, 'CC BY 2.0', 'bsabarnowl',
@@ -461,7 +461,7 @@ export const CURATED = {
     ],
     images: [
       IMG('downtown-lubbock-broadway-street', 'Downtown_Lubbock_2014_1.JPG', 3348, 'CC BY-SA 3.0', 'Fredlyfish4',
-        'Broadway Street in downtown Lubbock, Texas, with the Metro Tower', 'Broadway in downtown Lubbock. Caliche Canyon is on North Avenue P, north of downtown.'),
+        'Broadway Street in downtown Lubbock, Texas, the city that runs Lubbock Landfill', 'Broadway in downtown Lubbock. Caliche Canyon is on North Avenue P, north of downtown.'),
       IMG('shredded-brush-and-yard-waste-pile', 'Mulch_shredded_yard_waste.JPG', 2048, 'CC BY-SA 3.0', 'Dvortygirl',
         'Pile of shredded brush and yard waste', 'Shredded brush and yard waste, the only load the public can bring to Caliche Canyon. Example photo.'),
       IMG('wood-chips-from-ground-brush', 'Wood_chip_pile.jpg', 3264, 'CC BY-SA 4.0', 'Geo Lightspeed7',
@@ -560,7 +560,7 @@ export const CURATED = {
     ],
     images: [
       IMG('i-95-white-marsh-exit-baltimore-county', '2019-06-05_10_41_02_View_south_along_Interstate_95_(J.F.K._Memorial_Highway)_at_Exit_67_(Maryland_State_Route_43,_White_Marsh,_Middle_River)_in_White_Marsh,_Baltimore_County,_Maryland.jpg', 4032, 'CC BY-SA 4.0', 'Famartin',
-        'I-95 at the White Marsh exit in Baltimore County, Maryland', 'I-95 at Exit 67 for White Marsh. Eastern Sanitary Landfill is a few minutes east, off Days Cove Road.'),
+        'I-95 at the White Marsh exit in Maryland, the way to Eastern Sanitary Landfill', 'I-95 at Exit 67 for White Marsh. Eastern Sanitary Landfill is a few minutes east, off Days Cove Road.'),
       IMG('landfill-working-face-heavy-equipment-md', 'Landfill_face.JPG', 3264, 'Public domain', 'Ashley Felton',
         'Heavy equipment working trash on a landfill face', 'A landfill working face. Example photo, not taken at Eastern Sanitary.'),
       IMG('mulch-pile-from-yard-materials', 'Mulch_shredded_yard_waste.JPG', 2048, 'CC BY-SA 3.0', 'Dvortygirl',
@@ -594,7 +594,7 @@ export const CURATED = {
     ],
     images: [
       IMG('i-83-warren-road-exit-cockeysville', '2019-06-21_10_12_33_View_north_along_Interstate_83_(Baltimore-Harrisburg_Expressway)_at_Exit_18_(Warren_Road,_Cockeysville)_in_Cockeysville,_Baltimore_County,_Maryland.jpg', 4032, 'CC BY-SA 4.0', 'Famartin',
-        'I-83 at the Warren Road exit in Cockeysville, Maryland', 'I-83 at Exit 18, Warren Road. The county drop-off center is just off this exit on West Warren Road.'),
+        'I-83 at the Warren Road exit in Cockeysville, Maryland, next to the Central Acceptance Facility', 'I-83 at Exit 18, Warren Road. The county drop-off center is just off this exit on West Warren Road.'),
       IMG('garbage-truck-heading-to-transfer-station', 'Peterbilt_320_waste_collecting_truck_in_Georgetown.jpg', 4324, 'CC BY-SA 3.0', 'Mr.choppers',
         'Garbage truck on its collection route', 'Collection trucks tip their loads at transfer stations like this one. Example photo.'),
       IMG('mixed-scrap-and-old-household-items', 'Collection_of_leftover_scrap_metal_items.jpg', 3325, 'CC BY 2.0', 'Anne Lindblom',
@@ -627,7 +627,7 @@ export const CURATED = {
     ],
     images: [
       IMG('old-baltimore-county-courthouse-towson', 'Old_Baltimore_County_Courthouse.jpg', 2599, 'Public domain', 'Marylandstater',
-        'Old Baltimore County Courthouse in Towson, Maryland', 'The old Baltimore County courthouse in Towson. The county runs three resident drop-off centers, including this one in Halethorpe.'),
+        'Old Baltimore County Courthouse in Towson; the county runs the Western Acceptance Facility', 'The old Baltimore County courthouse in Towson. The county runs three resident drop-off centers, including this one in Halethorpe.'),
       IMG('trucks-tipping-loads-documerica-md', 'DUMPING_LANDFILL_AT_FRESH_KILLS,_ON_THE_WEST_SHORE_OF_STATEN_ISLAND_-_NARA_-_548348.jpg', 2928, NARA_PD, 'Chester Higgins Jr., EPA Documerica (US National Archives)',
         'Truck tipping trash at a landfill', 'Trash from transfer stations ends up at a landfill. Fresh Kills, New York, in the 1970s.'),
       IMG('dump-truck-emptying-debris-load', 'M817_dump_truck_unloads_debris.jpg', 2822, 'Public domain', 'PH2 T. A. Hanes, US Navy',
@@ -698,7 +698,7 @@ export const CURATED = {
     ],
     images: [
       IMG('killeen-downtown-historic-district', 'D_Avenue.JPG', 640, 'CC BY-SA 3.0', 'Victorenriqueagosto',
-        'Avenue D in the Killeen Downtown Historic District, Texas', 'Avenue D in downtown Killeen. The city transfer station is south of town on State Highway 195.'),
+        'Avenue D in downtown Killeen, Texas, the city that runs Killeen Transfer Station', 'Avenue D in downtown Killeen. The city transfer station is south of town on State Highway 195.'),
       IMG('garbage-truck-collection-route-killeen', 'Peterbilt_320_waste_collecting_truck_in_Georgetown.jpg', 4324, 'CC BY-SA 3.0', 'Mr.choppers',
         'Front-load garbage truck on a city route', 'A garbage truck like those that unload at a city transfer station. Example photo.'),
       IMG('worn-tires-and-scrap-for-disposal', 'Collection_of_leftover_scrap_metal_items.jpg', 3325, 'CC BY 2.0', 'Anne Lindblom',

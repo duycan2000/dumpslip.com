@@ -1,0 +1,70 @@
+// On-page SEO helpers: titles, meta descriptions and link rel, plus the search phrase and description of each place page.
+const BRAND = ' | DumpSlip';
+
+// Search results show about 60 characters of a title. Drop the brand first, since Google shows the site name anyway.
+export const fitTitle = (t) => (t.length > 60 && t.endsWith(BRAND) ? t.slice(0, -BRAND.length) : t);
+
+// The first candidate that fits in 60 characters, or the last one.
+export const pickTitle = (list) => list.find((t) => t.length <= 60) || list[list.length - 1];
+
+// At most 160 characters, cut at a sentence end if there is one far enough in, otherwise at a word.
+export function clipDesc(text, max = 160) {
+  const t = String(text || '').replace(/\s+/g, ' ').trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max);
+  const end = Math.max(cut.lastIndexOf('. '), cut.endsWith('.') ? max - 1 : -1);
+  if (end >= 100) return t.slice(0, end + 1);
+  return t.slice(0, t.lastIndexOf(' ', max - 1)).replace(/[\s,;:.]+$/, '') + '…';
+}
+
+// A fixed opening, then whole sentences while they fit. Sentences with a price, number or "free" go first.
+export function buildDesc(head, sentences, max = 160) {
+  const useful = (s) => /\d|\bfree\b|\bpay/i.test(s);
+  let out = head;
+  for (const s of [...sentences.filter(useful), ...sentences.filter((x) => !useful(x))]) if ((out + ' ' + s).length <= max) out += ' ' + s;
+  return clipDesc(out, max);
+}
+export const sentencesOf = (t) => String(t || '').split(/(?<=[.!?])\s+(?=[A-Z])/).filter(Boolean);
+
+// Links to government sites are our sources, so they are followed. Every other outside link keeps nofollow.
+export const followOfficial = (html) => html.replace(/(<a [^>]*href="https?:\/\/[^/"]+\.(?:gov|us)(?:\/[^"]*)?"[^>]*?) rel="nofollow( noopener)?"/g, (m, a, n) => a + (n ? ' rel="noopener"' : ''));
+
+// Facility pages whose operator notes are too long to fit after the opening line.
+export const FACILITY_DESC = {
+  '/landfills/texas/lubbock-landfill/': 'City of Lubbock Landfill (Caliche Canyon) takes only small loads of brush from the public. See hours, fees and where to take household trash instead.',
+  '/landfills/texas/ntmwd-121-regional-disposal-facility/': '121 Regional Disposal Landfill in Melissa, TX charges by the ton with a 1-ton minimum. See hours, fees and free drop-offs for six member cities.',
+  '/landfills/texas/mccommas-bluff-landfill/': 'McCommas Bluff Landfill in Dallas, TX is open to residents and haulers, with free household drop-off for Dallas residents. See hours, fees and rules.',
+  '/transfer-stations/texas/killeen-transfer-station/': 'Killeen Transfer Station, TX: city trash customers drop off up to 500 pounds a month free, and everyone else pays by weight. See hours, fees and rules.',
+  '/landfills/maryland/prince-georges-county-landfill/': 'Brown Station Road Sanitary Landfill in Upper Marlboro, MD: free resident drop-off next door, trailers pay by the ton. See hours, fees and rules.',
+  '/landfills/maryland/alpha-ridge-landfill/': 'Alpha Ridge Landfill in Marriottsville, MD gives Howard County residents 2 tons of household trash free each fiscal year. See hours, fees and rules.',
+  '/landfills/maryland/carroll-county-northern-landfill/': 'Northern Landfill and Recycling Center in Westminster, MD: trash is charged by the ton, with an $8 flat fee for a small resident car load. Hours and rules.',
+  '/landfills/maryland/millersville-landfill/': 'Millersville Landfill & Resource Recovery Facility in Severn, MD: free for household trash from county residents. See hours, fees and what it takes.',
+  '/landfills/maryland/charles-county-landfill/': 'Charles County Landfill in Waldorf, MD charges residents a flat fee per load, such as $5 for a car and $15 for a pickup. See hours, fees and rules.',
+};
+
+// Place pages: the phrase people search for (used in headings) and a hand-written meta description.
+export const PLACE_SEO = {
+  '/trash-pickup/anne-arundel-county-md/': ['Anne Arundel County trash pickup', 'Anne Arundel County trash pickup is once a week: set-out by 6:00 AM, up to 4 trash containers and 3 large items. See rules, holidays and drop-off sites.'],
+  '/trash-pickup/howard-county-md/': ['Howard County trash pickup', 'Howard County trash pickup runs weekly, up to 4 cans or bags under 40 pounds each. See recycling, yard trim dates, holidays and how to book bulk items.'],
+  '/trash-pickup/rockville-md/': ['Rockville trash pickup', 'Rockville trash pickup is weekly, Monday to Thursday by address, with carts out by 6:00 AM. See recycling, yard waste, extra bags and special collections.'],
+  '/recycling-centers/maryland/frederick-county/': ['Frederick County recycling', 'Frederick County recycling is picked up every other week. See how to find your week, what goes in the blue cart and the free drop-off on Reichs Ford Road.'],
+  '/bulk-trash/montgomery-county-md/': ['Montgomery County, MD bulk trash pickup', 'Montgomery County, MD bulk trash pickup must be booked through MC311, up to five times a year. See deadlines, accepted items and the free drop-off option.'],
+  '/bulk-trash/prince-georges-county-md/': ['PG County bulk trash pickup', 'PG County bulk trash pickup takes up to four items a week with no appointment. See what still needs a PGC311 booking, set-out times and drop-off sites.'],
+  '/bulk-trash/baltimore-county-md/': ['Baltimore County bulk trash pickup', 'Baltimore County bulk trash pickup comes twice a year, up to three items each time, with no call needed. See how to find your dates and what is refused.'],
+  '/landfills/maryland/baltimore-county-drop-off-centers/': ['Baltimore County dump sites', 'Baltimore County dump sites for residents: White Marsh, Cockeysville and Halethorpe. See hours, the 10 free visits a year, fees and what each one takes.'],
+  '/bulk-trash/phoenix-az/': ['Phoenix bulk trash pickup', 'Phoenix bulk trash pickup is by appointment, up to four times a year. See how to book, the 10 cubic yard limit, set-out times and what is not taken.'],
+  '/bulk-trash/gilbert-az/': ['Gilbert bulk trash pickup', 'Gilbert bulk trash pickup comes about every five weeks by zone, with no booking. See set-out times, the pile size limit and the $100 oversize pickup.'],
+  '/bulk-trash/glendale-az/': ['Glendale bulk trash pickup', 'Glendale bulk trash pickup comes once a month by section. See when to set items out, pile size rules and how to avoid the $99 fine.'],
+  '/bulk-trash/scottsdale-az/': ['Scottsdale bulk trash pickup', 'Scottsdale bulk trash pickup is monthly by area, with no booking. See your collection week, the 5:00 AM Monday deadline, pile sizes and brush rules.'],
+  '/bulk-trash/buckeye-az/': ['Buckeye bulk trash pickup', 'Buckeye bulk trash pickup is by request, up to four times a year. See how to book two business days ahead, the 6 by 6 by 6 foot limit and refused items.'],
+  '/bulk-trash/surprise-az/': ['Surprise bulk trash pickup', 'Surprise bulk trash pickup is by appointment at (623) 222-1900. See the 20 cubic yard yearly allowance, where to put the pile and what is not taken.'],
+  '/bulk-trash/mesa-az/': ['Mesa bulk trash pickup', 'Mesa bulk trash pickup is a paid service, from $31.00 a load for city trash customers. See how to book, load size, set-out times and refused items.'],
+  '/bulk-trash/peoria-az/': ['Peoria, AZ bulk trash pickup', 'Peoria, AZ bulk trash pickup is by appointment, two collections a year. See how to request one, pile size, set-out rules and the paid special haul.'],
+  '/bulk-trash/dallas-tx/': ['Bulk trash pickup in Dallas', 'Bulk trash pickup in Dallas comes once a month, up to 10 cubic yards. See set-out days, what the city refuses, extra charges and drop-off sites.'],
+  '/bulk-trash/fort-worth-tx/': ['Bulk trash pickup in Fort Worth', 'Bulk trash pickup in Fort Worth comes once a month, with up to 10 cubic yards free. See set-out times, extra fees and the four city drop-off stations.'],
+  '/bulk-trash/houston-tx/': ['Heavy trash pickup in Houston', 'Heavy trash pickup in Houston runs every other month, up to 8 cubic yards. See the months, set-out times, what is taken and the city drop-off centers.'],
+  '/bulk-trash/austin-tx/': ['Austin bulk pickup', 'Austin bulk pickup is on demand, up to three times a year. See how to book by app or 3-1-1, how to sort your piles and what the city will not take.'],
+  '/trash-pickup/arlington-tx/': ['Arlington, TX trash pickup', 'Arlington, TX trash pickup is once a week, with recycling, brush and bulky items on the same day. See set-out times, limits and missed pickup contacts.'],
+  '/trash-pickup/plano-tx/': ['Plano trash pickup', 'Plano trash pickup is weekly, recycling every other week and bulky waste once a month. See how to find your days, cart rules, holidays and drop-offs.'],
+  '/trash-pickup/el-paso-tx/': ['El Paso trash pickup', 'El Paso trash pickup is on a set weekday by address. See the bin rules, recycling weeks, the $35 bulky pickup and the five Citizen Collection Stations.'],
+};
