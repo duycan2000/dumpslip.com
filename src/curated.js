@@ -531,6 +531,268 @@ export const CURATED = {
         'Crew laying a plastic liner at the bottom of a landfill cell', 'Laying a landfill liner. Example photo.'),
     ],
   },
+  // ---- Batch 2, checked 2026-12-22 ----
+  'md-10414': {
+    name: 'Eastern Sanitary Landfill', checked: '2026-12-22', operator: 'Baltimore County Department of Public Works and Transportation', phone: '(410) 887-2000',
+    address: { street: '6259 Days Cove Road', city: 'White Marsh', zip: '21162' },
+    lede: 'Baltimore County’s own landfill in White Marsh, and one of its three resident drop-off centers. County residents unload household trash free up to 10 times a year.',
+    about: 'Eastern Sanitary Landfill sits off Days Cove Road between I-95 and the Gunpowder River. Besides the landfill, it runs a resident drop-off center for trash, recycling, yard materials, appliances and tires, and it is where residents go once they have used up their free visits.',
+    public: 'Baltimore County residents can use the drop-off center with proof of residency, in a car, passenger van, SUV or standard pickup. Anything bigger needs county approval first. Businesses need a county commercial account.',
+    hours: [['Monday to Saturday', '7:30 AM – 3:30 PM (no entry after 3:15 PM)'], ['Sunday', 'Closed']],
+    hoursNote: 'Residents must finish unloading by 3:30 PM.',
+    fees: [
+      ['Baltimore County residents, household waste', 'Free, up to 10 visits a year'],
+      ['Residents after the 10th visit', '$125 per ton, prorated by weight'],
+      ['Construction or remodeling debris from a home', 'Charged at the county rate'],
+    ],
+    feesNote: 'The county raised the free limit from 6 to 10 visits a year on January 1, 2025. Commercial rates are set by the county and posted at the scale.',
+    notFound: ['the commercial per-ton rate', 'payment methods'],
+    blocking: [],
+    accepts: ['Household trash and bulky items', 'Yard materials (grass, leaves, brush)', 'Fridges, freezers and other appliances', 'Passenger tires, off the rim, up to 4 per visit', 'Motor oil, antifreeze, gasoline, rechargeable batteries, fluorescent bulbs (10 a day)', 'Clean concrete and asphalt rubble only with prior county approval'],
+    faq: [
+      ['How many free trips do Baltimore County residents get?', 'Ten a year across the county’s three drop-off centers (this one, Cockeysville and Halethorpe). After that, loads are charged $125 a ton by weight.'],
+      ['Can I bring a trailer?', 'Only with county approval. The free resident drop-off is for cars, passenger vans, SUVs and standard pickups.'],
+      ['Is there free mulch?', 'Sometimes. The county gives out mulch and compost here first come, first served. Bring your own containers and a shovel.'],
+    ],
+    sources: [
+      ['Baltimore County: Trash and recycling drop-off centers', 'https://baltimorecountymd.gov/departments/publicworks/recycling/countymrf.html'],
+      ['Baltimore County: Solid waste disposal regulation (2024, PDF)', 'https://baltimorecountymd.gov/files/departments/public-works-and-transportation/documents/disposalregs.pdf'],
+    ],
+    images: [
+      IMG('i-95-white-marsh-exit-baltimore-county', '2019-06-05_10_41_02_View_south_along_Interstate_95_(J.F.K._Memorial_Highway)_at_Exit_67_(Maryland_State_Route_43,_White_Marsh,_Middle_River)_in_White_Marsh,_Baltimore_County,_Maryland.jpg', 4032, 'CC BY-SA 4.0', 'Famartin',
+        'I-95 at the White Marsh exit in Baltimore County, Maryland', 'I-95 at Exit 67 for White Marsh. Eastern Sanitary Landfill is a few minutes east, off Days Cove Road.'),
+      IMG('landfill-working-face-heavy-equipment-md', 'Landfill_face.JPG', 3264, 'Public domain', 'Ashley Felton',
+        'Heavy equipment working trash on a landfill face', 'A landfill working face. Example photo, not taken at Eastern Sanitary.'),
+      IMG('mulch-pile-from-yard-materials', 'Mulch_shredded_yard_waste.JPG', 2048, 'CC BY-SA 3.0', 'Dvortygirl',
+        'Pile of mulch made from shredded yard waste', 'Yard materials ground into mulch, like the free mulch the county sometimes hands out here. Example photo.'),
+    ],
+  },
+
+  'md-944': {
+    name: 'Central Acceptance Facility (Cockeysville)', checked: '2026-12-22', operator: 'Baltimore County Department of Public Works and Transportation', phone: '(410) 887-2000',
+    address: { street: '201 West Warren Road', city: 'Cockeysville', zip: '21030' },
+    lede: 'Baltimore County’s resident drop-off center in Cockeysville, off I-83 at Warren Road. Free for county residents up to 10 visits a year, and the only county site that takes household paint and chemicals.',
+    about: 'The Central Acceptance Facility is a county transfer station and drop-off center that also houses the county’s single-stream recycling plant. Some map apps put it on the east side of York Road; the entrance is on West Warren Road, west of York Road.',
+    public: 'Baltimore County residents with proof of residency, in a car, passenger van, SUV or standard pickup. Larger vehicles need county approval.',
+    hours: [['Monday to Saturday', '7:00 AM – 4:00 PM'], ['Sunday', 'Closed']],
+    fees: [
+      ['Baltimore County residents, household waste', 'Free, up to 10 visits a year (counted across all three county centers)'],
+      ['After the 10th visit', 'Loads go to Eastern Sanitary Landfill at $125 per ton, prorated'],
+      ['Construction or remodeling debris from a home', 'Charged at the county rate'],
+    ],
+    feesNote: 'The free limit went from 6 to 10 visits a year on January 1, 2025.',
+    notFound: ['payment methods'],
+    blocking: [],
+    accepts: ['Household trash and bulky items', 'Recycling', 'Household paint, up to 20 gallons a visit', 'Household chemicals, pesticides, cooking oil', 'Motor oil, antifreeze, gasoline', 'Rechargeable batteries, fluorescent bulbs (10 a day), mercury thermometers'],
+    faq: [
+      ['Where do I take old paint in Baltimore County?', 'Here. Cockeysville is the county drop-off that takes household paint (up to 20 gallons a visit) and household chemicals.'],
+      ['Can I tour the recycling plant?', 'Yes, for groups of 10 to 30 people from fourth grade up, on weekdays, if you register first.'],
+    ],
+    sources: [
+      ['Baltimore County: Trash and recycling drop-off centers', 'https://baltimorecountymd.gov/departments/publicworks/recycling/countymrf.html'],
+      ['Baltimore County: Solid waste disposal regulation (2024, PDF)', 'https://baltimorecountymd.gov/files/departments/public-works-and-transportation/documents/disposalregs.pdf'],
+    ],
+    images: [
+      IMG('i-83-warren-road-exit-cockeysville', '2019-06-21_10_12_33_View_north_along_Interstate_83_(Baltimore-Harrisburg_Expressway)_at_Exit_18_(Warren_Road,_Cockeysville)_in_Cockeysville,_Baltimore_County,_Maryland.jpg', 4032, 'CC BY-SA 4.0', 'Famartin',
+        'I-83 at the Warren Road exit in Cockeysville, Maryland', 'I-83 at Exit 18, Warren Road. The county drop-off center is just off this exit on West Warren Road.'),
+      IMG('garbage-truck-heading-to-transfer-station', 'Peterbilt_320_waste_collecting_truck_in_Georgetown.jpg', 4324, 'CC BY-SA 3.0', 'Mr.choppers',
+        'Garbage truck on its collection route', 'Collection trucks tip their loads at transfer stations like this one. Example photo.'),
+      IMG('mixed-scrap-and-old-household-items', 'Collection_of_leftover_scrap_metal_items.jpg', 3325, 'CC BY 2.0', 'Anne Lindblom',
+        'Pile of old household items and scrap metal', 'Bulky household items of the kind residents drop off. Example photo.'),
+    ],
+  },
+
+  'md-10889': {
+    name: 'Western Acceptance Facility (Halethorpe)', checked: '2026-12-22', operator: 'Baltimore County Department of Public Works and Transportation', phone: '(410) 887-2000',
+    address: { street: '3310 Transway Road', city: 'Halethorpe', zip: '21227' },
+    lede: 'Baltimore County’s resident drop-off center for the west side, on Transway Road in Halethorpe. Free for county residents up to 10 visits a year.',
+    about: 'The Western Acceptance Facility is a county transfer station near I-95 and I-695 in southwest Baltimore County. Residents unload trash, recycling and bulky items here, and the waste is trucked on for disposal.',
+    public: 'Baltimore County residents with proof of residency, in a car, passenger van, SUV or standard pickup. Larger vehicles need county approval.',
+    hours: [['Monday to Saturday', '7:00 AM – 4:00 PM'], ['Sunday', 'Closed']],
+    fees: [
+      ['Baltimore County residents, household waste', 'Free, up to 10 visits a year (counted across all three county centers)'],
+      ['After the 10th visit', 'Loads go to Eastern Sanitary Landfill at $125 per ton, prorated'],
+      ['Construction or remodeling debris from a home', 'Charged at the county rate'],
+    ],
+    feesNote: 'The free limit went from 6 to 10 visits a year on January 1, 2025.',
+    notFound: ['payment methods'],
+    blocking: [],
+    accepts: ['Household trash and bulky items', 'Recycling', 'Motor oil and antifreeze', 'Rechargeable batteries, fluorescent bulbs (10 a day), mercury thermometers', 'Not here: household paint and chemicals (take them to Cockeysville)'],
+    faq: [
+      ['Can I drop off paint at the Halethorpe center?', 'No. Household paint and chemicals go to the Central Acceptance Facility in Cockeysville.'],
+    ],
+    sources: [
+      ['Baltimore County: Trash and recycling drop-off centers', 'https://baltimorecountymd.gov/departments/publicworks/recycling/countymrf.html'],
+      ['Baltimore County: Solid waste disposal regulation (2024, PDF)', 'https://baltimorecountymd.gov/files/departments/public-works-and-transportation/documents/disposalregs.pdf'],
+    ],
+    images: [
+      IMG('old-baltimore-county-courthouse-towson', 'Old_Baltimore_County_Courthouse.jpg', 2599, 'Public domain', 'Marylandstater',
+        'Old Baltimore County Courthouse in Towson, Maryland', 'The old Baltimore County courthouse in Towson. The county runs three resident drop-off centers, including this one in Halethorpe.'),
+      IMG('trucks-tipping-loads-documerica-md', 'DUMPING_LANDFILL_AT_FRESH_KILLS,_ON_THE_WEST_SHORE_OF_STATEN_ISLAND_-_NARA_-_548348.jpg', 2928, NARA_PD, 'Chester Higgins Jr., EPA Documerica (US National Archives)',
+        'Truck tipping trash at a landfill', 'Trash from transfer stations ends up at a landfill. Fresh Kills, New York, in the 1970s.'),
+      IMG('dump-truck-emptying-debris-load', 'M817_dump_truck_unloads_debris.jpg', 2822, 'Public domain', 'PH2 T. A. Hanes, US Navy',
+        'Dump truck emptying a load of debris', 'A dump truck empties a load. Example photo.'),
+    ],
+  },
+
+  'md-37448': {
+    name: 'Frederick County Landfill (Reichs Ford Road)', checked: '2026-12-22', operator: 'Frederick County Division of Solid Waste and Recycling', phone: '(301) 600-9000',
+    address: { street: '9031 Reichs Ford Road', city: 'Frederick', zip: '21704' },
+    lede: 'Frederick County’s landfill and drop-off site on Reichs Ford Road. Every load pays at least $10, then by weight.',
+    public: 'Only waste from Frederick County is accepted. Drivers show a driver’s license; if it does not have a county address, bring a utility bill, lease, tax bill or work order for the county address where the waste came from.',
+    hours: [['Monday to Saturday', '7:00 AM – 4:30 PM'], ['Sunday', 'Closed']],
+    fees: [
+      ['Minimum, every transaction', '$10.00, then charged per 20 lb at the posted rate'],
+      ['Citizens’ Convenience Center (household trash, no trailers)', '$10.00 flat per trip, card only, county ID'],
+      ['Yard waste not bagged in paper', '$25 per ton (after the $10 minimum)'],
+      ['Mattresses and box springs', 'Up to 6 a year at the residential rate, then $28 each'],
+      ['Unsecured load', '$100 fine'],
+    ],
+    feesNote: 'The $10 minimum and the yard waste rate started July 1, 2025. The county began phasing out the flat-rate Convenience Center on February 1, 2026.',
+    payment: 'Cash, check, money order, Apple Pay and major credit cards',
+    notFound: ['the per-ton rate for household trash and construction debris'],
+    blocking: ['The county does not publish its per-ton rate for household trash.'],
+    sources: [
+      ['Frederick County: Materials accepted, fees and payment options', 'https://frederickcountymd.gov/535/Materials-Accepted-Fees-Payment-Options'],
+      ['Frederick County: Location and site hours', 'https://www.frederickcountymd.gov/4896/Location-Site-Hours-Driving-Directions'],
+      ['Frederick County: Flat rate trash drop-off', 'https://frederickcountymd.gov/6410/Flat-Rate-Trash-Drop-Off'],
+    ],
+    images: [
+      IMG('downtown-frederick-maryland-skyline', 'Frederick_City_Skyline.JPG', 3237, 'CC BY-SA 4.0', 'Rollbama4',
+        'Downtown Frederick, Maryland skyline with church spires', 'Downtown Frederick. The county landfill is east of the city on Reichs Ford Road.'),
+      IMG('landfill-trench-dumping-documerica-md', 'SOLID_WASTE_IS_DUMPED_INTO_TRENCHES_AT_A_SANITARY_LANDFILL_(FROM_THE_DOCUMERICA-1_EXHIBITION._FOR_OTHER_IMAGES_IN..._-_NARA_-_553041.jpg', 3000, NARA_PD, 'Jim Olive, EPA Documerica (US National Archives)',
+        'Trash dumped into a sanitary landfill trench', 'Trash going into a landfill trench, from the EPA’s 1970s Documerica project. Not this site.'),
+      IMG('landfill-cell-soil-cover-example', 'Coffin_Butte_Landfill.jpg', 1737, 'CC BY-SA 4.0', 'Bigcran',
+        'Landfill slope covered with soil', 'A landfill cell under soil cover. Example photo from Oregon.'),
+    ],
+  },
+
+  'tx-40209': {
+    name: 'Killeen Transfer Station', checked: '2026-12-22', operator: 'City of Killeen Solid Waste', phone: '(254) 501-8971',
+    address: { street: '12200 State Highway 195', city: 'Killeen', zip: '76549' },
+    lede: 'The City of Killeen transfer station on State Highway 195. City trash customers drop off up to 500 pounds and four mattresses a month free; everyone else pays by weight.',
+    about: 'Killeen runs its own transfer station south of town on SH 195. Trash and bulky items are weighed, unloaded and hauled on to a landfill.',
+    public: 'Yes. City of Killeen solid waste customers get the lower rate and the free monthly allowance; bring a current Killeen water bill showing trash service and a photo ID every visit. Non-customers pay the higher rate. Waste from Fort Hood needs approval from the city manager.',
+    hours: [['Monday, Tuesday, Thursday, Friday', '8:00 AM – 5:00 PM'], ['Wednesday and Saturday', '8:00 AM – 3:00 PM'], ['Sunday', 'Closed']],
+    hoursNote: 'Closed on the fourth Saturday of every month.',
+    fees: [
+      ['City trash customers, first 500 lb and 4 mattresses each month', 'Free'],
+      ['City trash customers, over 500 lb', '$80.00 per ton ($4.00 per 100 lb minimum), plus tax'],
+      ['Non-customers', '$137.60 per ton ($6.88 per 100 lb minimum), plus tax'],
+      ['Appliances with Freon', '$21.00 each'],
+      ['Mattress or box spring (non-customers and businesses)', '$20.00 each'],
+      ['Tires: up to 12 in. / passenger 12–22 in. / truck', '$4.00 / $8.00 / $13.00 each'],
+      ['Unsecured load', '$26.25'],
+    ],
+    feesNote: 'Rates from the City of Killeen FY 2026 fee schedule (October 1, 2025 to September 30, 2026). A 500 lb pickup load from a non-customer costs about $34.',
+    notFound: ['payment methods'],
+    blocking: [],
+    accepts: ['Household trash and furniture', 'Brush, grass, leaves and yard waste', 'Construction and demolition debris', 'Not accepted: asbestos, hazardous waste, liquids, medical waste, pesticides, fertilizer, septic waste, animal carcasses'],
+    faq: [
+      ['Is the Killeen transfer station free for residents?', 'For city trash customers, the first 500 pounds and up to four mattresses each month are free. Bring your current water bill and ID. Above that it is $4 per 100 pounds.'],
+      ['Is it open on Saturday?', 'Yes, 8 to 3, except the fourth Saturday of the month, when it is closed.'],
+    ],
+    sources: [
+      ['City of Killeen: Transfer station', 'https://www.killeentexas.gov/315/Transfer-Station'],
+      ['City of Killeen: FY 2026 fee schedule (PDF)', 'https://killeentexas.gov/DocumentCenter/View/11999/FY-2026-Fee-Schedule-PDF'],
+    ],
+    images: [
+      IMG('killeen-downtown-historic-district', 'D_Avenue.JPG', 640, 'CC BY-SA 3.0', 'Victorenriqueagosto',
+        'Avenue D in the Killeen Downtown Historic District, Texas', 'Avenue D in downtown Killeen. The city transfer station is south of town on State Highway 195.'),
+      IMG('garbage-truck-collection-route-killeen', 'Peterbilt_320_waste_collecting_truck_in_Georgetown.jpg', 4324, 'CC BY-SA 3.0', 'Mr.choppers',
+        'Front-load garbage truck on a city route', 'A garbage truck like those that unload at a city transfer station. Example photo.'),
+      IMG('worn-tires-and-scrap-for-disposal', 'Collection_of_leftover_scrap_metal_items.jpg', 3325, 'CC BY 2.0', 'Anne Lindblom',
+        'Scrap metal and bulky items set aside for disposal', 'Bulky items and scrap. Killeen charges by weight above the free monthly allowance. Example photo.'),
+    ],
+  },
+
+  'tx-40331': {
+    name: 'Georgetown Transfer Station', checked: '2026-12-22', operator: 'Texas Disposal Systems, for the City of Georgetown', phone: '(512) 930-1715',
+    address: { street: '250 W.L. Walden Drive', city: 'Georgetown', zip: '78626' },
+    lede: 'The City of Georgetown transfer station on W.L. Walden Drive, run by Texas Disposal Systems. Residents can bring bulky waste for a fee set at the gate.',
+    about: 'The city rebuilt the transfer station for about $13 million and reopened it in October 2024. It handles city trash and bulky drop-offs, which are hauled to a landfill.',
+    public: 'Yes, for a fee. The city says its rates are no more than 90% of the gate rate at the Williamson County landfill in Hutto.',
+    hours: [['Monday to Friday', '8:00 AM – 5:00 PM'], ['Saturday', '8:00 AM – 3:00 PM'], ['Sunday', 'Closed']],
+    hoursNote: 'Closed New Year’s Day, July 4, Thanksgiving and Christmas.',
+    fees: [['Uncovered load', '$25.00']],
+    notFound: ['gate rates'],
+    blocking: ['Neither the city nor Texas Disposal Systems publishes the gate rates.'],
+    sources: [
+      ['City of Georgetown: Citizens’ collection station', 'https://georgetown.org/?p=392'],
+      ['City of Georgetown: Collection station rates', 'https://georgetown.org/?p=16321'],
+      ['Community Impact: Georgetown transfer station opens after $13M reconstruction', 'https://communityimpact.com/austin/georgetown/development/2024/10/10/georgetown-transfer-station-opens-after-13m-reconstruction'],
+    ],
+    images: [
+      IMG('georgetown-texas-downtown-square', 'Georgetown,_Texas,_2021_-_02.jpg', 3000, 'CC BY-SA 4.0', 'Another Believer',
+        'Downtown Georgetown, Texas', 'Downtown Georgetown. The city transfer station is on W.L. Walden Drive.'),
+      IMG('compactor-on-landfill-georgetown-example', 'Landfill_compactor.jpg', 1280, 'Public domain', 'Ropable',
+        'Landfill compactor', 'Waste from the transfer station is compacted at a landfill. Example photo.'),
+      IMG('trash-heap-waiting-for-cover', 'Trash_Landfill.jpg', 3648, 'CC BY 2.0', 'bsabarnowl',
+        'Heap of trash at a landfill', 'Trash at a landfill before cover. Example photo.'),
+    ],
+  },
+
+  'tx-2093b': {
+    checked: '2026-12-22', operator: 'WM', phone: '(210) 623-8800',
+    address: { street: '8611 Covel Road', city: 'San Antonio', zip: '78252' },
+    lede: 'WM’s Covel Gardens Landfill on the southwest side of San Antonio. Residents and cash customers are served weekdays and Saturday mornings.',
+    public: 'Yes. WM lists hours for residential and cash customers; commercial customers should call for their hours.',
+    hours: [['Monday to Friday', '8:00 AM – 5:00 PM'], ['Saturday', '8:00 AM – 1:00 PM'], ['Sunday', 'Closed']],
+    hoursNote: 'Hours for residential and cash customers.',
+    notFound: ['gate rates', 'accepted items', 'payment methods'],
+    blocking: ['WM does not publish gate rates for Covel Gardens.'],
+    sources: [['WM: Covel Gardens Landfill', 'https://covelgardenslandfill.wm.com']],
+    images: [],
+  },
+  // AZ, matched by ADEQ name (see BY_NAME below)
+  'az-buckhead-mesa': {
+    adeqName: 'BUCKHEAD MESA LANDFILL', name: 'Buckhead Mesa Landfill', checked: '2026-12-22', operator: 'Gila County Recycling and Landfill Management', phone: '(928) 472-5329',
+    lede: 'Gila County’s landfill north of Payson. Most car and pickup loads cost $7.50, and county residents pay $1 a load on the second Saturday of the month.',
+    public: 'Yes, residents and businesses. Loads must be tarped or tied down. Dollar Dump Day is for Gila County residents only, with proof of residency.',
+    hours: [['Open', '8:00 AM – 4:00 PM']],
+    hoursNote: 'Open December 24 from 8 AM to 2 PM and closed December 25.',
+    fees: [
+      ['Residential waste', '$62.51 per ton; $7.50 minimum covers up to 320 lb'],
+      ['Non-residential waste', '$71.12 per ton; $7.50 minimum covers up to 280 lb'],
+      ['Green waste', '$52.50 per ton; $5.00 minimum covers up to 280 lb'],
+      ['Dollar Dump Day (second Saturday, county residents)', '$1 for the first 1,000 lb, then normal rates'],
+      ['Passenger tires off the rim', 'First 5 free, then $2.00 each'],
+      ['Tires on rims or semi tires', '$5.00 each'],
+      ['Appliances (Freon removal)', '$5.00'],
+      ['Unsecured load', '$10.00'],
+    ],
+    feesNote: 'From the Gila County landfill user fee schedule (December 2024).',
+    payment: 'Cash; debit and credit cards with an added fee',
+    notFound: ['which days of the week the landfill is open'],
+    blocking: ['The county lists the daily hours but not the open days.'],
+    sources: [
+      ['Gila County: Landfill user fee schedule (PDF)', 'https://cms3.revize.com/revize/gilacounty/government/public_works/docs/New%20Landfill%20User%20Fee%20Schedule%20Final%2012-3-24.pdf'],
+      ['City of Globe: Gila County landfill and recycling information', 'https://www.globeaz.gov/services/utilities/links/gila-county-landfill-recycle-information'],
+    ],
+    images: [
+      IMG('cypress-trail-payson-arizona', 'Cypress_trail_Payson-AZ.jpg', 4032, 'CC BY-SA 4.0', 'BASlyMan',
+        'Cypress Trail through pine forest in Payson, Arizona', 'A trail in Payson. Buckhead Mesa Landfill is in the pines north of town, near Pine.'),
+      IMG('green-waste-wood-chips-arizona-example', 'Wood_chip_pile.jpg', 3264, 'CC BY-SA 4.0', 'Geo Lightspeed7',
+        'Pile of wood chips from ground green waste', 'Gila County grinds the green waste it takes in. Example photo.'),
+      IMG('landfill-face-with-compactor-az', 'Landfill_compactor.jpg', 1280, 'Public domain', 'Ropable',
+        'Compactor on a landfill face', 'A compactor at work on a landfill. Example photo, not taken at Buckhead Mesa.'),
+    ],
+  },
+
+  'az-payson-ts': {
+    adeqName: 'PAYSON TRANSFER STATION', name: 'Payson Transfer Station (WM)', checked: '2026-12-22', operator: 'WM',
+    address: { street: '902 N Chenault Pkwy', city: 'Payson', zip: '85547' },
+    lede: 'WM’s transfer station on Chenault Parkway in Payson, open to the public on weekdays.',
+    public: 'Yes. WM lists it as open to the public and says hours can be limited, so call before you come.',
+    hours: [['Monday to Friday', '7:00 AM – 3:00 PM'], ['Saturday and Sunday', 'Closed']],
+    notFound: ['gate rates', 'accepted items', 'phone'],
+    blocking: ['WM does not publish rates for this transfer station.'],
+    sources: [['WM: Payson Transfer Station', 'https://www.wm.com/us/en/facility/payson-transfer-station']],
+    images: [
+      IMG('historic-main-street-payson-arizona', 'Payson_AZ.jpg', 4000, 'CC BY-SA 2.0', 'Ken Lund',
+        'Historic Main Street in Payson, Arizona', 'Historic Main Street in Payson. The WM transfer station is on Chenault Parkway near the airport.'),
+    ],
+  },
 };
 
 // Fixed URL slugs for MVP pages, keyed by facility id.
@@ -550,6 +812,7 @@ for (const [k, c] of Object.entries(CURATED_MDAZ)) {
   CURATED[k] = c; // Arizona keys (az-<name>) never clash with ADEQ ids; they are here so the image build sees them
   if (c.adeqName) BY_NAME['AZ:' + normName(c.adeqName)] = c;
 }
+for (const c of Object.values(CURATED)) if (c.adeqName && !BY_NAME['AZ:' + normName(c.adeqName)]) BY_NAME['AZ:' + normName(c.adeqName)] = c;
 // Curated content for a facility row: by id, or for Arizona by the ADEQ name.
 export const curOf = (f) => (f.state === 'AZ' ? null : CURATED[f.id]) || BY_NAME[f.state + ':' + normName(f.raw_name || f.name)] || {};
 export const imgFrom = (a) => IMG(...a);
