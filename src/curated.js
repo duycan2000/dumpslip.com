@@ -4,7 +4,7 @@
 //   checked (ISO date), operator, lede, about, public, phone, address {street, city, zip} (operator's own),
 //   hours [[day, hours]], hoursNote, fees [[item, fee]], feesNote, payment, notFound [...] (looked, not on the
 //   operator's pages), blocking [...] (why the page is not ready yet), accepts [...], faq [[q, a]],
-//   sources [[name, url]], images [...] (see IMG below and QUY_TAC_ANH_SEO.md).
+//   closed (ISO date, site no longer takes loads), sources [[name, url]], images [...] (see IMG below and QUY_TAC_ANH_SEO.md).
 // Images: `commons` is the Wikimedia Commons file name. scripts/fetch_images.mjs downloads it at build time
 // on Workers Builds and writes /img/f/<slug>.webp (up to 1200 px wide, 3:2), <slug>-600.webp and, for the
 // first image, <slug>-og.jpg (1200x630). `srcW` is the source width, used for width/height attributes.
@@ -276,6 +276,259 @@ export const CURATED = {
         'Dump truck raising its bed to unload debris', 'A dump truck unloads debris. Example photo, not taken at the Edinburg landfill.'),
       IMG('hillside-open-dump-epa-documerica', 'HILLSIDE_DUMP_-_NARA_-_542585.jpg', 2019, NARA_PD, 'Gene Daniels, EPA Documerica (US National Archives)',
         'Trash spilling down a hillside open dump', 'An old hillside open dump from the EPA’s 1970s Documerica project. Modern landfills like Edinburg’s are lined and covered daily.'),
+    ],
+  },
+  // ---- Batch 1, checked 2026-12-22 ----
+  'tx-2400': {
+    checked: '2026-12-22', operator: 'City of Waco Solid Waste Services', phone: '(254) 299-2489',
+    address: { street: '4730 TK Parkway', city: 'Axtell', zip: '76624' },
+    lede: 'Waco’s new city landfill on TK Parkway near Axtell, open to the public since March 2, 2026. McLennan County residents pay less per ton, and Waco customers get four free one-ton loads a year.',
+    about: 'The city opened this landfill east of Waco after its old landfill on Hannah Hill Road reached capacity and closed on February 28, 2026. Its sister site, the Waco transfer station on South University Parks Drive, opened the same day and is the closer option for most people in town.',
+    public: 'Yes. Every vehicle is weighed in and out at the scale house. Cars and pickups unloading by hand go to a convenience area; dump trucks and trailers go to the working area. You need a hard hat, safety vest and safety glasses in the dump areas, and the scale house sells all three.',
+    hours: [['Monday to Friday', '8:00 AM – 4:30 PM'], ['Saturday', '8:00 AM – 11:30 AM'], ['Sunday', 'Closed']],
+    hoursNote: 'Closed on city holidays (for 2026: January 1, May 25, July 4, September 7, November 26 and December 25).',
+    fees: [
+      ['Household trash, McLennan County residents', '$52.00 per ton'],
+      ['Household trash, everyone else', '$75.00 per ton'],
+      ['Construction and demolition debris', '$75.00 per ton'],
+      ['Minimum charge, all customers', '$20.00'],
+      ['Waco solid waste customers', 'Up to 2,000 lb free, four times a year (bring a current Waco utility bill and photo ID)'],
+      ['Safety vest / hard hat / safety glasses at the scale house', '$8.00 / $15.00 / $4.00, tax included'],
+    ],
+    feesNote: 'Rates from the City of Waco landfill page. A 500 lb pickup load of household trash works out to about $13 at the resident rate, so the $20 minimum is what most small loads pay.',
+    notFound: ['payment methods', 'tire, mattress and appliance fees'],
+    blocking: [],
+    accepts: ['Household trash', 'Construction and demolition debris', 'Not accepted: paint, liquids, used oil and filters, certain batteries, household hazardous waste, ammunition and explosives, fluorescent bulbs'],
+    faq: [
+      ['Is the old Waco landfill on Hannah Hill Road still open?', 'No. It closed on February 28, 2026 after it filled up. Use this landfill near Axtell or the city transfer station on South University Parks Drive.'],
+      ['Do I need safety gear to dump here?', 'Yes. The city requires a hard hat, safety vest and safety glasses in the dump areas. If you forget them, the scale house sells a vest for $8, a hard hat for $15 and glasses for $4.'],
+    ],
+    sources: [
+      ['City of Waco: Landfill and transfer station', 'https://www.waco-texas.com/Departments/Solid-Waste/Landfill-Transfer-Station'],
+      ['KWTX: Closure of City of Waco landfill prompts new waste disposal options (Feb 2026)', 'https://www.kwtx.com/2026/02/11/waco-landfill-closure-prompts-new-waste-disposal-options/'],
+    ],
+    images: [
+      IMG('waco-suspension-bridge-brazos-river', '2013-11-18SuspensionBridgeWaco.jpg', 3264, 'CC BY-SA 3.0', 'Drdianas',
+        'Waco Suspension Bridge over the Brazos River in Waco, Texas', 'The Waco Suspension Bridge over the Brazos. The city landfill is about 15 miles east, near Axtell.'),
+      IMG('landfill-compactor-packing-trash-waco', 'Landfill_compactor.jpg', 1280, 'Public domain', 'Ropable',
+        'Landfill compactor driving over and packing down trash', 'A compactor packs trash on a landfill working face. Example photo, not taken at Waco.'),
+      IMG('new-landfill-cell-with-liner-example', 'Knott_Landfill_-_Deschutes_County,_Oregon.jpg', 2576, 'CC BY-SA 4.0', 'Tequask',
+        'Freshly built landfill cell with graded side slopes', 'A newly built landfill cell, similar to what a new site like Waco’s starts with. Example photo from Oregon.'),
+    ],
+  },
+
+  'tx-948a': {
+    checked: '2026-12-22', closed: '2026-02-28', operator: 'City of Waco Solid Waste Services', phone: '(254) 299-2489',
+    lede: 'The old City of Waco landfill off Old McGregor Road and Hannah Hill Road. It filled up and closed to all dumping on February 28, 2026.',
+    public: 'Since March 2, 2026, Waco trash goes to the city transfer station at 6171 S. University Parks Dr. or the new city landfill at 4730 TK Parkway near Axtell.',
+    notFound: [],
+    blocking: ['Closed February 28, 2026. The state permit record still lists it as active.'],
+    faq: [['Where do I dump trash in Waco now?', 'At the city transfer station on South University Parks Drive ($72 a ton, open weekdays 6:30 to 5 and Saturday 7 to 11) or the new city landfill on TK Parkway near Axtell ($52 a ton for McLennan County residents). Both charge at least $20.']],
+    sources: [['KWTX: Closure of City of Waco landfill prompts new waste disposal options (Feb 2026)', 'https://www.kwtx.com/2026/02/11/waco-landfill-closure-prompts-new-waste-disposal-options/'], ['City of Waco: Landfill and transfer station', 'https://www.waco-texas.com/Departments/Solid-Waste/Landfill-Transfer-Station']],
+    images: [],
+  },
+
+  'tx-40338': {
+    checked: '2026-12-22', operator: 'City of Waco Solid Waste Services', phone: '(254) 299-2489',
+    address: { street: '6171 S. University Parks Dr.', city: 'Waco', zip: '76706' },
+    lede: 'The City of Waco transfer station on South University Parks Drive. Open earlier and later than the landfill, at one flat rate of $72 a ton.',
+    about: 'The transfer station opened on March 2, 2026, when the old city landfill closed. Trash is unloaded here and trucked to the new city landfill near Axtell. It is the closer drop-off for most of Waco.',
+    public: 'Yes. Vehicles are weighed in and out. Hand-unloaded loads go to a convenience area. Hard hat, safety vest and safety glasses are required in the dump area and sold at the scale house.',
+    hours: [['Monday to Friday', '6:30 AM – 5:00 PM'], ['Saturday', '7:00 AM – 11:00 AM'], ['Sunday', 'Closed']],
+    hoursNote: 'Closed on city holidays (for 2026: January 1, May 25, July 4, September 7, November 26 and December 25).',
+    fees: [
+      ['Household trash', '$72.00 per ton'],
+      ['Minimum charge, all customers', '$20.00'],
+      ['Waco solid waste customers', 'Up to 2,000 lb free, four times a year (bring a current Waco utility bill and photo ID)'],
+      ['Safety vest / hard hat / safety glasses at the scale house', '$8.00 / $15.00 / $4.00, tax included'],
+    ],
+    feesNote: 'From the City of Waco landfill and transfer station page. Construction debris has no transfer station rate; take it to the landfill near Axtell.',
+    notFound: ['payment methods'],
+    blocking: [],
+    accepts: ['Household trash', 'Not accepted here: brush, yard waste, concrete', 'Not accepted: paint, liquids, used oil and filters, certain batteries, household hazardous waste, ammunition and explosives, fluorescent bulbs'],
+    faq: [
+      ['Can I bring brush or concrete to the Waco transfer station?', 'No. The city says the transfer station does not take brush, yard waste or concrete.'],
+      ['Transfer station or landfill: which is cheaper?', 'For McLennan County residents the landfill is cheaper per ton ($52 against $72). For a small pickup load you will likely pay the $20 minimum at either one, so the closer site usually wins.'],
+    ],
+    sources: [
+      ['City of Waco: Landfill and transfer station', 'https://www.waco-texas.com/Departments/Solid-Waste/Landfill-Transfer-Station'],
+      ['KWTX: Closure of City of Waco landfill prompts new waste disposal options (Feb 2026)', 'https://www.kwtx.com/2026/02/11/waco-landfill-closure-prompts-new-waste-disposal-options/'],
+    ],
+    images: [
+      IMG('waco-texas-from-space-station', 'ISS046-E-48176_-_View_of_Waco,_Texas.jpg', 4928, 'Public domain', 'NASA, ISS Expedition 46',
+        'Waco, Texas seen from the International Space Station', 'Waco from the International Space Station. The transfer station is on the south side of the city.'),
+      IMG('garbage-truck-on-collection-route', 'Peterbilt_320_waste_collecting_truck_in_Georgetown.jpg', 4324, 'CC BY-SA 3.0', 'Mr.choppers',
+        'Front-loading garbage truck on a collection route', 'A garbage truck like the ones that tip their loads at a transfer station. Example photo.'),
+      IMG('trucks-unloading-at-landfill-documerica', 'DUMPING_LANDFILL_AT_FRESH_KILLS,_ON_THE_WEST_SHORE_OF_STATEN_ISLAND_-_NARA_-_548348.jpg', 2928, NARA_PD, 'Chester Higgins Jr., EPA Documerica (US National Archives)',
+        'Truck dumping trash at a large landfill', 'Waste from a transfer station ends up at a landfill like this. Fresh Kills, New York, 1970s.'),
+    ],
+  },
+
+  'tx-1273a': {
+    checked: '2026-12-22', operator: 'City of Brownsville', phone: '(956) 546-4357',
+    lede: 'The City of Brownsville landfill. You pay by weight bracket, and the rate is lower if you live inside city limits.',
+    about: 'Brownsville runs its own landfill northeast of the airport. The city charges a flat price for light loads up to 1,999 pounds, and a per-ton rate above that, with a separate scale for people outside city limits.',
+    public: 'Yes. Residents and businesses can use it. Waste from homes billed by the Public Utilities Board for city trash service is free with a current PUB statement, and those accounts also get four tires in free.',
+    hours: [['Monday to Saturday', '7:00 AM – 3:45 PM'], ['Sunday', 'Closed']],
+    fees: [
+      ['Inside city limits, 1 to 300 lb', '$9.73'],
+      ['Inside city limits, 301 to 1,000 lb', '$16.22'],
+      ['Inside city limits, 1,001 to 1,999 lb', '$22.71'],
+      ['Inside city limits, 2,000 lb and up', '$32.45 per ton'],
+      ['Outside city limits, 1 to 300 lb', '$17.31'],
+      ['Outside city limits, 301 to 1,000 lb', '$27.04'],
+      ['Outside city limits, 1,001 to 1,999 lb', '$35.69'],
+      ['Outside city limits, 2,000 lb and up', '$45.43 per ton'],
+      ['City trash customers (PUB account)', 'Free with PUB statement; 4 tires free'],
+    ],
+    feesNote: 'From the City of Brownsville landfill page. A typical pickup load of 500 to 1,000 pounds costs $16.22 from inside the city and $27.04 from outside.',
+    notFound: ['payment methods', 'fees for extra tires, appliances and brush'],
+    blocking: [],
+    accepts: ['Household trash', 'Tires (four free for PUB trash customers)', 'The city keeps separate accepted and prohibited waste lists; call before bringing anything unusual'],
+    faq: [
+      ['How much does it cost to dump a pickup load in Brownsville?', 'Most pickup loads weigh 300 to 1,000 pounds, which the city charges $16.22 inside city limits and $27.04 outside. If your home pays for city trash service through PUB, household waste is free with your statement.'],
+    ],
+    sources: [
+      ['City of Brownsville: Landfill', 'https://www.brownsvilletx.gov/646/Landfill'],
+    ],
+    images: [
+      IMG('downtown-brownsville-texas-aerial', 'Brownsville,_Texas.jpg', 6289, 'CC BY 4.0', 'Quintin Soloviev',
+        'Aerial view of downtown Brownsville, Texas, on the Rio Grande', 'Downtown Brownsville on the Rio Grande. The city landfill is northeast of the airport.'),
+      IMG('trash-load-dumped-into-landfill-trench', 'SOLID_WASTE_IS_DUMPED_INTO_TRENCHES_AT_THIS_SANITARY_LANDFILL_-_NARA_-_543896.jpg', 3000, NARA_PD, 'Jim Olive, EPA Documerica (US National Archives)',
+        'Loads of trash being dumped into a landfill trench', 'Trash going into a landfill trench, from the EPA’s Documerica project in the 1970s. Not this site.'),
+      IMG('scrap-and-bulky-items-for-disposal', 'Collection_of_leftover_scrap_metal_items.jpg', 3325, 'CC BY 2.0', 'Anne Lindblom',
+        'Pile of scrap metal and old household items for disposal', 'Scrap and bulky items. Brownsville prices them by weight like any other load. Example photo.'),
+    ],
+  },
+
+  'tx-2252': {
+    checked: '2026-12-22', operator: 'City of Lubbock Solid Waste', phone: '(806) 784-6040',
+    lede: 'The West Texas Region Disposal Facility near Abernathy is where the public dumps trash in the Lubbock area. Loads pay $40.94 a ton.',
+    about: 'The City of Lubbock opened this regional landfill on FM 2528 north of town to replace the Caliche Canyon working face, and expects it to serve the region for about 100 years. The site covers 1,260 acres.',
+    public: 'Yes. It is the city landfill open to the public. Every load must be tarped or tied down, and loads can be inspected at random.',
+    hours: [['Monday to Friday', '7:00 AM – 5:00 PM'], ['Saturday', '7:00 AM – 12:00 PM'], ['Sunday', 'Closed']],
+    hoursNote: 'The city asks you to arrive about an hour before closing; you get a 15-minute warning before the gate closes. May close early in bad weather.',
+    fees: [
+      ['General waste', '$40.94 per ton, including the state fee'],
+      ['Special waste', '$77.64 per ton'],
+      ['Load not tarped or tied down', '$15.00'],
+    ],
+    feesNote: 'Rates from the City of Lubbock landfill FAQ. The city takes a deposit on every load based on its size and type.',
+    payment: 'Credit card or cash (no bills over $50). A driver’s license with a City of Lubbock address can also be used; it must match the payment method.',
+    notFound: ['a minimum charge', 'tire and appliance fees'],
+    blocking: [],
+    accepts: ['Household and commercial trash', 'Not accepted: hazardous waste, friable asbestos', 'Tires and appliances: the city sends these to the Southside Citizen Convenience Station, (806) 775-2495'],
+    faq: [
+      ['Can I still dump at Caliche Canyon in Lubbock?', 'Only small loads of brush. The Caliche Canyon working face is closed to the public, so trash goes to this landfill near Abernathy.'],
+      ['How much is a pickup load at the Lubbock landfill?', 'At $40.94 a ton, a 500 lb load is about $10. The city lists no minimum charge, but it will take a deposit when you weigh in.'],
+    ],
+    sources: [
+      ['City of Lubbock: Landfill FAQ', 'https://www.mylubbock.us/m/faq?cat=35'],
+      ['City of Lubbock: Landfill disposal', 'https://www.mylubbock.us/418/Landfill-Disposal'],
+    ],
+    images: [
+      IMG('lubbock-texas-skyline', 'Lubbock,_Texas_skyline.jpg', 3648, 'CC BY 4.0', 'Quintin Soloviev',
+        'Lubbock, Texas skyline', 'The Lubbock skyline. The regional landfill is about 15 miles north, near Abernathy.'),
+      IMG('landfill-working-face-with-equipment', 'Landfill_face.JPG', 3264, 'Public domain', 'Ashley Felton',
+        'Trash and heavy equipment on a landfill working face', 'A landfill working face. Example photo, not taken at the Lubbock site.'),
+      IMG('trash-heaped-before-daily-cover', 'Trash_Landfill.jpg', 3648, 'CC BY 2.0', 'bsabarnowl',
+        'Trash heaped at a landfill before it is covered with soil', 'Trash waiting to be covered at the end of the day. Example photo.'),
+    ],
+  },
+
+  'tx-69': {
+    checked: '2026-12-22', operator: 'City of Lubbock Solid Waste', phone: '(806) 784-6040',
+    lede: 'Lubbock’s Caliche Canyon landfill on North Avenue P. The public can only bring small loads of brush here; trash goes to the regional landfill near Abernathy.',
+    about: 'Caliche Canyon is the city’s older landfill, 318.7 acres on the north side of Lubbock. Its working face is now closed to the public.',
+    public: 'Only for small loads of brush. Household trash and construction debris go to the West Texas Region Disposal Facility near Abernathy.',
+    hours: [['Monday, Tuesday, Thursday, Friday', '7:00 AM – 5:00 PM'], ['Wednesday and Saturday', 'Closed'], ['Sunday', 'Closed']],
+    hoursNote: 'Arrive about an hour before closing. May close early in bad weather.',
+    fees: [
+      ['City rate', '$33.94 per ton, including the state fee'],
+      ['Load not tarped or tied down', '$15.00'],
+    ],
+    feesNote: 'From the City of Lubbock landfill FAQ. The city takes a deposit on every load.',
+    payment: 'Credit card or cash (no bills over $50), or a driver’s license with a City of Lubbock address that matches the payment method.',
+    notFound: ['a brush-only rate'],
+    blocking: [],
+    accepts: ['Small loads of brush only', 'Not accepted from the public: household trash, construction debris, concrete, lumber'],
+    faq: [
+      ['Where do I take trash instead?', 'To the West Texas Region Disposal Facility, 17304 North FM 2528 near Abernathy. It is open Monday to Friday 7 to 5 and Saturday 7 to noon.'],
+    ],
+    sources: [
+      ['City of Lubbock: Landfill FAQ', 'https://www.mylubbock.us/m/faq?cat=35'],
+      ['City of Lubbock: Landfill disposal', 'https://www.mylubbock.us/418/Landfill-Disposal'],
+    ],
+    images: [
+      IMG('downtown-lubbock-broadway-street', 'Downtown_Lubbock_2014_1.JPG', 3348, 'CC BY-SA 3.0', 'Fredlyfish4',
+        'Broadway Street in downtown Lubbock, Texas, with the Metro Tower', 'Broadway in downtown Lubbock. Caliche Canyon is on North Avenue P, north of downtown.'),
+      IMG('shredded-brush-and-yard-waste-pile', 'Mulch_shredded_yard_waste.JPG', 2048, 'CC BY-SA 3.0', 'Dvortygirl',
+        'Pile of shredded brush and yard waste', 'Shredded brush and yard waste, the only load the public can bring to Caliche Canyon. Example photo.'),
+      IMG('wood-chips-from-ground-brush', 'Wood_chip_pile.jpg', 3264, 'CC BY-SA 4.0', 'Geo Lightspeed7',
+        'Pile of wood chips made from ground brush', 'Brush is often ground into wood chips. Example photo.'),
+    ],
+  },
+
+  'tx-1522b': {
+    checked: '2026-12-22', operator: 'Republic Services, for the City of Victoria', phone: '(361) 489-3611',
+    address: { street: '18141 FM 1686', city: 'Bloomington', zip: '77901' },
+    lede: 'The City of Victoria landfill south of town near Bloomington, run by Republic Services. City and county residents can drop off what will not fit in their cart.',
+    public: 'Yes. The city says City and Victoria County residents can use it to drop off items that do not fit in their trash cart.',
+    hours: [['Monday to Friday', '7:00 AM – 5:00 PM'], ['Saturday', '7:00 AM – 11:00 AM (last vehicle 10:30 AM)'], ['Sunday', 'Closed']],
+    notFound: ['gate fees', 'whether residents dump free', 'accepted and refused items'],
+    blocking: ['Neither the city nor Republic Services publishes gate fees for this landfill.'],
+    sources: [
+      ['City of Victoria: Tree limb, large item and hazardous waste', 'https://victoriatx.org/321/Tree-Limb-Large-Item-Hazardous-Waste'],
+      ['City of Victoria: Solid waste FAQ', 'https://victoriatx.org/m/faq?cat=20'],
+    ],
+    images: [
+      IMG('de-leon-plaza-victoria-texas', 'De_Leon_Plaza.jpg', 5184, 'CC BY-SA 4.0', 'RoadExTx',
+        'De Leon Plaza in downtown Victoria, Texas', 'De Leon Plaza in downtown Victoria. The city landfill is south of town on FM 1686.'),
+      IMG('landfill-cell-covered-with-soil', 'Coffin_Butte_Landfill.jpg', 1737, 'CC BY-SA 4.0', 'Bigcran',
+        'Landfill cell with soil cover', 'A landfill cell with soil cover. Example photo from Oregon.'),
+      IMG('seagulls-flock-over-trash-documerica', 'ATTRACTED_BY_GARBAGE,_SEAGULLS_FLOCK_BY_THOUSANDS_TO_DUMP_IN_HACKENSACK_MEADOWS_NEAR_FT._LEE_ON_THE_HUDSON_RIVER...._-_NARA_-_549754.jpg', 3000, NARA_PD, 'Gary Miller, EPA Documerica (US National Archives)',
+        'Seagulls flocking over an open dump', 'Gulls over an open dump in the 1970s, from the EPA’s Documerica project. Not this site.'),
+    ],
+  },
+
+  'tx-1486b': {
+    checked: '2026-12-22', operator: 'City of Beaumont Solid Waste', phone: '(409) 842-5686',
+    address: { street: '5895 Lafin Rd', city: 'Beaumont', zip: '77705' },
+    lede: 'The City of Beaumont municipal landfill at the south end of Lafin Road.',
+    public: 'The city lists the landfill under residential service; call before bringing a business load.',
+    notFound: ['landfill hours (the city lists only the Solid Waste office hours, Monday to Friday 7 to 4 and Saturday 7 to 1)', 'gate fees'],
+    blocking: ['The city does not publish landfill hours or gate fees.'],
+    sources: [
+      ['City of Beaumont: Solid Waste directory', 'https://www.beaumonttexas.gov/m/directory/department?did=17'],
+    ],
+    images: [
+      IMG('beaumont-texas-downtown', 'BeaumontTX.JPG', 1288, 'Public domain', 'Wbband08',
+        'Downtown Beaumont, Texas', 'Downtown Beaumont. The city landfill is at the end of Lafin Road, south of town.'),
+      IMG('landfill-gas-wells-on-closed-cell', 'Landfill_gas_collection_system.JPG', 1541, 'Public domain', 'US EPA Landfill Methane Outreach Program',
+        'Landfill gas collection wells on a covered landfill', 'Gas collection wells on a covered landfill. Example photo from the EPA.'),
+      IMG('dump-truck-tipping-debris', 'M817_dump_truck_unloads_debris.jpg', 2822, 'Public domain', 'PH2 T. A. Hanes, US Navy',
+        'Dump truck tipping a load of debris', 'A dump truck tips its load. Example photo.'),
+    ],
+  },
+
+  'tx-1312b': {
+    checked: '2026-12-22', operator: 'Republic Services', phone: '(817) 317-2000',
+    address: { street: '580 Huffines Blvd', city: 'Lewisville', zip: '75056' },
+    lede: 'Camelot Landfill in Lewisville, run by Republic Services. Lewisville homes with Republic trash service get two free dumps a month.',
+    public: 'Lewisville residents whose curbside trash is collected by Republic can dump household waste free twice a month with a current water bill and a driver’s license at the same address. The waste cannot come from a business.',
+    fees: [['Lewisville residents with Republic curbside service', 'Free, twice a month (water bill and matching driver’s license)'], ['Uncovered load', 'Fee charged (amount not published)']],
+    notFound: ['hours', 'gate fees for everyone else'],
+    blocking: ['No hours or paid gate rates are published by Republic or the city.'],
+    sources: [
+      ['City of Lewisville: Trash and recycling FAQ', 'https://www.cityoflewisville.com/city-hall/city-departments/public-services/trash-and-recycling-information/trash-and-recycling-faq'],
+    ],
+    images: [
+      IMG('lake-lewisville-at-night', 'Lake_Lewisville.jpg', 2816, 'CC BY 2.0', 'Jason Hunter',
+        'Lake Lewisville at night', 'Lake Lewisville. Camelot Landfill is on Huffines Boulevard, south of the lake.'),
+      IMG('compactor-on-landfill-face-example', 'Landfill_compactor.jpg', 1280, 'Public domain', 'Ropable',
+        'Steel-wheeled landfill compactor', 'A landfill compactor. Example photo, not taken at Camelot.'),
+      IMG('landfill-liner-being-laid', 'Geomembrane_installation.jpg', 1768, 'CC BY 3.0', 'Werner W. Müller and Fokke Saathoff',
+        'Crew laying a plastic liner at the bottom of a landfill cell', 'Laying a landfill liner. Example photo.'),
     ],
   },
 };
