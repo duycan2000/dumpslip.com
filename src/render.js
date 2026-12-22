@@ -2,6 +2,7 @@ import { HEADER, FOOTER } from './shell.js';
 import { CURATED, SLUGS, curOf, imgFrom } from './curated.js';
 import { HUB_IMAGES } from './images_hubs.js';
 import { STATES, STATE_ORDER, tzLabel } from './states.js';
+import { SERVICES } from './services_data.js';
 
 export const ORIGIN = 'https://dumpslip.com';
 const LMOP_INFO = 'https://www.epa.gov/lmop/landfill-technical-data';
@@ -197,6 +198,72 @@ ${extra.length ? `<section id="more"><h2>More about this site</h2>${extra.map(([
   return { path, indexable, name: f.name, html: page({ path, title: `${f.name}, ${a.city || f.county + ' County'} ${S.abbr}: ${cur.hours && cur.fees ? 'Hours, Fees and Rules' : (isLf ? 'Landfill' : 'Drop-off') + ' Info'} | DumpSlip`, desc, robots: 'noindex', ld, body, abar, image: imgs[0] ? { src: imgs[0].src.replace(/\.webp$/, '-og.jpg'), alt: imgs[0].alt } : null }) };
 }
 
+
+// ---- State hub extras (see docs/THIN_CONTENT.md, 22/12/2026) ----
+const money = (t) => { const m = String(t || '').match(/\$\s?([\d,]+(?:\.\d\d)?)/); return m ? Number(m[1].replace(/,/g, '')) : null; };
+const usd = (n) => '$' + n.toFixed(2);
+const stripTags = (h) => String(h || '').replace(/<[^>]+>/g, '');
+// Pull the numbers we need from a checked fee table.
+function feeSummary(cur) {
+  const fees = cur.fees || [];
+  const isTon = ([, v]) => /per ton|\/ton|a ton/i.test(v);
+  const odd = /special|sludge|shingle|concrete|asbestos|department|city hauled|c&d|construction|demolition|brush|yard|green|dirt|tire|mattress|boat|carcass|compactor|adeq fee/i;
+  const tonRow = fees.find((r) => isTon(r) && !odd.test(r[0]) && !/\bresident/i.test(r[0])) || fees.find((r) => isTon(r) && !odd.test(r[0])) || fees.find(isTon);
+  const resRow = fees.find(([l]) => /resident|citizen/i.test(l) && !/non-?resident|outside|non-/i.test(l));
+  const minRow = fees.find(([l, v]) => (/minimum/i.test(l) || /minimum/i.test(v)) && !/special|carcass|animal/i.test(l));
+  const perTon = tonRow ? money(tonRow[1]) : null;
+  let min = null; if (minRow) { const m = String(minRow[1]).match(/minimum[^$]*\$\s?([\d,.]+)|\$\s?([\d,.]+)[^$]*minimum/i); min = m ? Number((m[1] || m[2]).replace(/,/g, '')) : (/minimum/i.test(minRow[0]) ? money(minRow[1]) : null); }
+  const tiered = tonRow && /\d[\d,]*\s*(lbs|pounds)|\bover\b|\bunder\b/i.test(tonRow[0]) || fees.some(([l]) => /under \d|small load|car load|load under/i.test(l));
+  const est = perTon && !tiered ? Math.max(perTon * 0.25, min || 0) : null;
+  return { perTon, tonLabel: tonRow ? tonRow[0] : '', resident: resRow ? resRow[1] : '', min, est };
+}
+const HIDDEN = [
+  ['Minimum charge per load', ([l, v]) => /minimum/i.test(l) || /minimum/i.test(v)],
+  ['Uncovered or loose load', ([l]) => /uncovered|unsecured|untarped|not covered|loose load|tarp/i.test(l)],
+  ['Mattresses', ([l]) => /mattress|box spring/i.test(l)],
+  ['Tires', ([l]) => /\btires?\b/i.test(l)],
+  ['Appliances with refrigerant', ([l]) => /appliance|freon|refrigerant|fridge|refrigerator|air condition/i.test(l)],
+  ['Construction debris or shingles', ([l]) => /construction|demolition|c&d|shingle|roofing/i.test(l)],
+];
+function hubExtras(S, st, isLf, list, byCounty, counties) {
+  const checkedSites = list.map((f) => [f, curOf(f)]).filter(([, c]) => c.fees && c.fees.length);
+  const rows = checkedSites.map(([f, c]) => ({ f, c, sum: feeSummary(c), path: kindPath(f), name: c.name || fixName(f.name) })).sort((a, b) => a.name.localeCompare(b.name));
+  const ests = rows.map((r) => r.sum.est).filter((x) => x != null).sort((a, b) => a - b);
+  const midEst = ests.length ? ests[Math.floor(ests.length / 2)] : null;
+  const regName = S.regulator?.name || 'the Texas Commission on Environmental Quality (TCEQ)';
+  const nf = list.length, nc = counties.length;
+  const sections = [];
+  // How it works
+  sections.push(['how', `How dumping works in ${S.name}`, `<p>${esc(regName)} permits these sites, but it does not run them or set their prices. Cities, counties, regional authorities and private companies do. That is why two landfills an hour apart can have very different rules: one may take anyone who pays at the scale, another only residents of its own county.</p><p>This page lists ${nf} active ${isLf ? 'landfills' : 'sites'} in ${nc} counties. For ${rows.length ? `${rows.length} of them` : 'a few of them'} we have read the operator’s own pages and list hours, gate fees and rules on the site page. For the rest, call before you load the truck.</p><p>Most public sites ask for proof of address for resident rates or free visits: a driver’s license with a local address or a recent utility bill. Many weigh your vehicle on the way in and out and charge by the ton, with a minimum per load.</p>`]);
+  // What it costs
+  if (rows.length) sections.push(['cost', `What it costs: sites we have checked`, `<p>Gate fees from the operators’ own pages. The last column is our estimate for a pickup load of about 500 pounds (a quarter ton) at the per-ton rate, or the minimum charge if that is higher. Your load may weigh more or less.</p><div class="scroll"><table class="tbl stack"><thead><tr><th>Site</th><th>Residents</th><th>Per ton (general rate)</th><th>Minimum</th><th>500 lb load, general rate (estimate)</th></tr></thead><tbody>${rows.map((r) => `<tr><td><a href="${r.path}">${esc(r.name)}</a></td><td>${esc(r.sum.resident || '—')}</td><td>${r.sum.perTon ? esc(usd(r.sum.perTon)) : '—'}</td><td>${r.sum.min ? esc(usd(r.sum.min)) : '—'}</td><td>${r.sum.est ? esc(usd(r.sum.est)) : (r.sum.perTon ? 'Small-load rate; see site' : '—')}</td></tr>`).join('')}</tbody></table></div><p>See <a href="/dump-prices/">dump prices</a> for every fee line and the date we checked it.</p>`]);
+  // Free and resident drop-offs
+  const free = []; const seen = new Set();
+  for (const x of SERVICES.filter((x) => x.state === st)) for (const d of x.dropoff || []) { const k = d.name.toLowerCase().replace(/\s*\(.*?\)\s*/g, ' ').replace(/[^a-z]+/g, ' ').trim(); if (!/\bfree\b/i.test(d.note || '') || seen.has(k)) continue; seen.add(k); free.push({ ...d, place: x.placeFull || x.place, path: x.path }); }
+  if (free.length) sections.push(['free', `Free and resident drop-offs in ${S.name}`, `<p>Several cities and counties let residents dump some loads free. These are the ones on the pages we have checked, with their limits.</p><ul>${free.slice(0, 12).map((d) => `<li><b>${esc(d.name)}</b> (<a href="${d.path}">${esc(d.place)}</a>): ${esc(d.note.length > 220 ? d.note.slice(0, d.note.lastIndexOf(' ', 220)) + '…' : d.note)}</li>`).join('')}</ul>`]);
+  // Hidden fees
+  if (rows.length >= 2) {
+    const hid = HIDDEN.map(([label, test]) => { const hits = rows.filter((r) => (r.c.fees || []).some(test)); const amts = hits.map((r) => money((r.c.fees.find(test) || [])[1])).filter((x) => x != null).sort((a, b) => a - b); return [label, hits.length, amts]; }).filter(([, n]) => n);
+    if (hid.length) sections.push(['extras', 'Fees that catch people out', `<p>Charges beyond the per-ton rate, counted across the ${rows.length} ${S.name} sites we have checked.</p><div class="scroll"><table class="tbl stack"><thead><tr><th>Charge</th><th>Sites that list it</th><th>Amounts seen</th></tr></thead><tbody>${hid.map(([l, n, a]) => `<tr><td>${esc(l)}</td><td class=n>${n} of ${rows.length}</td><td>${a.length ? esc(a[0] === a[a.length - 1] ? usd(a[0]) : `${usd(a[0])} to ${usd(a[a.length - 1])}`) : 'varies'}</td></tr>`).join('')}</tbody></table></div>`]);
+  }
+  // Banned items and where they go
+  const never = (S.never || []).map((x) => `<li>${esc(x)}</li>`).join('');
+  const elsewhere = (S.elsewhere || []).map(([item, html]) => `<tr><td>${esc(item)}</td><td>${html}</td></tr>`).join('');
+  if (never) sections.push(['banned', `What you cannot take to ${art(S.name)} landfill`, `<ul class="no">${never}</ul><p style="font-size:.95em">${S.neverIsHtml ? S.neverNote : esc(S.neverNote || '')}</p>${elsewhere ? `<h3>Where those items go instead</h3><div class="scroll"><table class="tbl stack"><thead><tr><th>Item</th><th>Where to take it</th></tr></thead><tbody>${elsewhere}</tbody></table></div>` : ''}`]);
+  // Cover your load
+  if (S.cover) sections.push(['cover', 'Cover and tie down your load', `<p>${S.coverIsHtml ? S.cover : esc(S.cover)}</p><p>A tarp with ratchet straps or a cargo net is enough for most pickup loads. Several sites we have checked charge extra when a load arrives uncovered.</p>`]);
+  // Counties with the most sites
+  const top = counties.map((c) => [c, byCounty.get(c).length]).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 6);
+  sections.push(['top', 'Counties with the most sites', `<div class="scroll"><table class="tbl"><thead><tr><th>County</th><th>Active sites</th></tr></thead><tbody>${top.map(([c, n]) => `<tr><td><a href="#${String(c).toLowerCase().replace(/[^a-z]+/g, '-')}">${esc(c)}${/county|city$/i.test(c) ? '' : ' County'}</a></td><td class=n>${n}</td></tr>`).join('')}</tbody></table></div>`]);
+  const qa = [
+    [`Do I need proof of address to dump in ${S.name}?`, 'For resident rates and free visits, usually yes: a driver’s license with a local address or a recent utility bill. Anyone paying the full gate rate usually does not need it.'],
+    ...(ests.length >= 3 ? [[`How much does it cost to dump a pickup load in ${S.name}?`, `At the sites we have checked, our estimate for a 500 pound load runs from ${usd(ests[0])} to ${usd(ests[ests.length - 1])}, with a middle value of ${usd(midEst)}. Residents often pay less or nothing, and some sites use a flat small-load price instead.`]] : []),
+    ['What is the cheapest way to get rid of a load?', `Check for a free resident drop-off or your city’s <a href="/bulk-trash/">bulk trash pickup</a> first. If you must pay, a county site with a resident rate is usually cheaper than a private landfill.`],
+    [`Do I have to cover my load in ${S.name}?`, `Yes. ${stripTags(S.cover).replace(/\s*\(.*\)\s*$/, '').split('. ')[0]}.`],
+  ];
+  return { sections, qa };
+}
+
 export function renderHub(st, kind, list, meta) {
   const S = STATES[st]; const at = fmtDate(meta.at[st]);
   const isLf = kind === 'landfill';
@@ -212,6 +279,8 @@ export function renderHub(st, kind, list, meta) {
     ...(st === 'TX' ? [['What is a citizens’ collection station?', 'A drop-off site, usually run by a county or city, where residents bring household trash in their own vehicles.']] : []),
     [`How many are there in ${S.name}?`, `The ${S.reg} data of ${at} shows ${list.length} active sites: ${Object.entries(counts).map(([k, v]) => `${v} ${S.types[k].short.toLowerCase()}${/s$/.test(S.types[k].short) ? '' : 's'}`).join(', ')}.`],
   ];
+  const X = hubExtras(S, st, isLf, list, byCounty, counties);
+  qa.push(...X.qa);
   const imgs = hubImages(path);
   const otherHub = isLf ? [`/transfer-stations/${S.slug}/`, `${S.name} transfer stations`] : [`/landfills/${S.slug}/`, `${S.name} landfills`];
   const body = `${crumbs(trail)}
@@ -219,6 +288,7 @@ export function renderHub(st, kind, list, meta) {
 <div class="wrap doc"><div class="body" style="grid-column:1/-1">
 ${imgs[0] ? fig(imgs[0], true) : ''}
 <section id="types"><h2>Types of sites</h2><div class="scroll"><table class="tbl stack"><thead><tr><th>Type</th><th>Active sites</th><th>What it takes</th></tr></thead><tbody>${Object.entries(counts).map(([k, v]) => `<tr><td>${esc(S.types[k].short)}</td><td class=n>${v}</td><td>${esc(S.types[k].takes)}</td></tr>`).join('')}</tbody></table></div><p style="margin-top:12px">Also see <a href="${otherHub[0]}">${esc(otherHub[1])}</a>.</p>${imgs[1] ? fig(imgs[1]) : ''}</section>
+${X.sections.map(([id, h, html]) => `<section id="${id}"><h2>${esc(h)}</h2>${html}</section>`).join('\n')}
 <section id="counties"><h2>By county</h2>${counties.map((c) => `<h3 id="${String(c).toLowerCase().replace(/[^a-z]+/g, '-')}">${esc(c)} County</h3><div class="near2">${byCounty.get(c).sort((p, q) => p.name.localeCompare(q.name)).map((f) => `<a href="${kindPath(f)}"><span><b>${esc(fixName(f.name))}</b><br><small>${esc(S.types[f.ptype].short)}${f.addr1 || f.city ? ' · ' + esc([f.addr1, f.city].filter(Boolean).join(', ')) : ''}</small></span></a>`).join('')}</div>`).join('')}</section>
 <section id="faq"><h2>Questions</h2>${faqHtml(qa)}${imgs[2] ? fig(imgs[2]) : ''}</section>
 <section id="sources"><h2>Sources</h2><ul class="src"><li><a href="${S.list[1]}" rel="nofollow">${esc(S.list[0])}</a>, data of ${esc(at)}. Only sites with an active status are shown.</li><li>${S.hubTypes}</li></ul><p style="margin-top:12px;font-size:.9em">DumpSlip is an independent guide and is not affiliated with ${esc(S.regulator?.name || 'the Texas Commission on Environmental Quality')} or any government agency.</p></section>

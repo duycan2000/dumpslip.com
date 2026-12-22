@@ -1,0 +1,76 @@
+# Thin content: rules and competitor gap log
+
+Rule set by DUY (22/12/2026): when a page is thin, look at what competitor pages for the same query have and what ours is missing, then add new sections. Record each check in this file. Write like a person and follow SEO basics.
+
+## How to check a page
+
+1. **Measure.** Count words in `<main>` (leave out nav, TOC and footer). For data pages, also count the words that are *unique* to the page: sentences that appear on 3 or fewer pages. The crawl script used on 21/12 is described in the log below.
+2. **Thin means any of these:**
+   - Hub or guide page under about 800 words of main content.
+   - Facility or city page where unique words are under about 300, or most of the text is shared template.
+   - The page answers less than the top competitor pages for the same query: missing prices, rules, steps or FAQs they have.
+3. **Compare with competitors.** Open 2–3 pages that rank for the main keyword (findlandfill.com, junkscout, wastebits locator, recyclingcenters.org, official city or county pages). List their H2/H3 sections and what data each one holds.
+4. **Write down the gap** in the log below: what they have, what we have, and what we will add. Only add a section when we can fill it with real data we have checked or can check. Never copy their wording.
+5. **Build the section from data first.** Prefer tables and numbers drawn from `curated.js`, `curated_mdaz.js`, `services_data.js`, `statefacts.js` and the D1 facility list over general text. If a fact is not checked, leave it out or say it is not confirmed.
+
+## Writing rules (human writing)
+
+- Plain, direct sentences. Say who runs a site, what it takes, what it costs and what to bring.
+- No filler openers ("In today's world…"), no stacked adjectives, no "ultimate guide" phrasing, no repeating the keyword in every line.
+- Each section must answer one real question a person has before driving to a dump.
+- Give numbers with their source and date. If a rate is an estimate (for example, our own math on a 500 lb load), say so on the page.
+- Our own words only. Do not copy sentences from competitors or official pages. Rephrase facts and link the official source.
+
+## SEO rules
+
+- One H1. H2s say what the section answers ("What it costs to dump in Maryland"), not "Overview".
+- Every new section gets an `id` so the TOC and anchors work.
+- FAQ answers are 1–3 sentences and go into `FAQPage` JSON-LD through `faqHtml` + `faqLd`.
+- Link to the next useful page: facility pages, `/dump-prices/`, bulk trash city pages, disposal guides. Use descriptive anchor text.
+- Keep 3 licensed images per page (see `QUY_TAC_ANH_SEO.md` in the project files): first image hero, the rest lazy.
+- Tables must stack on a 390px screen (`tbl stack` inside `div.scroll`). Check at 390px after each change.
+- Bump `RENDER_VERSION` in `src/index.js` after changing anything in `src/render.js`, `src/services.js` or data files.
+
+## Log
+
+### 21/12/2026: hubs and money pages
+
+| Page | Before | Added | After |
+|---|---|---|---|
+| `/landfills/`, `/transfer-stations/` | 115–137 words: state cards only | Sites by state and type table, landfill vs transfer vs drop-off, checked sites list, "before you haul" steps, FAQ, sources | ~835 words |
+| `/bulk-trash/`, `/trash-pickup/` | 180–300 words: list of places | Comparison table from each place's key facts, how it usually works, "what most places refuse" (count of places), FAQ, sources | 900–1,460 words |
+| `/recycling-centers/` (+ Maryland) | ~120 words | Same pattern as service hubs | ~450 words |
+| `/drop-off/` | 495 words | Table of 50+ checked resident drop-off sites with hours and rules, 2 FAQs | 3,777 words |
+| `/junk-removal/` | 562 words | Free drop-off table, per-ton fee range from checked sites, 2 FAQs | 2,323 words |
+
+Not thin enough to need work now: city bulk/trash pages (1,250–2,350 words), guides (2,100–3,300), `/dump-prices/` (2,900+). Facility pages outside the MVP are about 90% template text, but they are noindex; they stop being thin when they are curated (hours, fees, 3 images).
+
+### 22/12/2026: state hubs (`/landfills/maryland/`, `/landfills/arizona/`, `/landfills/texas/`, transfer hubs)
+
+Before: Maryland 654 words, Arizona 718, Texas 2,385 (mostly the county list). Sections: Types of sites, By county, Questions (3), Sources.
+
+Competitors checked:
+
+| Competitor page | Sections they have |
+|---|---|
+| findlandfill.com/maryland/ | County list with site counts; "How disposal works in Maryland": counties set rules, residents only, free allowances (Baltimore County 10 visits, Howard 2 tons), flat per-vehicle fees by county; junk removal CTA |
+| findlandfill.com/arizona/ | ADEQ site counts by type; city list; "How disposal works in Arizona": city-run systems with free allowance or flat small-load price, cards only, uncovered load fees, top counties by site count; cover-your-load block |
+| findlandfill.com/guides/cost-to-dump-in-texas/ | Pickup-load cost by city table; cost by city (resident benefit, gate rate, the catch); cheapest and most expensive; resident vs non-resident gap; hidden fees (minimums, untarped loads, C&D, appliances); 9 FAQs |
+| junkscout (home/state) | Site counts by state, verified sources and last-checked dates, how it works in 3 steps |
+
+Gap (they have, we did not): how disposal works in the state; checked fees with resident vs non-resident rates; free resident allowances; hidden fees (minimum, uncovered load, mattress, tire); load-cover law; banned items and where they go; counties with the most sites; more FAQs.
+
+Added to every state hub (data from `curated*.js`, `services_data.js`, `statefacts.js`, D1):
+- **How dumping works in {state}**: who runs sites, residents-only rules, proof of address, payment.
+- **What it costs: checked sites**: table of checked facilities with resident rate, per-ton rate and minimum, plus our labelled estimate for a 500 lb pickup load.
+- **Free and resident drop-offs**: allowances from checked city and county pages.
+- **Fees that catch people out**: minimum charges, uncovered load fees, mattress and tire fees, counted from checked sites.
+- **What you cannot take, and where it goes**: state bans with citations, plus where each item goes.
+- **Cover your load**: state law summary and citation.
+- **Counties with the most sites**: top counties with counts.
+- More FAQs (proof of address, cheapest option, pickup-load cost, cover law).
+
+Notes from building it:
+- The 500 lb estimate is shown only when a site charges one general per-ton rate. Sites with a weight tier or a small-load price show "Small-load rate; see site", so we never print a number the site would not charge.
+- The pickup-load FAQ appears only when at least 3 checked sites have an estimate.
+- Test locally with a synthetic facility list (see `renderHub` in `src/render.js`); check the result at 390px before pushing.
