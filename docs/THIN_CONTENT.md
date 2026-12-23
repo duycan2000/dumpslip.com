@@ -74,3 +74,11 @@ Notes from building it:
 - The 500 lb estimate is shown only when a site charges one general per-ton rate. Sites with a weight tier or a small-load price show "Small-load rate; see site", so we never print a number the site would not charge.
 - The pickup-load FAQ appears only when at least 3 checked sites have an estimate.
 - Test locally with a synthetic facility list (see `renderHub` in `src/render.js`); check the result at 390px before pushing.
+
+### 23/12/2026: nine new bulk trash city pages
+
+McKinney, Frisco, Richardson, Allen, San Antonio, Corpus Christi, Goodyear, Tempe, Queen Creek (`src/services_bulk2.js`, images in `src/images_bulk2.js`). Picked by bulk trash search volume in the keyword file among Texas, Maryland and Arizona cities without a page. Main text is 1,220–1,380 words on the seven ready pages, so no extra sections were needed.
+
+- **Tempe is blocked:** the city's 2027 schedule PDF could not be opened from the cloud session. A third-party guide lists dates, but we do not publish dates we have not seen on the city's own document.
+- **Queen Creek is blocked:** the accepted and refused item lists on the town page do not load as text, and a rate change in January 2027 is reported but not confirmed.
+- Next candidates: Avondale, Wylie, Flagstaff, La Porte, Little Elm.
