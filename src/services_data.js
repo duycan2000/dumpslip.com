@@ -2,6 +2,7 @@
 // researched 2026-12-15 from the official city or county pages listed in each entry. Facts only, in our own words;
 // no text, maps or logos copied. Images are added from images_mdaz.js by key.
 import { BULK2 } from './services_bulk2.js';
+import { BULK3 } from './services_bulk3.js';
 const BASE = [
  {
   "key": "/trash-pickup/anne-arundel-county-md/",
@@ -5715,4 +5716,4 @@ const BASE = [
   ]
  }
 ];
-export const SERVICES = [...BASE, ...BULK2];
+export const SERVICES = [...BASE, ...BULK2, ...BULK3];
