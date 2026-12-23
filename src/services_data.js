@@ -1,7 +1,8 @@
 // City and county service pages (bulk trash, trash pickup, recycling and drop-off) for Texas, Maryland and Arizona,
 // researched 2026-12-15 from the official city or county pages listed in each entry. Facts only, in our own words;
 // no text, maps or logos copied. Images are added from images_mdaz.js by key.
-export const SERVICES = [
+import { BULK2 } from './services_bulk2.js';
+const BASE = [
  {
   "key": "/trash-pickup/anne-arundel-county-md/",
   "path": "/trash-pickup/anne-arundel-county-md/",
@@ -5714,3 +5715,4 @@ export const SERVICES = [
   ]
  }
 ];
+export const SERVICES = [...BASE, ...BULK2];
