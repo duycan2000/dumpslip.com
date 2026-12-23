@@ -9,6 +9,7 @@ import { closest, placeOf, servicesNear, guidesFor } from './links.js';
 import { PLACE_SEO } from './seo.js';
 import { SERVICE_IMAGES_TX } from './images_hubs.js';
 import { IMAGES_BULK2 } from './images_bulk2.js';
+import { IMAGES_BULK3 } from './images_bulk3.js';
 import { imgFrom } from './curated.js';
 
 const KIND = {
@@ -18,7 +19,7 @@ const KIND = {
   'drop-off': { hub: '/landfills/maryland/', hubName: 'Maryland landfills', noun: 'drop-off centers' },
 };
 const linkify = (s) => esc(s);
-const imagesOf = (x) => (IMAGES_MDAZ[x.key] || SERVICE_IMAGES_TX[x.key] || IMAGES_BULK2[x.key] || []).map((a) => imgFrom(a));
+const imagesOf = (x) => (IMAGES_MDAZ[x.key] || SERVICE_IMAGES_TX[x.key] || IMAGES_BULK2[x.key] || IMAGES_BULK3[x.key] || []).map((a) => imgFrom(a));
 
 export const serviceImagesAll = () => SERVICES.map((x) => [x.key, imagesOf(x)]);
 

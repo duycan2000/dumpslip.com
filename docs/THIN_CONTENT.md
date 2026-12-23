@@ -82,3 +82,10 @@ McKinney, Frisco, Richardson, Allen, San Antonio, Corpus Christi, Goodyear, Temp
 - **Tempe (unblocked 23/12):** all 2027 weeks for Areas A to H copied from the city's 2027 schedule PDF. Update each December.
 - **Queen Creek (unblocked 23/12):** accepted and refused lists read on the town page. The $20.00 monthly fee from 27/1/2027 comes from the council approval news. The $102 extra pickup comes from the rate study, so after 27/1/2027 check the rates page and replace the old fees.
 - Next candidates: Avondale, Wylie, Flagstaff, La Porte, Little Elm.
+
+### 23/12/2026: eight more bulk trash city pages
+
+Baltimore City, Chandler, Round Rock, Denton, Melissa, Sachse, Wylie, Little Elm (`src/services_bulk3.js`, images in `src/images_bulk3.js`).
+
+- **Dates from the city:** Melissa has every 2027 date. Sachse, Wylie and Little Elm had only 2026 calendars on 23/12. Sachse and Little Elm list early 2027 weeks worked out from the Monday rule, and the page says so. Replace them when Community Waste Disposal posts the 2027 calendars.
+- **Skipped:** Avondale (site asks for a human check), La Porte and Flagstaff (site did not load), Gaithersburg (the city page has no scheduling details or limits).
