@@ -77,8 +77,8 @@ Notes from building it:
 
 ### 23/12/2026: nine new bulk trash city pages
 
-McKinney, Frisco, Richardson, Allen, San Antonio, Corpus Christi, Goodyear, Tempe, Queen Creek (`src/services_bulk2.js`, images in `src/images_bulk2.js`). Picked by bulk trash search volume in the keyword file among Texas, Maryland and Arizona cities without a page. Main text is 1,220–1,380 words on the seven ready pages, so no extra sections were needed.
+McKinney, Frisco, Richardson, Allen, San Antonio, Corpus Christi, Goodyear, Tempe, Queen Creek (`src/services_bulk2.js`, images in `src/images_bulk2.js`). Picked by bulk trash search volume in the keyword file among Texas, Maryland and Arizona cities without a page. Main text is 1,220–1,380 words on the first seven pages, so no extra sections were needed.
 
-- **Tempe is blocked:** the city's 2027 schedule PDF could not be opened from the cloud session. A third-party guide lists dates, but we do not publish dates we have not seen on the city's own document.
-- **Queen Creek is blocked:** the accepted and refused item lists on the town page do not load as text, and a rate change in January 2027 is reported but not confirmed.
+- **Tempe (unblocked 23/12):** all 2027 weeks for Areas A to H copied from the city's 2027 schedule PDF. Update each December.
+- **Queen Creek (unblocked 23/12):** accepted and refused lists read on the town page. The $20.00 monthly fee from 27/1/2027 comes from the council approval news. The $102 extra pickup comes from the rate study, so after 27/1/2027 check the rates page and replace the old fees.
 - Next candidates: Avondale, Wylie, Flagstaff, La Porte, Little Elm.
