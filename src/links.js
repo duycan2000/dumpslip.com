@@ -65,6 +65,9 @@ export function servicesNear(from, state, max, n, skipPath) {
   return closest(from, list.map((x) => ({ x, ...placeOf(x) })), max, n).map(([p]) => p.x);
 }
 
+// Every page that is live for a state: city pickup pages, recycling pages and drop-off pages.
+export const servicesIn = (state) => SERVICES.filter((x) => x.state === state && !(x.blocking || []).length).sort((a, b) => a.place.localeCompare(b.place));
+
 const G = {
   mattress: ['/guides/how-to-dispose-of-a-mattress/', 'How to dispose of a mattress'],
   couch: ['/guides/how-to-get-rid-of-a-couch/', 'How to get rid of a couch'],
@@ -84,5 +87,6 @@ const PICK = {
   'trash-pickup': ['yard', 'batteries', 'paint', 'oil'],
   recycling: ['batteries', 'paint', 'oil', 'yard'],
   'drop-off': ['mattress', 'fridge', 'paint', 'tires'],
+  hub: ['mattress', 'couch', 'fridge', 'tires', 'paint', 'concrete'],
 };
 export const guidesFor = (kind) => PICK[kind].map((k) => G[k]);

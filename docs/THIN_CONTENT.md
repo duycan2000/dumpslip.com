@@ -89,3 +89,9 @@ Baltimore City, Chandler, Round Rock, Denton, Melissa, Sachse, Wylie, Little Elm
 
 - **Dates from the city:** Melissa has every 2027 date. Sachse, Wylie and Little Elm had only 2026 calendars on 23/12. Sachse and Little Elm list early 2027 weeks worked out from the Monday rule, and the page says so. Replace them when Community Waste Disposal posts the 2027 calendars.
 - **Skipped:** Avondale (site asks for a human check), La Porte and Flagstaff (site did not load), Gaithersburg (the city page has no scheduling details or limits).
+
+### 24/12/2026: topic cluster links and state bulk trash hubs
+
+- **New hubs:** `/bulk-trash/texas/` (16 cities) and `/bulk-trash/arizona/` (11). Tables come from `services_data.js`; the set-week or booking split and the intro text are in `src/bulk_states.js`. **When you add a Texas or Arizona bulk trash city, add it to `week` or `book` there**, or the render stops with an error that names the city.
+- **Links that every page type must keep in its body text:** facility pages to `/junk-removal/` and `/drop-off/`; state hubs to every city page in the state and the main guides; city pages and guides up to their hub; `/disposal/` and `/guides/` to each other.
+- Maryland gets a bulk trash hub when it has more than its 4 city pages.

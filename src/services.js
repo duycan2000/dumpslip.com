@@ -5,7 +5,8 @@ import { SERVICES } from './services_data.js';
 import { IMAGES_MDAZ } from './images_mdaz.js';
 import { STATES } from './states.js';
 import { hubDoc, page, crumbs, crumbLd, faqHtml, faqLd, fig, esc, fmtDate, hubImages, ogOf, hubLd, hubReady, facReady, facLink } from './render.js';
-import { closest, placeOf, servicesNear, guidesFor } from './links.js';
+import { closest, placeOf, servicesNear, servicesIn, guidesFor } from './links.js';
+import { BULK_STATES, bulkHubPath } from './bulk_states.js';
 import { PLACE_SEO } from './seo.js';
 import { SERVICE_IMAGES_TX } from './images_hubs.js';
 import { IMAGES_BULK2 } from './images_bulk2.js';
@@ -27,7 +28,8 @@ function trailOf(x, S) {
   const k = KIND[x.kind];
   if (x.kind === 'drop-off') return [['Home', '/'], ['Landfills', '/landfills/'], [S.name, '/landfills/maryland/'], [x.h1, x.path]];
   if (x.kind === 'recycling') return [['Home', '/'], [k.hubName, k.hub], [S.name, `/recycling-centers/${S.slug}/`], [x.h1, x.path]];
-  return [['Home', '/'], [k.hubName, k.hub], [x.h1, x.path]];
+  const stateHub = x.kind === 'bulk-trash' && bulkHubPath(S, x.state);
+  return [['Home', '/'], [k.hubName, k.hub], ...(stateHub ? [[S.name, stateHub]] : []), [x.h1, x.path]];
 }
 
 // Links to dumps near the place, to other places in the state and to guides that fit the page.
@@ -37,10 +39,19 @@ function relatedHtml(x, S, facilities) {
   let sites = closest(at, inState.filter(facReady), 75, 4);
   const checked = sites.length > 0;
   if (!checked) sites = closest(at, inState.filter((f) => f.kind === 'landfill'), 40, 3);
-  const others = servicesNear(at, x.state, 120, 4, x.path);
+  // A city far from the rest (Houston, El Paso) still links the closest places in its state.
+  const nearby = servicesNear(at, x.state, 120, 4, x.path);
+  const others = nearby.length ? nearby : servicesNear(at, x.state, Infinity, 3, x.path);
+  const stateHub = bulkHubPath(S, x.state);
+  const up = {
+    'bulk-trash': stateHub ? `See <a href="${stateHub}">bulk trash pickup across ${S.name}</a> or <a href="/bulk-trash/">every city we cover</a>.` : 'See <a href="/bulk-trash/">bulk trash pickup in every city we cover</a>.',
+    'trash-pickup': `See <a href="/trash-pickup/">trash pickup days in other places</a> or <a href="${stateHub || '/bulk-trash/'}">bulk trash pickup${stateHub ? ` in ${S.name}` : ' by city'}</a>.`,
+    recycling: `See <a href="/recycling-centers/${S.slug}/">${S.name} recycling centers</a> or <a href="/drop-off/">all drop-off sites</a>.`,
+    'drop-off': `See <a href="/landfills/${S.slug}/">${S.name} landfills</a> or <a href="/drop-off/">all drop-off sites</a>.`,
+  }[x.kind];
   const intro = checked ? 'These sites are the closest ones with hours and gate fees we have checked. Check who can use each site before you load up.' : 'These are the closest landfills on the state list. We have not checked their hours or fees yet, so call first.';
   return `${sites.length ? `<section id="dumps"><h2>Dumps near ${esc(x.place)}</h2><p>${intro}</p><div class="near2">${sites.map(([f]) => facLink(f)).join('')}</div><p style="margin-top:12px">See all <a href="/landfills/${S.slug}/">${S.name} landfills</a> or <a href="/transfer-stations/${S.slug}/">${S.name} transfer stations</a>.</p></section>` : ''}
-<section id="related"><h2>${others.length ? 'Nearby places and disposal guides' : 'Prices and disposal guides'}</h2><ul style="padding-left:20px">${others.map((o) => `<li><a href="${o.path}">${esc(o.h1)}</a></li>`).join('')}<li><a href="/dump-prices/">Dump prices: what a load costs by state</a></li>${x.kind === 'bulk-trash' ? '<li><a href="/junk-removal/">Junk removal: when to hire someone</a></li>' : ''}${guidesFor(x.kind).map(([u, n]) => `<li><a href="${u}">${n}</a></li>`).join('')}</ul></section>`;
+<section id="related"><h2>${nearby.length ? 'Nearby places and disposal guides' : others.length ? `Other ${S.name} places and disposal guides` : 'Prices and disposal guides'}</h2><p>${up}</p><ul style="padding-left:20px">${others.map((o) => `<li><a href="${o.path}">${esc(o.h1)}</a></li>`).join('')}<li><a href="/dump-prices/">Dump prices: what a load costs by state</a></li><li><a href="/junk-removal/">Junk removal: when to hire someone</a></li>${guidesFor(x.kind).map(([u, n]) => `<li><a href="${u}">${n}</a></li>`).join('')}</ul></section>`;
 }
 
 export function renderService(x, facilities = []) {
@@ -104,6 +115,7 @@ const REFUSED = [
 ];
 const HUBTEXT = {
   'bulk-trash': {
+    byState: true,
     cols: [['How often', /how often|frequency|collection months/i], ['How to get it', /schedule|book|how to get|find your|how it works/i], ['Size limit', /limit|pile|size|load/i], ['Cost', /cost|charge/i]],
     how: ['Most cities either collect bulky items on a set week (often monthly or a few times a year) or by appointment that you book online or by phone.', 'Piles go at the curb, not in the alley or on the sidewalk, and only inside a set-out window, usually a few days before the collection day.', 'Each place caps the size of the pile, sets limits on branch length and bans some items, and may bill you for piles that break the rules.', 'Only homes on city or county trash service qualify. Apartment complexes and businesses usually hire their own hauler.'],
     qa: (n) => [
@@ -148,6 +160,51 @@ function recyclingExtra(list) {
 <section id="items"><h2>What goes where</h2><p>A recycling center does not take everything. These are the items people ask about most.</p><div class="scroll"><table class="tbl stack"><thead><tr><th>Item</th><th>Where it goes</th></tr></thead><tbody>${items.map(([a, b]) => `<tr><td><b>${a}</b></td><td>${b}</td></tr>`).join('')}</tbody></table></div></section>
 `;
 }
+const cards = (list) => `<div class="near2">${list.map((x) => `<a href="${x.path}"><span><b>${esc(x.h1)}</b><br><small>${esc(x.placeFull || x.place)} · checked ${esc(fmtDate(x.checked))}</small></span></a>`).join('')}</div>`;
+// National bulk trash hub: places grouped by state, with a link to the state hub where there is one.
+const byState = (list) => [...new Set(list.map((x) => x.state))].map((st) => [STATES[st], st, list.filter((x) => x.state === st)]).sort((a, b) => b[2].length - a[2].length)
+  .map(([S, st, xs]) => `<h3 style="margin-top:20px">${esc(S.name)}</h3>${bulkHubPath(S, st) ? `<p>Compare them on <a href="${bulkHubPath(S, st)}">${esc(S.name)} bulk trash pickup</a>.</p>` : ''}${cards(xs)}`).join('');
+const refusedRows = (list) => REFUSED.map(([label, re]) => [label, list.filter((x) => (x.notAccepted || []).some((it) => re.test(Array.isArray(it) ? it[0] : it))).length]).filter(([, n]) => n >= 2).sort((p, q) => q[1] - p[1]);
+const guideList = (kind) => `<ul style="padding-left:20px">${guidesFor(kind).map(([u, n]) => `<li><a href="${u}">${n}</a></li>`).join('')}</ul>`;
+
+// /bulk-trash/<state>/: set-week cities against booking cities, set-out rules, fees and free drop-offs.
+function renderBulkState(st) {
+  const S = STATES[st], C = BULK_STATES[st], path = bulkHubPath(S, st);
+  const here = servicesIn(st);
+  const list = here.filter((x) => x.kind === 'bulk-trash');
+  const missing = list.filter((x) => !C.week[x.path] && !C.book[x.path]);
+  if (missing.length) throw new Error('bulk_states.js needs an entry for ' + missing.map((x) => x.path).join(', '));
+  const imgs = C.images.map((ref) => { const [p, i] = ref.split('#'); return imagesOf({ key: p })[Number(i)]; }).filter(Boolean);
+  const name = `${S.name} bulk trash pickup`;
+  const trail = [['Home', '/'], ['Bulk trash', '/bulk-trash/'], [S.name, path]];
+  const week = list.filter((x) => C.week[x.path]), book = list.filter((x) => C.book[x.path]);
+  const link = (x) => `<a href="${x.path}">${esc(x.place)}</a>`;
+  const table = (heads, rows) => `<div class="scroll"><table class="tbl stack"><thead><tr>${heads.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const often = (xs, m) => table(['City', 'How often'], xs.map((x) => [link(x), esc(m[x.path])]));
+  const setOut = (x) => { const k = (x.keyFacts || []).find(([l]) => /set-out/i.test(l)); return k ? (/deadline/i.test(k[0]) ? `By ${k[1]}` : k[1]) : ''; };
+  const limitOf = (x) => { const k = (x.keyFacts || []).find(([l]) => !/brush|tree|weight/i.test(l) && /pile (size )?limit|load limit|bulk limit|per pickup|pile size|free limit|monthly limit|size limit|load size|^limit$|included/i.test(l)); return k ? k[1] : ''; };
+  // Only charges for bulk pickup itself, not the monthly bill, cart rental or gate fees.
+  const offTopic = /monthly|container|cart|transfer station|landfill|drop-off|elliott|per ton|self-haul|chunk your junk/i;
+  const rules = list.map((x) => [link(x), esc(setOut(x) || 'See the city page'), esc(limitOf(x) || 'See the city page')]);
+  const fees = list.map((x) => [x, (x.fees || []).filter(([k, v]) => /\$\d/.test(v) && !offTopic.test(k) && !/included/i.test(v)).slice(0, 2)]).filter(([, f]) => f.length).map(([x, f]) => [link(x), f.map(([k, v]) => `${esc(k)}: <b>${esc(v)}</b>`).join('<br>')]);
+  const free = list.flatMap((x) => (x.dropoff || []).filter((d) => /\bfree\b/i.test(d.note || '') && !/reuse warehouse|hazardous/i.test(d.name)).slice(0, 2).map((d) => `<li><b>${esc(d.name)}</b> (${link(x)}): ${esc(short(d.note, 200))}</li>`));
+  const refused = refusedRows(list);
+  const trash = here.filter((x) => x.kind === 'trash-pickup');
+  const qa = C.qa.map(([q, a]) => [q, a || `Of the ${list.length} we have checked, ${week.length}: ${week.map((x) => link(x)).join(', ')}. The rest want a request first.`]);
+  const body = `${crumbs(trail)}
+<section class="phero"><div class="wrap"><div><h1>${esc(name)} by city</h1><p class="lede">${esc(C.lede)}</p></div></div></section>
+${hubDoc(`${imgs[0] ? fig(imgs[0], true) : ''}
+<section id="week"><h2>${esc(S.name)} cities that come on a set schedule</h2><p>In these ${week.length} cities you do not book. You find your week or day, then set the pile out in time.</p>${often(week, C.week)}</section>
+<section id="book"><h2>${esc(S.name)} cities where you book first</h2><p>In these ${book.length} cities a pile without a request may sit there. Open the city page for the phone number or form.</p>${often(book, C.book)}<p style="margin-top:12px">${esc(C.note)} For other states, see <a href="/bulk-trash/">bulk trash pickup by city</a>.</p>${imgs[1] ? fig(imgs[1]) : ''}</section>
+<section id="rules"><h2>Set-out times and pile limits</h2><p>The two rules that get piles left behind: too early or late, and too big.</p>${table(['City', 'When to set it out', 'Limit'], rules)}</section>
+${fees.length ? `<section id="fees"><h2>What bulk pickup costs</h2><p>Regular pickup is usually part of the city trash bill. These are the dollar amounts on each city’s own pages, mostly for extra, oversize or late piles.</p>${table(['City', 'Listed charges'], fees)}</section>` : ''}
+${free.length ? `<section id="free"><h2>Free drop-offs if you miss your week</h2><p>Most of these are for residents with proof of address or a city bill, and some have a weight or visit limit.</p><ul>${free.join('')}</ul><p>For other options, see <a href="/landfills/${S.slug}/">${esc(S.name)} landfills</a>, <a href="/transfer-stations/${S.slug}/">${esc(S.name)} transfer stations</a> and <a href="/dump-prices/">dump prices</a>. If you cannot haul it yourself, compare <a href="/junk-removal/">junk removal options</a>.</p></section>` : ''}
+${refused.length ? `<section id="refused"><h2>What most ${esc(S.name)} cities refuse</h2><p>How many of the ${list.length} cities on this page will not take each item.</p><div class="scroll"><table class="tbl"><thead><tr><th>Item</th><th>Cities that refuse it</th></tr></thead><tbody>${refused.map(([l, n]) => `<tr><td>${esc(l)}</td><td class=n>${n}</td></tr>`).join('')}</tbody></table></div></section>` : ''}
+<section id="guides"><h2>Guides for bulky items</h2><p>How to prepare an item, and where it goes when the city will not take it.</p>${guideList('bulk-trash')}${trash.length ? `<p>Looking for your weekly pickup day instead? See ${trash.map((x) => `<a href="${x.path}">${esc(x.h1)}</a>`).join(', ')}.</p>` : ''}</section>
+<section id="faq"><h2>Questions</h2>${faqHtml(qa)}${imgs[2] ? fig(imgs[2]) : ''}</section>
+<section id="sources"><h2>Sources</h2><ul class="src">${list.map((x) => `<li>${esc(x.placeFull || x.place)}: ${x.website ? `<a href="${esc(x.website)}" rel="nofollow">${esc(x.provider || 'official page')}</a>` : esc(x.provider || '')}, checked ${esc(fmtDate(x.checked))}.</li>`).join('')}</ul><p style="margin-top:12px;font-size:.9em">DumpSlip is an independent guide and is not affiliated with any city listed here.</p></section>`, { week: 'Set schedule', book: 'Booking needed', rules: 'Times and limits', fees: 'Fees' })}`;
+  return { path, indexable: hubReady(imgs), html: page({ path, title: `${C.title} | DumpSlip`, desc: C.desc, robots: 'noindex', ld: [crumbLd(trail), hubLd(`${name} by city`, path, imgs), faqLd(qa)], body, image: ogOf(imgs) }) };
+}
 export function renderServiceHubs() {
   const out = [];
   const hub = (path, name, list, lede, kind, desc, extra = '') => {
@@ -155,23 +212,25 @@ export function renderServiceHubs() {
     const imgs = hubImages(path);
     const T = HUBTEXT[kind];
     const table = `<div class="scroll"><table class="tbl stack"><thead><tr><th>Place</th>${T.cols.map(([h]) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${list.map((x) => `<tr><td><a href="${x.path}">${esc(x.placeFull || x.place)}</a></td>${T.cols.map(([, re]) => `<td>${esc(short(fact(x, re)) || '—')}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
-    const refused = REFUSED.map(([label, re]) => [label, list.filter((x) => (x.notAccepted || []).some((it) => re.test(Array.isArray(it) ? it[0] : it))).length]).filter(([, n]) => n >= 2).sort((p, q) => q[1] - p[1]);
+    const refused = refusedRows(list);
     const qa = T.qa(list.length);
     const body = `${crumbs(trail)}
 <section class="phero"><div class="wrap"><div><h1>${esc(name)}</h1><p class="lede">${esc(lede)}</p></div></div></section>
 ${hubDoc(`${imgs[0] ? fig(imgs[0], true) : ''}
-<section id="places"><h2>${esc(name)}: places covered so far</h2><div class="near2">${list.map((x) => `<a href="${x.path}"><span><b>${esc(x.h1)}</b><br><small>${esc(x.placeFull || x.place)} · checked ${esc(fmtDate(x.checked))}</small></span></a>`).join('')}</div></section>
+<section id="places"><h2>${esc(name)}: places covered so far</h2>${T.byState ? byState(list) : cards(list)}</section>
 <section id="compare"><h2>How the places compare</h2><p>The main rules side by side, in short. Open a place for the full rules and sources.</p>${table}${imgs[1] ? fig(imgs[1]) : ''}</section>
 <section id="how"><h2>How it usually works</h2><ul style="padding-left:20px">${T.how.map((t) => `<li>${t}</li>`).join('')}</ul></section>
 ${extra}${refused.length ? `<section id="refused"><h2>What most places refuse</h2><p>Items that at least two of the ${list.length} places on this page will not take, and how many of them refuse it. Each place page says where these items go instead.</p><div class="scroll"><table class="tbl"><thead><tr><th>Item</th><th>Places that refuse it</th></tr></thead><tbody>${refused.map(([l, n]) => `<tr><td>${esc(l)}</td><td class=n>${n} of ${list.length}</td></tr>`).join('')}</tbody></table></div></section>` : ''}
-<section id="faq"><h2>Questions</h2>${faqHtml(qa)}${imgs[2] ? fig(imgs[2]) : ''}</section>
+${kind === 'recycling' ? '' : `<section id="guides"><h2>Guides for items the truck leaves behind</h2><p>How to prepare an item, and where it goes when pickup will not take it.</p>${guideList(kind)}<p>See <a href="/guides/">all disposal guides</a>, or <a href="/junk-removal/">junk removal options</a> if it has to go today.</p></section>
+`}<section id="faq"><h2>Questions</h2>${faqHtml(qa)}${imgs[2] ? fig(imgs[2]) : ''}</section>
 <section id="sources"><h2>Sources</h2><ul class="src">${list.map((x) => `<li>${esc(x.placeFull || x.place)}: ${x.website ? `<a href="${esc(x.website)}" rel="nofollow">${esc(x.provider || 'official page')}</a>` : esc(x.provider || '')}, checked ${esc(fmtDate(x.checked))}.</li>`).join('')}</ul><p style="margin-top:12px;font-size:.9em">DumpSlip is an independent guide and is not affiliated with any city, county or hauler.</p></section>`)}`;
     out.push({ path, indexable: hubReady(imgs), html: page({ path, title: `${name} | DumpSlip`, desc, robots: 'noindex', ld: [crumbLd(trail), hubLd(name, path, imgs), faqLd(qa)], body, image: ogOf(imgs) }) });
   };
   hub('/bulk-trash/', 'Bulk trash pickup by city', SERVICES.filter((x) => x.kind === 'bulk-trash'), 'How each city or county collects couches, mattresses and branches: schedules, limits and what to do instead.', 'bulk-trash', 'Bulk trash pickup by city and county: how often it comes, how to book, size limits, costs and refused items, checked on each official page.');
   hub('/trash-pickup/', 'Trash pickup days by place', SERVICES.filter((x) => x.kind === 'trash-pickup'), 'Pickup days, holiday changes and set-out rules, from each city or county’s own pages.', 'trash-pickup', 'Trash pickup days by city and county in Texas and Maryland: how to find your day, set-out times, cart limits, bulky items and holiday changes.');
+  for (const st of Object.keys(BULK_STATES)) out.push(renderBulkState(st));
   const rec = SERVICES.filter((x) => x.kind === 'recycling' || x.kind === 'drop-off');
-  hub('/recycling-centers/', 'Recycling centers and drop-off sites', rec, 'County recycling centers and drop-off sites: hours, fees and what they take.', 'recycling', 'Recycling centers and drop-off sites run by counties: addresses, hours, who can use them, what they take, fees and free visits, from official pages.', recyclingExtra(rec));
+  hub('/recycling-centers/', 'Recycling centers and drop-off sites', rec, 'County recycling centers and drop-off sites: hours, fees and what they take.', 'recycling', 'Recycling centers and drop-off sites run by counties: addresses, hours, who can use them, what they take, fees and free visits, from official pages.', recyclingExtra(rec) + `<section id="states"><h2>Recycling centers by state</h2><p>Maryland is the first state with its own page: <a href="/recycling-centers/maryland/">Maryland recycling centers and drop-off sites</a>. For Texas and Arizona, start with <a href="/drop-off/">all drop-off sites</a>.</p></section>\n`);
   hub('/recycling-centers/maryland/', 'Maryland recycling centers', rec.filter((x) => x.state === 'MD'), 'Maryland county recycling centers and drop-off sites covered so far.', 'recycling', 'Maryland recycling centers and county drop-off sites: addresses, hours, resident rules, fees and what goes where, checked on official county pages.', recyclingExtra(rec.filter((x) => x.state === 'MD')));
   return out;
 }
