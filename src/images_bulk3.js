@@ -80,13 +80,13 @@ export const IMAGES_BULK3 = {
    "Chairs and other items at a curb in New Orleans. Example photo, not taken at this site."
   ],
   [
-   "round-rock-texas-historical-marker",
-   "Round Rock, Texas, 2021 - 33.jpg",
-   3000,
-   "CC BY-SA 4.0",
-   "Another Believer",
-   "Texas historical marker for Round Rock",
-   "The state historical marker for Round Rock."
+   "round-rock-public-library-downtown",
+   "Round Rock Public Library - new building.jpg",
+   4000,
+   "CC BY 4.0",
+   "TerraFrost",
+   "Round Rock Public Library building in downtown Round Rock, Texas",
+   "The public library in downtown Round Rock."
   ]
  ],
  "/bulk-trash/denton-tx/": [
