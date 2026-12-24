@@ -45,7 +45,7 @@ function page({ path, title: fullTitle, desc: fullDesc, robots, ld, body: rawBod
 <link rel="icon" type="image/svg+xml" href="/favicon.svg"><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/styles.css?v=20261222a">
+<link rel="stylesheet" href="/assets/styles.css?v=20261224a">
 <script>try{var s=localStorage.getItem('ds-scheme');if(s==='dark'||s==='light')document.documentElement.dataset.scheme=s}catch(e){}</script>
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': ld }).replace(/</g, '\\u003c')}</script>
 </head>
@@ -55,7 +55,7 @@ ${body}
 </main>
 ${FOOTER}
 ${abar || ''}
-<script src="/assets/site.js?v=20261222a"></script>
+<script src="/assets/site.js?v=20261224a"></script>
 </body>
 </html>`;
 }

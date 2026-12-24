@@ -8,7 +8,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);o
 a{color:var(--ink)}
 a:hover{color:var(--hot)}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
-.wrap{max-width:1200px;margin:0 auto;padding:0 max(20px,4vw)}
+.wrap{max-width:1400px;margin:0 auto;padding:0 clamp(20px,4vw,40px)}
 .skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:var(--bg);padding:10px 14px;z-index:9}
 .skip:focus{left:8px}
 .mono{font-family:var(--mono)}
@@ -150,13 +150,13 @@ h1{font:850 clamp(38px,6vw,68px)/1 var(--sans);font-stretch:82%;margin:0 0 18px;
 .steps b{display:block;font:600 14px var(--mono);margin-bottom:4px}
 
 /* faq */
-.faq{max-width:820px}
+.faq{max-width:960px}
 .faq details{border-bottom:1.5px dashed var(--line2)}
 .faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;min-height:60px;align-items:center;font-weight:700;font-size:18px}
 .faq summary::-webkit-details-marker{display:none}
 .faq summary::after{content:"+";font:500 22px var(--mono)}
 .faq details[open] summary::after{content:"–"}
-.faq p{margin:0 0 18px;color:var(--soft);max-width:66ch}
+.faq p{margin:0 0 18px;color:var(--soft);max-width:80ch}
 
 /* footer */
 footer{background:var(--band);color:var(--bandink);padding:48px 0 28px;font-size:15px}
@@ -205,10 +205,10 @@ footer a:hover{opacity:1;text-decoration:underline}
 .body>section+section{padding-top:clamp(28px,4vw,40px);border-top:2px dashed var(--line2)}
 .body h2{font-size:clamp(26px,3.2vw,34px)}
 .body h3{font:800 20px var(--sans);font-stretch:90%;margin:22px 0 6px}
-.body p,.body li{max-width:68ch;color:var(--soft)}
+.body p,.body li{max-width:80ch;color:var(--soft)}
 .body p{margin:0 0 14px}
 .body strong{color:var(--ink)}
-.answer{background:var(--paper);border:2px solid var(--ink);padding:16px 18px;margin:0 0 18px;max-width:68ch}
+.answer{background:var(--paper);border:2px solid var(--ink);padding:16px 18px;margin:0 0 18px;max-width:80ch}
 .answer b{display:block;font:600 13px var(--mono);color:var(--mute);margin-bottom:4px}
 .answer p{margin:0;color:var(--ink);font-size:17px}
 .tbl{width:100%;border-collapse:collapse;font-size:15px;background:var(--paper)}
@@ -365,7 +365,7 @@ html.lock .top{position:fixed;top:0;left:0;right:0}
 @media(max-width:600px){.crumbs.wrap{padding-top:20px}}
 
 /* cost estimate + map (landfill pages) */
-form.estim{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:68ch}
+form.estim{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;max-width:80ch}
 form.estim .wt{display:grid;gap:6px;font:600 15px var(--sans)}
 form.estim .wt span{display:flex;align-items:center;gap:8px;font:500 15px var(--mono)}
 form.estim input[type=number]{width:9em;min-height:44px;padding:0 10px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);font:500 17px var(--mono)}
@@ -384,7 +384,7 @@ form.estim .calc-out{display:block;font:600 17px/1.4 var(--mono);border-top:1.5p
 @media(max-width:600px){:root{--hh:62px}}
 .toc{top:calc(var(--hh) + 18px)}
 /* .doc reset the side padding of .wrap, so content touched the screen edge on tablets */
-@media(min-width:601px){.doc{padding-inline:max(20px,4vw)}}
+@media(min-width:601px){.doc{padding-inline:clamp(20px,4vw,40px)}}
 .body>.fig:first-child{margin-bottom:28px}
 @media(min-width:961px){.toc{max-height:calc(100vh - var(--hh) - 36px);overflow-y:auto;scrollbar-width:thin}.body>.fig:first-child{margin-top:0}}
 @media(max-width:960px){
@@ -393,3 +393,7 @@ form.estim .calc-out{display:block;font:600 17px/1.4 var(--mono);border-top:1.5p
 .toc a{min-height:44px;padding:0 13px}
 html:has(.toc){scroll-padding-top:calc(var(--hh) + 68px)}
 }
+
+/* 2026-12-24 wider page frame (.wrap 1400px): keep grids full and photos from getting too tall */
+@media(min-width:1200px){.items{grid-template-columns:repeat(4,minmax(0,1fr))}.guides{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1200px){.body .fig img{aspect-ratio:16/9}}
