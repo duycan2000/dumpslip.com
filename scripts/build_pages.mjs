@@ -8,6 +8,7 @@ import { imgFrom, CURATED } from '../src/curated.js';
 import { PAGE_IMAGES } from '../src/pages_images.js';
 import { loadGuides } from './build_guides.mjs';
 import { SERVICES } from '../src/services_data.js';
+import { PRICE_ROWS, checkRows, loadPrice, median, usd } from '../src/price_table.js';
 
 const PUB = new URL('../public/', import.meta.url);
 const ORIGIN = 'https://dumpslip.com';
@@ -22,14 +23,14 @@ export const pageImagesAll = () => Object.entries(PAGE_IMAGES).map(([k, rows]) =
 const words = (html) => html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
 
 // Generic doc page: hero, table of contents, sections with the 2nd and 3rd images placed after named sections, optional FAQ and sources.
-function docPage({ path, crumb, title, desc, h1, lede, pill, key, sections, imgAfter = [], faq = [], sources = [], type = 'WebPage', extraLd = [], foot = true }) {
+function docPage({ path, crumb, title, desc, h1, lede, pill, key, sections, imgAfter = [], faq = [], sources = [], type = 'WebPage', extraLd = [], foot = true, updated = UPDATED }) {
   const imgs = (PAGE_IMAGES[key] || []).map(imgFrom);
   const trail = [['Home', '/'], [crumb, path]];
   const after = {}; imgAfter.forEach((id, i) => { if (imgs[i + 1]) (after[id] ||= []).push(imgs[i + 1]); });
   const secs = sections.map((s, i) => `<section id="${s.id}"><h2>${esc(s.h2)}</h2>${s.html}${i === 0 && imgs[0] ? fig(imgs[0], true) : ''}${(after[s.id] || []).map((im) => fig(im)).join('')}</section>`).join('\n');
   const toc = [...sections.map((s) => [s.id, s.toc || s.h2]), ...(faq.length ? [['faq', 'Questions']] : []), ...(sources.length ? [['sources', 'Sources']] : [])];
   const ld = [crumbLd(trail), {
-    '@type': type, '@id': ORIGIN + path + '#page', name: h1, description: desc, url: ORIGIN + path, inLanguage: 'en-US', dateModified: UPDATED, publisher: ORG,
+    '@type': type, '@id': ORIGIN + path + '#page', name: h1, description: desc, url: ORIGIN + path, inLanguage: 'en-US', dateModified: updated, publisher: ORG,
     primaryImageOfPage: imgs[0] ? { '@type': 'ImageObject', contentUrl: ORIGIN + imgs[0].src, caption: imgs[0].alt, license: imgs[0].licenseUrl, creditText: imgs[0].credit, acquireLicensePage: imgs[0].page } : undefined,
     image: imgs.map((im) => ({ '@type': 'ImageObject', contentUrl: ORIGIN + im.src, caption: im.alt, license: im.licenseUrl, creditText: im.credit, acquireLicensePage: im.page })),
   }, ...(faq.length ? [faqLd(faq)] : []), ...extraLd];
@@ -38,7 +39,7 @@ function docPage({ path, crumb, title, desc, h1, lede, pill, key, sections, imgA
 ${pill ? `<span class="pill">${esc(pill)}</span>` : ''}
 <h1${pill ? ' style="margin-top:14px"' : ''}>${esc(h1)}</h1>
 <p class="lede">${lede}</p>
-<div class="bylin"><span class="ava">DS</span><span>By <a href="${TEAM.path}">${TEAM.name}</a> · Updated ${esc(fmtDate(UPDATED))}</span></div>
+<div class="bylin"><span class="ava">DS</span><span>By <a href="${TEAM.path}">${TEAM.name}</a> · Updated ${esc(fmtDate(updated))}</span></div>
 </div></div></section>
 <div class="wrap doc"><aside class="toc" aria-label="On this page"><h2>On this page</h2><ol>${toc.map(([id, n]) => `<li><a href="#${id}">${esc(n)}</a></li>`).join('')}</ol><div class="side"><b>Need a place to take it?</b><a href="/landfills/">Find a landfill or drop-off by state</a></div></aside><div class="body">
 ${secs}
@@ -144,12 +145,29 @@ const FAC = [
   ['TX', 'tx-73a', 'City of Amarillo Landfill', 'Amarillo', '/landfills/texas/amarillo-landfill/'],
   ['TX', 'tx-79', 'City of San Angelo Landfill', 'San Angelo', '/landfills/texas/san-angelo-landfill/'],
   ['TX', 'tx-2269', 'City of Corpus Christi Landfill', 'Robstown', '/landfills/texas/corpus-christi-landfill/'],
+  ['TX', 'tx-2400', 'City of Waco Landfill', 'Axtell', '/landfills/texas/waco-landfill/'],
+  ['TX', 'tx-40338', 'City of Waco Transfer Station', 'Waco', '/transfer-stations/texas/waco-transfer-station-facility/'],
+  ['TX', 'tx-1273a', 'City of Brownsville Landfill', 'Brownsville', '/landfills/texas/brownsville-landfill/'],
+  ['TX', 'tx-2252', 'West Texas Regional Disposal Landfill', 'Abernathy, for Lubbock', '/landfills/texas/west-texas-regional-disposal-landfill/'],
+  ['TX', 'tx-69', 'City of Lubbock Landfill (small loads of brush only)', 'Lubbock', '/landfills/texas/lubbock-landfill/'],
+  ['TX', 'tx-40209', null, 'Killeen', '/transfer-stations/texas/killeen-transfer-station/'],
+  ['TX', 'tx-1394b', null, 'Irving', '/landfills/texas/hunter-ferrell-landfill/'],
+  ['TX', 'tx-1506b', null, 'Kerrville', '/landfills/texas/kerrville-landfill/'],
   ['MD', 'md-19044', null, 'Anne Arundel County', '/landfills/maryland/millersville-landfill/'],
   ['MD', 'md-1357', null, 'Howard County', '/landfills/maryland/alpha-ridge-landfill/'],
   ['MD', 'md-9467', null, 'Charles County', '/landfills/maryland/charles-county-landfill/'],
   ['MD', 'md-9442', null, 'Carroll County', '/landfills/maryland/carroll-county-northern-landfill/'],
   ['MD', 'md-19069', null, 'Cecil County', '/landfills/maryland/cecil-county-landfill/'],
   ['MD', 'md-643', null, 'Prince George’s County', '/landfills/maryland/prince-georges-county-landfill/'],
+  ['MD', 'md-10414', null, 'Baltimore County', '/landfills/maryland/eastern-sanitary-landfill-solid-waste-management-facility/'],
+  ['MD', 'md-29763', null, 'Wicomico County', '/landfills/maryland/newland-park-municipal-landfill/'],
+  ['MD', 'md-36583', null, 'Harford County', '/landfills/maryland/harford-waste-disposal-center-expansion/'],
+  ['MD', 'md-63591', null, 'Caroline County', '/landfills/maryland/midshore-ii-regional-solid-waste-facility/'],
+  ['MD', 'md-11369', null, 'Talbot County', '/landfills/maryland/midshore-i-regional-solid-waste-facility/'],
+  ['AZ', 'az-phx-27th', null, 'Phoenix', '/transfer-stations/arizona/phoenix-27th-ave-transfer-station/'],
+  ['AZ', 'az-phx-north-gateway', null, 'Phoenix', '/transfer-stations/arizona/phoenix-north-gateway-transfer-station/'],
+  ['AZ', 'az-chandler-rswcc', null, 'Chandler', '/transfer-stations/arizona/chandler-solid-waste-transfer-station/'],
+  ['AZ', 'az-cinder-lake', null, 'Flagstaff', '/landfills/arizona/cinder-lake-landfill/'],
   ['AZ', 'az-prescott-ts', null, 'Prescott', '/transfer-stations/arizona/prescott-transfer-station/'],
   ['AZ', 'az-casa-grande', null, 'Casa Grande', '/landfills/arizona/casa-grande-landfill/'],
   ['AZ', 'az-glendale', null, 'Glendale', '/landfills/arizona/glendale-landfill/'],
@@ -167,26 +185,43 @@ function facBlock([st, id, nm, city, path]) {
   const src = (c.sources || [])[0];
   return `<article class="fee-fac" id="${id}"><h3><a href="${path}">${esc(name)}</a> <small>· ${esc(city)}</small></h3>
 ${doubt ? '<p><span class="pill warn">Not fully confirmed</span> Some details on the official pages are missing or conflict. See the facility page before you go.</p>' : ''}
-${fees.length ? `<div class="scroll"><table class="tbl"><thead><tr><th>Fee</th><th>Amount</th></tr></thead><tbody>${fees.map(([l, v]) => `<tr><td>${esc(l)}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div>` : '<p>The operator does not post gate rates online. Call before you go.</p>'}
+${fees.length ? `<details><summary style="cursor:pointer;padding:11px 0;font-weight:600">${fees.length === 1 ? 'The one posted fee' : `All ${fees.length} posted fees`}</summary><div class="scroll"><table class="tbl"><thead><tr><th>Fee</th><th>Amount</th></tr></thead><tbody>${fees.map(([l, v]) => `<tr><td>${esc(l)}</td><td>${esc(v)}</td></tr>`).join('')}</tbody></table></div></details>` : '<p>The operator does not post gate rates online. Call before you go.</p>'}
 <p style="font-size:.9em">${c.feesNote ? esc(c.feesNote) + ' ' : ''}Checked ${esc(fmtDate(c.checked))}${src ? ` on <a href="${esc(src[1])}" rel="nofollow noopener" target="_blank">${esc(src[0])}</a>` : ''}.</p></article>`;
 }
 
+// Comparison tables by state, city and site, from src/price_table.js. Resident prices and standard rates stay in separate columns.
+const nameOf = (r) => { const f = FAC.find((x) => x[1] === r.id); if (!f || f[4] !== r.path) throw new Error('price_table: not in FAC or path differs: ' + r.id); return f[2] || CURATED[r.id].name; };
+const byPlace = (a, b) => STATE[a.st][0].localeCompare(STATE[b.st][0]) || a.place.localeCompare(b.place);
+const std = (rows) => rows.map((r) => r.ton).filter((x) => x != null);
+const minCell = (r) => (r.minText ? esc(r.minText) : r.min != null ? usd(r.min) : 'Not posted');
+const stateTable = () => `<div class="scroll"><table class="tbl stack"><thead><tr><th>State</th><th>Sites compared</th><th>Standard rate per ton</th><th>Middle rate</th><th>Free loads for residents</th></tr></thead><tbody>${['AZ', 'MD', 'TX'].map((s) => { const rows = PRICE_ROWS.filter((r) => r.st === s), t = std(rows); return `<tr><td><a href="#${STATE[s][1]}">${STATE[s][0]}</a></td><td>${rows.length}</td><td>${usd(Math.min(...t))} to ${usd(Math.max(...t))}</td><td>${usd(median(t))}</td><td>${rows.filter((r) => r.resFree).length} of ${rows.length} sites</td></tr>`; }).join('')}</tbody></table></div>`;
+const cityTable = () => `<div class="scroll"><table class="tbl stack"><thead><tr><th>City or county</th><th>Residents pay</th><th>Everyone else pays</th><th>How the price works</th></tr></thead><tbody>${[...PRICE_ROWS].sort(byPlace).map((r) => `<tr><td><a href="${r.path}">${esc(r.place)}</a>, ${r.st}</td><td>${esc(loadPrice(r.load[0]))}</td><td>${esc(loadPrice(r.load[1]))}</td><td>${esc(r.load[2])}</td></tr>`).join('')}</tbody></table></div>`;
+const siteTable = () => `<div class="scroll"><table class="tbl stack"><thead><tr><th>Site</th><th>Standard rate per ton</th><th>Who pays it</th><th>Residents</th><th>Minimum</th><th>Checked</th></tr></thead><tbody>${[...PRICE_ROWS].sort((a, b) => (a.ton ?? 1e9) - (b.ton ?? 1e9) || byPlace(a, b)).map((r) => { const c = CURATED[r.id], src = c.sources[0]; return `<tr><td><a href="${r.path}">${esc(nameOf(r))}</a><br><small>${r.type === 'L' ? 'Landfill' : 'Transfer station'} · ${esc(r.place)}, ${r.st}</small></td><td>${r.ton != null ? `<b>${usd(r.ton)}</b>${r.tonNote ? ` <small>${esc(r.tonNote)}</small>` : ''}` : 'Not posted'}</td><td>${esc(r.who)}</td><td>${esc(r.res || 'No separate rate')}</td><td>${minCell(r)}</td><td>${esc(fmtDate(c.checked))}<br><a href="${esc(src[1])}" rel="nofollow noopener" target="_blank" aria-label="Official page for ${esc(nameOf(r))}">Official page</a></td></tr>`; }).join('')}</tbody></table></div>`;
+
 const dumpPrices = () => {
+  checkRows();
+  const all = std(PRICE_ROWS), lo = usd(Math.min(...all)), hi = usd(Math.max(...all)), mid = usd(median(all)), nFree = PRICE_ROWS.filter((r) => r.resFree).length;
   const byState = ['TX', 'MD', 'AZ'].map((s) => ({ s, list: FAC.filter((f) => f[0] === s) }));
-  const n = FAC.length;
+  const n = PRICE_ROWS.length;
   return docPage({
-    path: '/dump-prices/', crumb: 'Dump prices', key: 'dump-prices', pill: 'Fees checked Dec 2026',
+    path: '/dump-prices/', crumb: 'Dump prices', key: 'dump-prices', updated: '2026-12-25', pill: 'Fees checked Dec 2026',
     title: 'Dump prices 2026: landfill fees per ton in TX, MD and AZ | DumpSlip',
-    desc: `Dump prices at ${n} public landfills and transfer stations in Texas, Maryland and Arizona, from each operator’s own rate page, with the date checked.`,
+    desc: `Dump prices compared by state, city and site: ${n} landfills and transfer stations in Texas, Maryland and Arizona, with resident rates and dates checked.`,
     h1: 'How much does the dump cost?', lede: `Gate fees at ${n} public landfills and transfer stations in Texas, Maryland and Arizona, taken only from each operator’s own rate page.`,
     imgAfter: ['how', 'save'],
     sections: [
-      { id: 'answer', h2: 'Dump prices: the short answer', toc: 'The short answer', html: `<div class="answer"><b>Short answer</b><p>Most public landfills charge by weight, and the general trash rates we checked run from about $25 to $125 per ton, often with a minimum charge for small loads. Tires and hard-to-handle waste cost more, up to about $290 per ton. Many county sites charge residents a flat fee per carload or pickup, and some are free for residents with proof of address. Items like tires, mattresses and appliances often carry their own per-item fee.</p></div>` },
+      { id: 'answer', h2: 'Dump prices: the short answer', toc: 'The short answer', html: `<div class="answer"><b>Short answer</b><p>Most public landfills charge by weight, and the standard rates we compared run from ${lo} to ${hi} per ton, with a middle rate of ${mid}. Small loads often pay a minimum charge instead. Tires and hard-to-handle waste cost more, up to about $290 per ton. Many county sites charge residents a flat fee per carload or pickup, and some are free for residents with proof of address. Items like tires, mattresses and appliances often carry their own per-item fee.</p></div>` },
       { id: 'how', h2: 'How dump fees work', html: `<ul><li><b>By weight:</b> you drive onto a scale, unload, and weigh out again. You pay the difference times the rate per ton, often with a minimum charge.</li><li><b>Per load:</b> some county sites charge a flat amount per car, pickup or trailer instead of weighing.</li><li><b>Per item:</b> tires, mattresses, appliances with refrigerant and electronics are often priced per piece.</li><li><b>Extra charges:</b> look for environmental fees, uncovered-load fines and higher rates for loads from outside the county.</li></ul><p>See our guides for items that need special handling, such as ${g('how-to-dispose-of-tires', 'tires')}, ${g('how-to-dispose-of-a-mattress', 'mattresses')} and ${g('how-to-dispose-of-a-refrigerator', 'refrigerators')}.</p>` },
+      { id: 'by-state', h2: 'Dump prices by state', toc: 'Compare by state', html: `<p>The standard rate is what you pay per ton once no free or discounted load applies. Resident prices are left out of the range because they follow different rules at each site.</p>${stateTable()}<p style="margin-top:12px">These figures cover only the sites we have checked. They are not state averages, and private landfills that keep their prices offline are missing.</p>` },
+      { id: 'by-city', h2: 'What a pickup load costs, by city and county', toc: 'Compare by city', html: `<p>This table prices one load of household trash of about 500 pounds in a pickup with no trailer. Where a site charges by weight, we took a quarter of the per-ton rate, or the minimum charge if that is higher. Flat prices are as posted. Tax and add-on fees are extra unless shown. Residents need proof of address, and often a city trash account, to get the first price.</p>${cityTable()}<p style="margin-top:12px">“Not posted” means the operator does not publish enough to give a price. If you would rather not drive, check <a href="/bulk-trash/">bulk trash pickup by city</a> first.</p>` },
+      { id: 'by-site', h2: 'Landfill fees per ton, site by site', toc: 'Compare by site', html: `<p>${PRICE_ROWS.length} sites, cheapest standard rate first. At ${nFree} of them, residents get at least some loads free. We left out sites whose rates we could not confirm, one that takes only brush, and one that posts no gate rate. Their details are in the state lists below.</p>${siteTable()}` },
       ...byState.map(({ s, list }) => ({ id: STATE[s][1], h2: `${STATE[s][0]} dump fees`, toc: STATE[s][0], html: `<p>${list.length} sites. For the rest of the state, see <a href="/landfills/${STATE[s][1]}/">all ${STATE[s][0]} landfills</a>.</p>${list.map(facBlock).join('')}` })),
+      { id: 'cite', h2: 'Using these prices in a story or on your site', toc: 'Cite this table', html: `<p>Reporters, neighborhood groups and haulers are welcome to quote these figures. Please credit DumpSlip, link to this page and give the date we checked the price, since rates change. For a price that matters to your story, open the official page linked in the table and confirm it with the operator.</p><p>If a rate here is out of date, or your city’s site is missing, <a href="/contact/#report">send us the official link</a>. How we check is on <a href="/our-data/">our data page</a>.</p>` },
       { id: 'save', h2: 'Ways to pay less', html: `<ul><li>Check if your city or county gives residents free or cheaper drop-off, and bring a driver’s license or utility bill showing your address.</li><li>Separate clean concrete, brush and metal. Recycling yards and compost sites often take them for less, or free.</li><li>Use your city’s bulk trash pickup for furniture and mattresses if it has one. See <a href="/bulk-trash/">bulk trash pickup</a>.</li><li>Cover and tie down your load. Many sites charge extra for uncovered loads.</li></ul>` },
     ],
     faq: [
+      ['How much does it cost to dump a pickup load?', 'It depends on where you live. Many cities and counties we compared take a resident’s 500 pound load free. Others charge a flat price or a minimum, and people from outside the area often pay more. The table by city and county shows both prices.'],
+      ['Why do two people pay different prices at the same dump?', 'Local taxes or trash bills often help pay for a public landfill, so residents get a lower rate or free loads. Bring a driver’s license and a recent utility bill, because most sites ask for proof.'],
       ['Are these the current prices?', 'They are what each operator posted on its official site on the date shown. Fees often change at the start of a fiscal year, so check the facility page or call before you go.'],
       ['Why are some sites marked “not fully confirmed”?', 'Because the operator’s pages were missing a detail, or two of its pages disagreed. We list what we found and say what is unclear instead of guessing.'],
       ['Is the dump cheaper than a junk removal company?', 'Usually, if you can haul the load yourself. A hauler charges for labor and the truck on top of the dump fee. See our junk removal page for the trade-offs.'],
