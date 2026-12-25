@@ -11,7 +11,7 @@ import { STATE_ORDER, STATES } from './states.js';
 import { STATIC_PATHS } from './static_paths.js';
 
 // Bump when the page template changes, so the next cron re-renders every page once.
-const RENDER_VERSION = '2026-12-24.3';
+const RENDER_VERSION = '2026-12-25.1';
 const DAY = 864e5;
 
 export default {
