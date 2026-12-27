@@ -685,7 +685,7 @@ export const CURATED = {
       ['Tires: up to 12 in. / passenger 12–22 in. / truck', '$4.00 / $8.00 / $13.00 each'],
       ['Unsecured load', '$26.25'],
     ],
-    feesNote: 'Rates from the City of Killeen FY 2026 fee schedule (October 1, 2025 to September 30, 2026). A 500 lb pickup load from a non-customer costs about $34.',
+    feesNote: 'Rates from the City of Killeen FY 2026 fee schedule (October 1, 2025 to September 30, 2026). The city’s transfer station page still listed the same rates on December 25, 2026. A 500 lb pickup load from a non-customer costs about $34.',
     notFound: ['payment methods'],
     blocking: [],
     accepts: ['Household trash and furniture', 'Brush, grass, leaves and yard waste', 'Construction and demolition debris', 'Not accepted: asbestos, hazardous waste, liquids, medical waste, pesticides, fertilizer, septic waste, animal carcasses'],

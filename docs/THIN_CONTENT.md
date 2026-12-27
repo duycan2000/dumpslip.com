@@ -95,3 +95,13 @@ Baltimore City, Chandler, Round Rock, Denton, Melissa, Sachse, Wylie, Little Elm
 - **New hubs:** `/bulk-trash/texas/` (16 cities) and `/bulk-trash/arizona/` (11). Tables come from `services_data.js`; the set-week or booking split and the intro text are in `src/bulk_states.js`. **When you add a Texas or Arizona bulk trash city, add it to `week` or `book` there**, or the render stops with an error that names the city.
 - **Links that every page type must keep in its body text:** facility pages to `/junk-removal/` and `/drop-off/`; state hubs to every city page in the state and the main guides; city pages and guides up to their hub; `/disposal/` and `/guides/` to each other.
 - Maryland gets a bulk trash hub when it has more than its 4 city pages.
+
+### 25/12/2026: `/dump-prices/` comparison tables
+
+Before: fee lists for 21 sites and no way to compare them. findlandfill.com (checked 22/12) has pickup-load cost by city and the resident vs non-resident gap.
+
+Added: comparison by state, by city or county (500 lb pickup load, residents and everyone else in separate columns) and by site (standard rate per ton, who pays it, minimum, date checked, official link). 17 checked sites joined the fee lists, which now open on tap. New "cite this table" section for reporters.
+
+- Data is in `src/price_table.js`. **When a fee changes in `curated*.js`, change it there too**: `node scripts/build_pages.mjs` stops with an error if an amount no longer matches the checked fees.
+- Loads are priced only when the operator posts a minimum or a flat price. Otherwise the table says "Not posted".
+- **From January 1, 2027:** Glendale's gate rate is $57.58. Check the new minimum and refrigerant fee, then update `curated_mdaz.js` and the table.
