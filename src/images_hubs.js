@@ -585,6 +585,11 @@ export const HUB_IMAGES = {
    "Trash and recycling bins at Houston's George Bush Intercontinental Airport, Terminal A. Example photo, not taken at this site."
   ]
  ],
+ "/recycling-centers/texas/": [
+  ["texas-recycling-centers-bellaire", "BellaireRecycling.JPG", 2272, "Public domain", "WhisperToMe", "Entrance of the Bellaire recycling center in Texas", "The Bellaire recycling center in the Houston area. We do not have a page for it yet."],
+  ["texas-recycling-cooking-oil-bin-austin", "SpentcookingoilbinAustinTX.JPG", 2272, "Public domain", "WhisperToMe", "Collection bin for used cooking oil in Austin, Texas", "A used cooking oil bin in Austin, Texas."],
+  ["texas-recycling-electronics-containers-example", "Electronics recycling (including computers and televisions) & building material reuse.jpg", 2560, "CC BY 2.0", "Montgomery County, Maryland, Division of Solid Waste Services", "Blue containers for computers and electronics at a drop-off center", "Electronics containers at a county drop-off in Maryland. Example photo, not taken at this site."],
+ ],
  "/recycling-centers/maryland/": [
   [
    "maryland-recycling-center-shady-grove-sorting-line",

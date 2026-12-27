@@ -11,6 +11,7 @@ import { PLACE_SEO } from './seo.js';
 import { SERVICE_IMAGES_TX } from './images_hubs.js';
 import { IMAGES_BULK2 } from './images_bulk2.js';
 import { IMAGES_BULK3 } from './images_bulk3.js';
+import { IMAGES_TRASH1 } from './images_trash1.js';
 import { imgFrom } from './curated.js';
 import { robotsFor } from './launch.js';
 
@@ -21,7 +22,7 @@ const KIND = {
   'drop-off': { hub: '/landfills/maryland/', hubName: 'Maryland landfills', noun: 'drop-off centers' },
 };
 const linkify = (s) => esc(s);
-const imagesOf = (x) => (IMAGES_MDAZ[x.key] || SERVICE_IMAGES_TX[x.key] || IMAGES_BULK2[x.key] || IMAGES_BULK3[x.key] || []).map((a) => imgFrom(a));
+const imagesOf = (x) => (IMAGES_MDAZ[x.key] || SERVICE_IMAGES_TX[x.key] || IMAGES_BULK2[x.key] || IMAGES_BULK3[x.key] || IMAGES_TRASH1[x.key] || []).map((a) => imgFrom(a));
 
 export const serviceImagesAll = () => SERVICES.map((x) => [x.key, imagesOf(x)]);
 
@@ -99,7 +100,7 @@ ${related}
   return { path: x.path, indexable, html: page({ path: x.path, title: `${x.title} | DumpSlip`, desc: metaDesc, robots: robotsFor(indexable), ld, body, abar, image: imgs[0] ? { src: imgs[0].src.replace(/\.webp$/, '-og.jpg'), alt: imgs[0].alt } : null }) };
 }
 
-// Hubs: /bulk-trash/, /trash-pickup/, /recycling-centers/, /recycling-centers/maryland/
+// Hubs: /bulk-trash/, /trash-pickup/, /recycling-centers/, /recycling-centers/<state>/
 // Pick a key fact by label pattern (labels differ by place, since they follow each official page).
 const fact = (x, re) => { const k = (x.keyFacts || []).find(([l]) => re.test(l)); return k ? k[1] : ''; };
 const short = (t, n = 110) => (t.length > n ? t.slice(0, t.lastIndexOf(' ', n)) + '…' : t);
@@ -137,8 +138,8 @@ const HUBTEXT = {
     ],
   },
   recycling: {
-    cols: [['Curbside', /curbside|frequency/i], ['Drop-off', /drop-off center|drop-off/i], ['Cost', /cost|free visits/i], ['Who can use it', /who/i]],
-    how: ['Curbside recycling is collected on a set day or week, usually in a separate cart.', 'County drop-off centers take recycling, bulky items and often yard waste from residents, sometimes for a fee.', 'Hazardous items such as paint, batteries and chemicals go to special collection days, not the recycling cart.'],
+    cols: [['Curbside', /curbside|frequency/i], ['Drop-off', /drop-off center|drop-off/i], ['Hours', /^hours/i], ['Cost', /cost|free visits/i], ['Who can use it', /who/i]],
+    how: ['Curbside recycling is collected on a set day or week, usually in a separate cart.', 'City and county drop-off centers take recycling, and some also take bulky items, yard waste, tires or paint from residents, sometimes for a fee.', 'Hazardous items such as paint, batteries and chemicals go to special collection days, not the recycling cart.'],
     qa: (n) => [
       ['What can I put in the recycling cart?', 'Usually paper, cardboard, metal cans and plastic bottles and jugs. Plastic bags, food waste and hazardous items are not accepted. Each place page lists its own rules.'],
       ['Where can I recycle batteries?', 'Not in the cart. See our guide on <a href="/guides/where-to-recycle-batteries/">where to recycle batteries</a>.'],
@@ -228,11 +229,12 @@ ${kind === 'recycling' ? '' : `<section id="guides"><h2>Guides for items the tru
     out.push({ path, indexable: hubReady(imgs), html: page({ path, title: `${name} | DumpSlip`, desc, robots: robotsFor(hubReady(imgs)), ld: [crumbLd(trail), hubLd(name, path, imgs), faqLd(qa)], body, image: ogOf(imgs) }) });
   };
   hub('/bulk-trash/', 'Bulk trash pickup by city', SERVICES.filter((x) => x.kind === 'bulk-trash'), 'How each city or county collects couches, mattresses and branches: schedules, limits and what to do instead.', 'bulk-trash', 'Bulk trash pickup by city and county: how often it comes, how to book, size limits, costs and refused items, checked on each official page.');
-  hub('/trash-pickup/', 'Trash pickup days by place', SERVICES.filter((x) => x.kind === 'trash-pickup'), 'Pickup days, holiday changes and set-out rules, from each city or county’s own pages.', 'trash-pickup', 'Trash pickup days by city and county in Texas and Maryland: how to find your day, set-out times, cart limits, bulky items and holiday changes.');
+  hub('/trash-pickup/', 'Trash pickup days by place', SERVICES.filter((x) => x.kind === 'trash-pickup'), 'Pickup days, holiday changes and set-out rules, from each city or county’s own pages.', 'trash-pickup', 'Trash pickup days by city and county in Texas, Maryland and Arizona: how to find your day, set-out times, cart limits, bulky items and holiday changes.');
   for (const st of Object.keys(BULK_STATES)) out.push(renderBulkState(st));
   const rec = SERVICES.filter((x) => x.kind === 'recycling' || x.kind === 'drop-off');
-  hub('/recycling-centers/', 'Recycling centers and drop-off sites', rec, 'County recycling centers and drop-off sites: hours, fees and what they take.', 'recycling', 'Recycling centers and drop-off sites run by counties: addresses, hours, who can use them, what they take, fees and free visits, from official pages.', recyclingExtra(rec) + `<section id="states"><h2>Recycling centers by state</h2><p>Maryland is the first state with its own page: <a href="/recycling-centers/maryland/">Maryland recycling centers and drop-off sites</a>. For Texas and Arizona, start with <a href="/drop-off/">all drop-off sites</a>.</p></section>\n`);
+  hub('/recycling-centers/', 'Recycling centers and drop-off sites', rec, 'City and county recycling centers and drop-off sites: hours, fees and what they take.', 'recycling', 'Recycling centers and drop-off sites run by cities and counties: addresses, hours, who can use them, what they take, fees and free visits, from official pages.', recyclingExtra(rec) + `<section id="states"><h2>Recycling centers by state</h2><p>Two states have their own page: <a href="/recycling-centers/texas/">Texas recycling centers</a> and <a href="/recycling-centers/maryland/">Maryland recycling centers and drop-off sites</a>. For Arizona, start with <a href="/drop-off/">all drop-off sites</a>.</p></section>\n`);
   hub('/recycling-centers/maryland/', 'Maryland recycling centers', rec.filter((x) => x.state === 'MD'), 'Maryland county recycling centers and drop-off sites covered so far.', 'recycling', 'Maryland recycling centers and county drop-off sites: addresses, hours, resident rules, fees and what goes where, checked on official county pages.', recyclingExtra(rec.filter((x) => x.state === 'MD')));
+  hub('/recycling-centers/texas/', 'Texas recycling centers', rec.filter((x) => x.state === 'TX'), 'City recycling centers in Texas with hours, addresses and accepted items checked on each city’s own site.', 'recycling', 'Texas recycling centers run by cities: hours, addresses, who can use them, fees, and what each one takes, from paper and glass to tires and paint.', recyclingExtra(rec.filter((x) => x.state === 'TX')));
   return out;
 }
 

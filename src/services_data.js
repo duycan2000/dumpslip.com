@@ -3,6 +3,8 @@
 // no text, maps or logos copied. Images are added from images_mdaz.js by key.
 import { BULK2 } from './services_bulk2.js';
 import { BULK3 } from './services_bulk3.js';
+import { trash1 } from './services_trash1.js';
+import { RECYCLING_TX } from './services_recycling_tx.js';
 const BASE = [
  {
   "key": "/trash-pickup/anne-arundel-county-md/",
@@ -5716,4 +5718,5 @@ const BASE = [
   ]
  }
 ];
-export const SERVICES = [...BASE, ...BULK2, ...BULK3];
+const EARLIER = [...BASE, ...BULK2, ...BULK3];
+export const SERVICES = [...EARLIER, ...trash1((path) => EARLIER.find((x) => x.path === path).dropoff), ...RECYCLING_TX];
