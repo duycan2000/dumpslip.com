@@ -1,4 +1,4 @@
-// Builds the static blog guides: public/guides/<slug>/index.html, the /guides/ hub and the editorial team page.
+// Builds the static blog guides: public/guides/<slug>/index.html, the /guides/ hub and the author page.
 // Content lives in src/guides/<slug>.json (facts from official pages, in our own words, with sources).
 // Images are listed in each JSON as [slug, commonsFile, srcWidth, license, credit, alt, caption]; the Workers Builds
 // step (scripts/fetch_images.mjs) downloads them to public/img/f/. Static pages: no Worker run, no D1 read.
@@ -7,13 +7,12 @@ import { readdir, readFile, mkdir, writeFile } from 'node:fs/promises';
 import { page, crumbs, crumbLd, faqHtml, faqLd, fig, esc, fmtDate, hubImages, ogOf, hubLd, hubDoc } from '../src/render.js';
 import { imgFrom } from '../src/curated.js';
 import { GUIDE_IMAGES } from '../src/guides_images.js';
+import { REUSED_IMAGES } from '../src/pages_images.js';
+import { FOUNDER, ORG, AUTHOR, PERSON, POLICY_PATH, avatar, byline } from '../src/entity.js';
 
 const DIR = new URL('../src/guides/', import.meta.url);
 const PUB = new URL('../public/', import.meta.url);
 const ORIGIN = 'https://dumpslip.com';
-const TEAM = { name: 'DumpSlip editorial team', path: '/authors/dumpslip-editorial-team/' };
-const ORG = { '@type': 'Organization', '@id': ORIGIN + '/#org', name: 'DumpSlip', url: ORIGIN + '/', logo: { '@type': 'ImageObject', url: ORIGIN + '/logo/dumpslip-logo-600.png' } };
-const AUTHOR = { '@type': 'Organization', '@id': ORIGIN + TEAM.path + '#team', name: TEAM.name, url: ORIGIN + TEAM.path };
 
 export async function loadGuides() {
   const files = (await readdir(DIR)).filter((f) => f.endsWith('.json')).sort();
@@ -55,7 +54,7 @@ function renderGuide(g, all) {
 <span class="pill${g.warn ? ' warn' : ''}">${esc(g.cat)}</span>
 <h1 style="margin-top:14px">${esc(g.h1)}</h1>
 <p class="lede">${esc(g.lede)}</p>
-<div class="bylin"><span class="ava">DS</span><span>By <a href="${TEAM.path}">${TEAM.name}</a> · Updated ${esc(upd)} · ${mins} min read</span></div>
+${byline(`Updated ${esc(upd)} · ${mins} min read`)}
 </div></div></section>
 <div class="wrap doc"><aside class="toc" aria-label="On this page"><h2>On this page</h2><ol>${toc.map(([id, n]) => `<li><a href="#${id}">${esc(n)}</a></li>`).join('')}</ol><div class="side"><b>Need a place to take it?</b><a href="/landfills/">Find a landfill or drop-off by state</a></div></aside><div class="body">
 <section id="answer"><h2>The short answer</h2><div class="answer"><b>Short answer</b><p>${g.answer}</p></div>${imgs[0] ? fig(imgs[0], true) : ''}</section>
@@ -63,7 +62,7 @@ ${secs}
 <section id="faq"><h2>Questions</h2>${faqHtml(qa)}</section>
 ${related.length ? `<section id="related"><h2>Related guides</h2><div class="near2">${related.map((r) => `<a href="/guides/${r.slug}/"><span><b>${esc(r.h1)}</b><br><small>${esc(r.card)}</small></span><span class="d">→</span></a>`).join('')}</div><p style="margin-top:12px">See <a href="/guides/">all disposal guides</a> or look up another item in <a href="/disposal/">what goes where</a>. If you would rather not haul it, compare <a href="/junk-removal/">junk removal options</a> or find a <a href="/drop-off/">drop-off site</a>.</p></section>` : ''}
 <section id="sources"><h2>Sources</h2><ul class="src">${g.sources.map(([n, u]) => `<li><a href="${esc(u)}" rel="nofollow noopener" target="_blank">${esc(n)}</a></li>`).join('')}</ul><p style="margin-top:12px;font-size:.9em">Checked ${esc(upd)}. DumpSlip is an independent guide and is not affiliated with any agency, store or company named here. Rules, fees and drop-off hours change and differ by city and county, so confirm with your local program before you go.</p>
-<div class="author" style="margin-top:18px"><span class="ava">DS</span><div><b><a href="${TEAM.path}">${TEAM.name}</a></b><p>We write each guide from EPA, state agency and city or county pages, cite them above, and recheck them when the rules change.</p></div></div>
+<div class="author" style="margin-top:18px">${avatar}<div><b><a href="${FOUNDER.path}">${FOUNDER.name}</a>, ${esc(FOUNDER.role)}</b><p>${esc(FOUNDER.short)} See <a href="${POLICY_PATH}">how we write and check guides</a>.</p></div></div>
 <div class="report"><span>Something wrong or out of date?</span><a href="/contact/">Report a change →</a></div></section>
 </div></div>`;
   return page({ path, title: `${g.title} | DumpSlip`, desc: g.desc, robots: 'noindex', ld, body, image: imgs[0] ? { src: imgs[0].src.replace(/\.webp$/, '-og.jpg'), alt: imgs[0].alt } : null });
@@ -90,19 +89,23 @@ ${groups.map(([id, h, list], i) => `<section id="${id}"><h2>${h}</h2><div class=
   return page({ path, title: 'Disposal guides: how to get rid of anything | DumpSlip', desc: 'Disposal guides for tires, mattresses, paint, concrete, yard waste, batteries, appliances, fuel and more, step by step and with official sources.', robots: 'noindex', ld, body, image: ogOf(imgs) });
 }
 
-function renderTeam(all) {
-  const path = TEAM.path;
-  const trail = [['Home', '/'], ['Editors', path]];
-  const ld = [crumbLd(trail), { '@type': 'ProfilePage', url: ORIGIN + path, mainEntity: { ...AUTHOR, parentOrganization: ORG, description: 'The team that writes and checks DumpSlip guides and facility pages.' } }];
+function renderAuthor(all) {
+  const path = FOUNDER.path;
+  const trail = [['Home', '/'], ['About', '/about/'], [FOUNDER.name, path]];
+  const imgs = REUSED_IMAGES.author.map(imgFrom);
+  const ld = [crumbLd(trail), { '@type': 'ProfilePage', '@id': ORIGIN + path + '#page', url: ORIGIN + path, name: `${FOUNDER.name}, ${FOUNDER.role}`, inLanguage: 'en-US', dateModified: '2026-12-27', mainEntity: PERSON, publisher: ORG }];
   const body = `${crumbs(trail)}
-<section class="phero solo"><div class="wrap"><div><h1>${TEAM.name}</h1><p class="lede">The people behind DumpSlip’s disposal guides and facility pages.</p></div></div></section>
-<div class="wrap doc"><div class="body" style="grid-column:1/-1">
-<section><h2>How we write and check</h2><p>Every guide starts from official sources: the U.S. Environmental Protection Agency, state environmental agencies such as the Texas Commission on Environmental Quality, the Maryland Department of the Environment and the Arizona Department of Environmental Quality, and city and county solid waste departments. We summarize them in plain words, link each one under Sources, and note the date we checked.</p>
-<p>A second editor reads each guide before it goes up and checks every rule, number and link against the source. Where a rule differs from place to place, we say so instead of guessing. We do not list fees or hours we could not confirm on an official page.</p>
-<p>DumpSlip is independent. We are not paid by any landfill, hauler, store or agency named in our guides. If something is wrong or out of date, <a href="/contact/">tell us</a> and we will fix it.</p></section>
-<section><h2>Guides by this team</h2><div class="near2">${all.map((g) => `<a href="/guides/${g.slug}/"><span><b>${esc(g.h1)}</b><br><small>${esc(g.card)}</small></span><span class="d">→</span></a>`).join('')}</div></section>
-</div></div>`;
-  return page({ path, title: `${TEAM.name} | DumpSlip`, desc: 'Who writes and checks DumpSlip guides, and how we source and review every rule and fee.', robots: 'noindex', ld, body });
+<section class="phero"><div class="wrap"><div>
+<span class="pill">${esc(FOUNDER.role)}</span>
+<h1 style="margin-top:14px">${FOUNDER.name}</h1>
+<p class="lede">Duy founded DumpSlip and edits it, after more than 10 years of building websites and online stores and running small businesses in Da Nang, Vietnam.</p>
+<p><a class="btn" style="display:inline-grid;place-items:center;text-decoration:none" href="${FOUNDER.linkedin}" rel="me noopener" target="_blank">Duy Phung on LinkedIn</a></p>
+</div><figure class="fig" style="max-width:380px"><img src="${FOUNDER.photo}" style="aspect-ratio:4/5" width="720" height="894" alt="Portrait of Duy Phung, founder and editor of DumpSlip" fetchpriority="high" decoding="async"><figcaption>Duy Phung, founder and editor of DumpSlip.</figcaption></figure></div></section>
+${hubDoc(`<section id="background"><h2>About Duy Phung</h2><p>Duy has worked on the web for over a decade, designing and building websites and online stores for clients. Running small businesses as well means looking at a site the way an owner does: does it help the person who opened it?</p><p>Most of those clients are not technical. Duy takes care of the design, the build and the parts behind the scenes, then explains each step in plain language. The usual tools are WordPress and Elementor, with UI/UX design and AI-assisted workflows, and the goal is pages that load fast and read well on a phone.</p></section>
+<section id="role"><h2>What Duy does at DumpSlip</h2><p>As founder and editor, Duy is responsible for what DumpSlip covers, how its pages are built and what gets corrected. The aim is the same as in client work: take something confusing, such as a county fee schedule, and make it easy to read before you load the truck.</p>${fig(imgs[0])}<p>Duy’s background is in building websites, so DumpSlip does not ask you to take its word on waste rules. Hours, fees and accepted items come from the city, county, state agency or company in charge, and checked pages link to those sources. The <a href="${POLICY_PATH}">editorial policy</a> explains how that works, and <a href="/our-data/">Our data</a> lists the public records behind the site.</p></section>
+<section id="contact"><h2>Get in touch</h2><p>Found a wrong price or a site that has closed? <a href="/contact/#report">Report a change</a> or write to <a href="mailto:contact@dumpslip.com">contact@dumpslip.com</a>. For Duy’s professional background, see <a href="${FOUNDER.linkedin}" rel="me noopener" target="_blank">Duy’s LinkedIn profile</a>.</p>${fig(imgs[1])}</section>
+<section id="guides"><h2>Guides on DumpSlip</h2><div class="near2">${all.map((g) => `<a href="/guides/${g.slug}/"><span><b>${esc(g.h1)}</b><br><small>${esc(g.card)}</small></span><span class="d">→</span></a>`).join('')}</div></section>`, { background: 'Background', role: 'Role at DumpSlip', contact: 'Get in touch', guides: 'Guides' })}`;
+  return page({ path, title: `${FOUNDER.name}, Founder and Editor of DumpSlip`, desc: 'Duy Phung is the founder and editor of DumpSlip. See Duy’s background in websites and small business, role on the site and how to get in touch.', robots: 'noindex', ld, body, image: { src: FOUNDER.og, alt: 'Duy Phung, founder and editor of DumpSlip' } });
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -110,6 +113,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const out = async (p, html) => { const u = new URL(p.replace(/^\//, '') + 'index.html', PUB); await mkdir(new URL('.', u), { recursive: true }); await writeFile(u, html); };
   for (const g of all) await out(`/guides/${g.slug}/`, renderGuide(g, all));
   await out('/guides/', renderHub(all));
-  await out(TEAM.path, renderTeam(all));
+  await out(FOUNDER.path, renderAuthor(all));
   console.log(`guides: ${all.length} built`);
 }

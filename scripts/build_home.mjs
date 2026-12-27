@@ -7,6 +7,7 @@ import { CURATED } from '../src/curated.js';
 import { SERVICES } from '../src/services_data.js';
 import { page, esc, fmtDate, fig, hubImages, ogOf, ORIGIN } from '../src/render.js';
 import { loadGuides } from './build_guides.mjs';
+import { ORG } from '../src/entity.js';
 
 const PUB = new URL('../public/', import.meta.url);
 const TPL = new URL('./home.template.html', import.meta.url);
@@ -148,11 +149,11 @@ function trust() {
   const checked = Object.values(CURATED).filter((c) => (c.hours || []).length && (c.fees || []).length && !(c.blocking || []).length).length;
   const n = (x) => x.toLocaleString('en-US');
   return `<section class="sec" id="trust"><div class="wrap">
-<div class="sechead"><div><h2>Where our data comes from</h2><p>We start from public records, then check hours and fees against each operator’s own website. Pages show their sources, and pages we checked by hand show the date.</p></div><a class="more" href="/our-data/">How we check →</a></div>
+<div class="sechead"><div><h2>Where our data comes from</h2><p>We start from public records, then check hours and fees against each operator’s own website. Pages show their sources, and pages we checked show the date.</p></div><a class="more" href="/our-data/">How we check →</a></div>
 <div class="trust">
 <div><span class="big">${n(total)}</span><h3>Sites from state permit lists</h3><p>Texas (TCEQ), Maryland (MDE) and Arizona (ADEQ) landfills, transfer stations and drop-off sites, counted ${esc(fmtDate(COUNTS.at))}.</p></div>
 <div><span class="big">${n(COUNTS.lmop)}</span><h3>Landfills in the EPA file</h3><p>The EPA Landfill Methane Outreach Program database adds size, status and gas data to our landfill pages.</p></div>
-<div><span class="big">${n(checked)}</span><h3>Sites checked by hand</h3><p>Hours and gate fees read from the operator’s own pages, with no open questions. Other pages say what is not confirmed and ask you to call first.</p></div>
+<div><span class="big">${n(checked)}</span><h3>Sites checked on official pages</h3><p>Hours and gate fees read from the operator’s own pages, with no open questions. Other pages say what is not confirmed and ask you to call first.</p></div>
 </div>
 ${photos()}
 <div class="steps"><div><b>1 Public record</b>Name, address and permit from the state or EPA.</div><div><b>2 Operator site</b>Hours, fees and accepted items from the city, county or company.</div><div><b>3 Date stamp</b>Checked pages show the check date and their sources.</div><div><b>4 Your reports</b>Tell us what changed and we check it before we update the page.</div></div>
@@ -165,7 +166,7 @@ const FAQ = [
   ['Can anyone use a county landfill?', 'Many county and city sites are open to the public, but some only take residents, or charge non-residents more. Bring a photo ID or a utility bill if the facility page says proof of residency is required.'],
   ['What will a dump not take?', 'Most landfills refuse liquids, wet paint, motor oil, car batteries, propane tanks, asbestos and medical sharps. These go to a household hazardous waste drop-off or a special collection day instead.'],
   ['Does the truck need a tarp?', 'Many sites require loads to be covered or tied down and charge extra for uncovered loads. McCommas Bluff in Dallas charges $40, for example. Check the facility page before you leave.'],
-  ['How current are the hours and fees?', 'Pages we checked by hand show the date we read the operator’s own site. Pages built only from the state permit list say that hours and fees are not confirmed. Holiday hours change often, so call ahead near a holiday.'],
+  ['How current are the hours and fees?', 'Pages we checked show the date we read the operator’s own site. Pages built only from the state permit list say that hours and fees are not confirmed. Holiday hours change often, so call ahead near a holiday.'],
 ];
 need(fee('tx-62', 'Uncovered load') === '$40.00', 'FAQ uncovered-load example changed');
 
@@ -223,7 +224,7 @@ $('#est').innerHTML=rows.map(([a,b])=>'<dt>'+a+'</dt><dd>'+b+'</dd>').join('');$
   const faqLd = '{"@type":"FAQPage","mainEntity":[\n' + FAQ.map(([q, a]) => JSON.stringify({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })).join(',\n') + '\n]}';
   const faq = FAQ.map(([q, a], i) => `\n<details${i ? '' : ' open'}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
   const T = {
-    DESC: esc(desc), FAQLD: faqLd,
+    DESC: esc(desc), FAQLD: faqLd, ORGLD: JSON.stringify(ORG).replace(/</g, "\\u003c"),
     LEDE: 'Landfills, transfer stations and drop-off sites in Texas, Maryland and Arizona, with what each one takes, what it charges and how city bulk trash pickup works. More states are on the way.',
     SEARCH: SEARCH_FORM('find'), NEAR: near, TICKET: ticket(), ITEMS: items(guides), FEE: feeHtml, STATES: states(), BULK: bulk(), GUIDES: await guidesSec(guides), TRUST: trust(), FAQ: faq, JS: js,
   };

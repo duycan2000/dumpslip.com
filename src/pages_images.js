@@ -68,3 +68,18 @@ export const PAGE_IMAGES = {
       'Worker tipping cut brush and overgrowth into a dumpster', 'Brush going into a dumpster. Yard waste often has its own pickup day or drop-off.'],
   ],
 };
+
+// Photos already downloaded for the pages above, shown again with their own captions on the author and editorial policy
+// pages. Kept out of PAGE_IMAGES so the build does not download them twice.
+const again = (slug, caption) => { const r = Object.values(PAGE_IMAGES).flat().find((x) => x[0] === slug); return [...r.slice(0, 6), caption]; };
+export const REUSED_IMAGES = {
+  author: [
+    again('truck-scale-at-recycling-plant', 'A truck scale. What you pay often comes down to the weight shown here and the operator’s fee schedule.'),
+    again('city-recycling-drop-off-center', 'A city recycling drop-off center. Hours and rules at sites like this change, and reports from visitors help.'),
+  ],
+  policy: [
+    again('epa-office-building', 'An EPA office building. Federal, state and local agency pages are the sources behind our guides.'),
+    again('truck-on-weigh-scale', 'A loaded truck on a scale. We take fees from the operator’s own schedule.'),
+    again('county-recycling-center-drop-off', 'A county recycling center. If posted hours differ from ours, send us a photo of the sign.'),
+  ],
+};
