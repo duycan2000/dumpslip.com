@@ -2,10 +2,12 @@
 export const STATIC_PATHS = [
  "/",
  "/about/",
+ "/authors/duy-phung/",
  "/contact/",
  "/disposal/",
  "/drop-off/",
  "/dump-prices/",
+ "/editorial-policy/",
  "/guides/",
  "/guides/how-to-dispose-of-a-mattress/",
  "/guides/how-to-dispose-of-a-microwave/",
