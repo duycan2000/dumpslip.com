@@ -1,19 +1,18 @@
-// Builds DumpSlip's static site pages: About, Contact, Privacy, Our data, Dump prices, Drop-off, Junk removal, Disposal.
+// Builds DumpSlip's static site pages: About, Editorial policy, Contact, Privacy, Our data, Dump prices, Drop-off, Junk removal, Disposal.
 // Written in our own words. Fees on /dump-prices/ come only from src/curated.js (checked on official pages, with sources).
 // Images: src/pages_images.js, downloaded at build time by scripts/fetch_images.mjs. Static files: no Worker run, no D1 read.
 // Run: node scripts/build_pages.mjs   (after build_guides.mjs; then commit public/)
 import { mkdir, writeFile } from 'node:fs/promises';
 import { page, crumbs, crumbLd, faqHtml, faqLd, fig, esc, fmtDate } from '../src/render.js';
 import { imgFrom, CURATED } from '../src/curated.js';
-import { PAGE_IMAGES } from '../src/pages_images.js';
+import { PAGE_IMAGES, REUSED_IMAGES } from '../src/pages_images.js';
+import { FOUNDER, ORG, AUTHOR, POLICY_PATH, avatar, byline } from '../src/entity.js';
 import { loadGuides } from './build_guides.mjs';
 import { SERVICES } from '../src/services_data.js';
 
 const PUB = new URL('../public/', import.meta.url);
 const ORIGIN = 'https://dumpslip.com';
 const UPDATED = '2026-12-21';
-const TEAM = { name: 'DumpSlip editorial team', path: '/authors/dumpslip-editorial-team/' };
-const ORG = { '@type': 'Organization', '@id': ORIGIN + '/#org', name: 'DumpSlip', url: ORIGIN + '/', logo: { '@type': 'ImageObject', url: ORIGIN + '/logo/dumpslip-logo-600.png' }, email: 'contact@dumpslip.com' };
 const EMAIL = 'contact@dumpslip.com';
 const g = (slug, text) => `<a href="/guides/${slug}/">${text}</a>`;
 
@@ -22,14 +21,14 @@ export const pageImagesAll = () => Object.entries(PAGE_IMAGES).map(([k, rows]) =
 const words = (html) => html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
 
 // Generic doc page: hero, table of contents, sections with the 2nd and 3rd images placed after named sections, optional FAQ and sources.
-function docPage({ path, crumb, title, desc, h1, lede, pill, key, sections, imgAfter = [], faq = [], sources = [], type = 'WebPage', extraLd = [], foot = true }) {
-  const imgs = (PAGE_IMAGES[key] || []).map(imgFrom);
+function docPage({ path, crumb, title, desc, h1, lede, pill, key, sections, imgAfter = [], faq = [], sources = [], type = 'WebPage', extraLd = [], foot = true, updated = UPDATED }) {
+  const imgs = (PAGE_IMAGES[key] || REUSED_IMAGES[key] || []).map(imgFrom);
   const trail = [['Home', '/'], [crumb, path]];
   const after = {}; imgAfter.forEach((id, i) => { if (imgs[i + 1]) (after[id] ||= []).push(imgs[i + 1]); });
   const secs = sections.map((s, i) => `<section id="${s.id}"><h2>${esc(s.h2)}</h2>${s.html}${i === 0 && imgs[0] ? fig(imgs[0], true) : ''}${(after[s.id] || []).map((im) => fig(im)).join('')}</section>`).join('\n');
   const toc = [...sections.map((s) => [s.id, s.toc || s.h2]), ...(faq.length ? [['faq', 'Questions']] : []), ...(sources.length ? [['sources', 'Sources']] : [])];
   const ld = [crumbLd(trail), {
-    '@type': type, '@id': ORIGIN + path + '#page', name: h1, description: desc, url: ORIGIN + path, inLanguage: 'en-US', dateModified: UPDATED, publisher: ORG,
+    '@type': type, '@id': ORIGIN + path + '#page', name: h1, description: desc, url: ORIGIN + path, inLanguage: 'en-US', dateModified: updated, author: AUTHOR, publisher: ORG,
     primaryImageOfPage: imgs[0] ? { '@type': 'ImageObject', contentUrl: ORIGIN + imgs[0].src, caption: imgs[0].alt, license: imgs[0].licenseUrl, creditText: imgs[0].credit, acquireLicensePage: imgs[0].page } : undefined,
     image: imgs.map((im) => ({ '@type': 'ImageObject', contentUrl: ORIGIN + im.src, caption: im.alt, license: im.licenseUrl, creditText: im.credit, acquireLicensePage: im.page })),
   }, ...(faq.length ? [faqLd(faq)] : []), ...extraLd];
@@ -38,7 +37,7 @@ function docPage({ path, crumb, title, desc, h1, lede, pill, key, sections, imgA
 ${pill ? `<span class="pill">${esc(pill)}</span>` : ''}
 <h1${pill ? ' style="margin-top:14px"' : ''}>${esc(h1)}</h1>
 <p class="lede">${lede}</p>
-<div class="bylin"><span class="ava">DS</span><span>By <a href="${TEAM.path}">${TEAM.name}</a> · Updated ${esc(fmtDate(UPDATED))}</span></div>
+${byline(`Updated ${esc(fmtDate(updated))}`)}
 </div></div></section>
 <div class="wrap doc"><aside class="toc" aria-label="On this page"><h2>On this page</h2><ol>${toc.map(([id, n]) => `<li><a href="#${id}">${esc(n)}</a></li>`).join('')}</ol><div class="side"><b>Need a place to take it?</b><a href="/landfills/">Find a landfill or drop-off by state</a></div></aside><div class="body">
 ${secs}
@@ -52,7 +51,7 @@ ${foot ? `<div class="report" style="margin-top:24px"><span>Something wrong or o
 
 // ---------- About ----------
 const about = () => docPage({
-  path: '/about/', crumb: 'About', key: 'about', type: 'AboutPage',
+  path: '/about/', crumb: 'About', key: 'about', type: 'AboutPage', updated: '2026-12-27',
   title: 'About DumpSlip: an independent guide to US dumps',
   desc: 'DumpSlip lists landfills, transfer stations and drop-off sites in Texas, Maryland and Arizona from state data, with hours and fees checked on official pages.',
   h1: 'About DumpSlip', lede: 'An independent guide to where you can take trash, junk and bulky items in the US, and what it will cost when you get there.',
@@ -60,10 +59,28 @@ const about = () => docPage({
   sections: [
     { id: 'what', h2: 'What DumpSlip is', html: `<p>Finding out whether a dump will take your load is harder than it should be. The rules sit on dozens of city and county pages, fees are often in a PDF, and many sites do not say whether residents can drive in at all. DumpSlip puts that in one place: for each landfill, transfer station and drop-off site we list who runs it, whether the public can use it, its hours, its gate fees and what it accepts, with a link to the official page we took it from.</p><p>We started with three states, chosen because their environmental agencies publish usable lists of permitted sites: <a href="/landfills/texas/">Texas</a>, <a href="/landfills/maryland/">Maryland</a> and <a href="/landfills/arizona/">Arizona</a>. We plan to add more states as we can check them properly.</p>` },
     { id: 'coverage', h2: 'What we cover today', toc: 'Coverage', html: `<ul><li><b>Texas:</b> 502 active municipal solid waste sites from the Texas Commission on Environmental Quality, including 169 landfills, 148 transfer stations and 185 citizen collection stations.</li><li><b>Maryland:</b> 59 pages built from the Maryland Department of the Environment’s list of permitted solid waste facilities.</li><li><b>Arizona:</b> 204 pages built from the Arizona Department of Environmental Quality’s lists of landfills and transfer stations.</li><li><b>National landfill data:</b> 2,641 landfills from the U.S. EPA Landfill Methane Outreach Program, used for details such as opening year and size.</li><li><b>Guides:</b> <a href="/guides/">disposal guides</a> for items a trash cart or dump turns away, such as tires, paint, batteries and mattresses.</li></ul><p>See <a href="/our-data/">Our data</a> for exactly where each part comes from and how often it is refreshed.</p>` },
-    { id: 'how', h2: 'How we check a page', html: `<p>A site’s name, address, type and permit status come from the state list. Everything a visitor plans around, like hours, fees, residency rules and what is accepted, we check by hand on the operator’s own website: the city, county, authority or company that runs the site. Each page shows the date we checked it and links the pages we used.</p><p>When an official page is missing a fact or contradicts itself, we say so on our page rather than fill the gap with a guess. A page is only marked ready when it has hours, fees and at least three properly licensed photos, and nothing on it is in doubt. Until then it stays out of search results. Prices on our <a href="/dump-prices/">dump prices</a> page follow the same rule: no number goes up without an official source.</p>` },
+    { id: 'how', h2: 'How we check a page', html: `<p>A site’s name, address, type and permit status come from the state list. Everything a visitor plans around, like hours, fees, residency rules and what is accepted, we check on the operator’s own website: the city, county, authority or company that runs the site. Each page shows the date we checked it and links the pages we used.</p><p>When an official page is missing a fact or contradicts itself, we say so on our page rather than fill the gap with a guess. A page is only marked ready when it has hours, fees and at least three properly licensed photos, and nothing on it is in doubt. Until then it stays out of search results. Prices on our <a href="/dump-prices/">dump prices</a> page follow the same rule: no number goes up without an official source.</p>` },
     { id: 'independent', h2: 'Independent and unaffiliated', html: `<p>DumpSlip is not run by, paid by or affiliated with any government agency, landfill operator, hauler or store. Mentioning a state agency as a data source does not mean that agency reviewed or endorses DumpSlip. We do not sell placements, and no facility can pay to be listed higher or to have its page changed.</p><p>The site has no advertising and no tracking analytics today. If that changes, we will update our <a href="/privacy/">privacy policy</a> first.</p>` },
-    { id: 'who', h2: 'Who writes it', html: `<p>Pages and guides are written and checked by the <a href="${TEAM.path}">DumpSlip editorial team</a>. Every guide cites the EPA, state agency and local pages it is based on, and we recheck them when the rules change.</p>` },
+    { id: 'who', h2: 'Who runs DumpSlip', html: `<div class="author" style="margin-bottom:14px">${avatar}<div><b><a href="${FOUNDER.path}">${FOUNDER.name}</a>, ${esc(FOUNDER.role)}</b><p>${esc(FOUNDER.short)}</p></div></div><p>Every guide cites the EPA, state agency and local pages it is based on. Our <a href="${POLICY_PATH}">editorial policy</a> sets out how we source, write and correct pages.</p>` },
     { id: 'help', h2: 'Help us keep it right', html: `<p>Fees go up, hours change and drop-off rules shift with each budget year. If you visited a site and found something different from what we list, please <a href="/contact/#report">tell us</a>. Include the facility name and what you saw, and we will check it against the operator’s page and fix it.</p>` },
+  ],
+});
+
+// ---------- Editorial policy ----------
+const policy = () => docPage({
+  path: POLICY_PATH, crumb: 'Editorial policy', key: 'policy', updated: '2026-12-27',
+  title: 'Editorial policy: how DumpSlip checks its facts',
+  desc: 'How DumpSlip sources hours, fees and disposal rules, how we use AI tools, how we correct mistakes, and who is responsible for what we publish.',
+  h1: 'Editorial policy', lede: 'Where our facts come from, how a page gets written, and what we do when we get something wrong.',
+  imgAfter: ['sources', 'corrections'],
+  sections: [
+    { id: 'responsible', h2: 'Who is responsible for DumpSlip', toc: 'Who is responsible', html: `<p><a href="${FOUNDER.path}">${FOUNDER.name}</a>, the founder and editor, is responsible for everything published here. DumpSlip is a small independent site. It is not a government service, and it is not run by a landfill or a hauler.</p>` },
+    { id: 'sources', h2: 'Where our facts come from', toc: 'Sources', html: `<ul><li><b>Hours, fees and accepted items</b> come from whoever runs the site: the city, county, authority or company. We don’t copy prices from other directories.</li><li><b>Names, addresses and permits</b> come from state lists in Texas, Maryland and Arizona, plus the EPA’s landfill file. <a href="/our-data/">Our data</a> lists each one.</li><li><b>Disposal rules in our guides</b> come from the EPA, state agencies and local solid waste departments, linked under Sources on each guide.</li></ul><p>If an official page leaves something out, or two official pages disagree, the page says so. We don’t fill the gap with a guess.</p>` },
+    { id: 'writing', h2: 'How we write, and how we use AI', toc: 'Writing and AI', html: `<p>We put official rules into plain words and keep the numbers as the source gives them. When a figure is our own math, such as the cost of a sample load, the page says it is an estimate.</p><p>We use AI tools to help find official pages, pull out details and draft text. AI is not a source. A price or rule on a checked page has to trace back to an official page, and the link is there so you can check it yourself.</p>` },
+    { id: 'dates', h2: 'What the dates on a page mean', toc: 'Dates', html: `<p>The checked date on a facility page is when its hours and fees were last compared with the operator’s site. Pages built only from a state permit list say that hours and fees are not confirmed. Fees often change with a new budget year, so call before a long drive.</p>` },
+    { id: 'review', h2: 'Expert review', html: `<p>DumpSlip does not have an outside solid waste reviewer yet, so no page claims expert review. If a specialist checks a page in future, we will put their name, their background and the review date on it.</p>` },
+    { id: 'corrections', h2: 'How we handle corrections', toc: 'Corrections', html: `<p>Tell us through the <a href="/contact/#report">contact page</a>, with a link or a photo of the posted sign if you have one. We compare the report with an official source, fix the page and update its date. A facility can ask for a correction like anyone else, but it cannot pay to change what we say.</p>` },
+    { id: 'money', h2: 'Money and independence', html: `<p>No facility, hauler or agency pays to be listed or ranked here. The site has no advertising today. If we add ads or links that earn a commission, we will label them and update our <a href="/privacy/">privacy policy</a>, and they will not decide which sites we list or what we say about them.</p>` },
   ],
 });
 
@@ -104,10 +121,10 @@ const privacy = () => docPage({
 
 // ---------- Our data ----------
 const ourData = () => docPage({
-  path: '/our-data/', crumb: 'Our data', key: 'our-data', pill: 'Methodology',
+  path: '/our-data/', crumb: 'Our data', key: 'our-data', updated: '2026-12-27', pill: 'Methodology',
   title: 'Our data: sources, licenses and how we check them | DumpSlip',
   desc: 'Where DumpSlip’s landfill, transfer station and drop-off data comes from (TCEQ, MDE, ADEQ, EPA LMOP), how often it refreshes and how we verify hours and fees.',
-  h1: 'Our data and how we check it', lede: 'Every facility page starts from a state permit list and is then checked by hand against the operator’s own website.',
+  h1: 'Our data and how we check it', lede: 'Every facility page starts from a state permit list and is then checked against the operator’s own website.',
   imgAfter: ['sources', 'checks'],
   sections: [
     { id: 'overview', h2: 'Two layers: permit data and checked details', toc: 'Overview', html: `<p>Each facility page has two kinds of information. The first is the record a state agency keeps for permitted solid waste sites: the facility’s name, location, permit number, site type and status. We load that automatically and refresh it on a schedule. The second is what a visitor needs on the day, such as opening hours, gate fees, residency rules and accepted materials. No state list carries those, so we check them on the operator’s own pages and show the date and the links we used.</p>` },
@@ -118,7 +135,7 @@ const ourData = () => docPage({
 <tr><td>U.S. EPA Landfill Methane Outreach Program (LMOP), landfill technical data</td><td>Year opened, design capacity, waste in place and gas project status for about 2,600 landfills</td><td>Released by the EPA as public domain (CC0)</td></tr>
 <tr><td>City, county and authority websites</td><td>Hours, fees, residency rules and accepted items</td><td>Facts only, rewritten in our words and linked on each page</td></tr>
 </tbody></table></div><p>Data from the Arizona Department of Environmental Quality. Information from Maryland state sources is used as public fact; the State of Maryland has not reviewed or endorsed this site. The same applies to Texas and the EPA.</p>` },
-    { id: 'refresh', h2: 'How often it refreshes', html: `<p>An automatic job runs once a day and checks whether a source has changed. The Texas list is compared weekly and the EPA landfill data monthly. Pages are rebuilt only when the underlying record actually changes, and each page shows the date its details were last checked by a person. If a site disappears from a state list, we take its page down rather than leave stale information up.</p>` },
+    { id: 'refresh', h2: 'How often it refreshes', html: `<p>An automatic job runs once a day and checks whether a source has changed. The Texas list is compared weekly and the EPA landfill data monthly. Pages are rebuilt only when the underlying record actually changes, and each page shows the date its details were last checked. If a site disappears from a state list, we take its page down rather than leave stale information up.</p>` },
     { id: 'checks', h2: 'How we check hours and fees', toc: 'Hours and fees', html: `<ul><li>We use only the operator’s own pages: the city, county, authority or company that runs the gate. We don’t copy fees from other directories.</li><li>We record the fee schedule’s effective date, such as a fiscal year, when the operator gives one.</li><li>When two official pages disagree, or a fee is missing, we say so on the page instead of choosing one.</li><li>Fees are what the operator posts at the time we checked. Sites add surcharges, minimums and taxes, so the amount at the scale house can differ.</li></ul><p>A page is marked ready for search only when it has confirmed hours, confirmed fees and at least three licensed photos, and nothing on it is in doubt. The rest stay unlisted until they meet that bar.</p>` },
     { id: 'images', h2: 'Photos and credits', html: `<p>Photos come from Wikimedia Commons and U.S. government archives under licenses that allow reuse, such as public domain, CC0, CC BY and CC BY-SA. Each photo’s caption credits the author and links the license and the original file. Unless a caption says so, a photo shows a similar facility, not necessarily the one on the page. We store resized copies on our own site.</p>` },
     { id: 'limits', h2: 'Limits and disclaimer', html: `<p>We work to keep information accurate, but dumps change rules, close for weather and holidays and adjust prices with little notice. DumpSlip is a free reference, not an official source. Please confirm with the facility before you load up, especially for hazardous items, commercial loads and large trailers. If you find a mistake, <a href="/contact/#report">report it</a> and we will check it.</p>` },
@@ -309,7 +326,7 @@ const disposal = (guides) => {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const guides = await loadGuides();
   const out = async (p, html) => { const u = new URL(p.replace(/^\//, '') + 'index.html', PUB); await mkdir(new URL('.', u), { recursive: true }); await writeFile(u, html); };
-  const pages = [['/about/', about()], ['/contact/', contact()], ['/privacy/', privacy()], ['/our-data/', ourData()], ['/dump-prices/', dumpPrices()], ['/drop-off/', dropOff()], ['/junk-removal/', junk()], ['/disposal/', disposal(guides)]];
+  const pages = [['/about/', about()], [POLICY_PATH, policy()], ['/contact/', contact()], ['/privacy/', privacy()], ['/our-data/', ourData()], ['/dump-prices/', dumpPrices()], ['/drop-off/', dropOff()], ['/junk-removal/', junk()], ['/disposal/', disposal(guides)]];
   for (const [p, h] of pages) await out(p, h);
   console.log('pages:', pages.map(([p, h]) => `${p} ${words(h.replace(/<script[\s\S]*?<\/script>/g, ''))}w`).join(', '));
 }

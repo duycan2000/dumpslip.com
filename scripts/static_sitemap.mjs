@@ -5,7 +5,7 @@
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 
 const PUB = new URL('../public/', import.meta.url);
-const SKIP = new Set(['/search/', '/authors/dumpslip-editorial-team/']);
+const SKIP = new Set(['/search/']);
 const out = [];
 async function walk(rel) {
   for (const e of await readdir(new URL(rel, PUB), { withFileTypes: true })) {
