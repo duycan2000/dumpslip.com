@@ -105,3 +105,13 @@ Added: comparison by state, by city or county (500 lb pickup load, residents and
 - Data is in `src/price_table.js`. **When a fee changes in `curated*.js`, change it there too**: `node scripts/build_pages.mjs` stops with an error if an amount no longer matches the checked fees.
 - Loads are priced only when the operator posts a minimum or a flat price. Otherwise the table says "Not posted".
 - **From January 1, 2027:** Glendale's gate rate is $57.58. Check the new minimum and refrigerant fee, then update `curated_mdaz.js` and the table.
+
+### 27/12/2026: trash pickup and recycling pages on easy keywords (launch batch)
+
+Fourteen trash pickup pages (`src/services_trash1.js`), four Texas recycling center pages with a new `/recycling-centers/texas/` hub (`src/services_recycling_tx.js`), images in `src/images_trash1.js`, and three facilities in `src/curated_b5.js` (Forty West in Hagerstown, Hinton Landfill, Garland Transfer Station). Picked from the keyword file: average difficulty 10 to 20 and at least 700 searches a month for most of them. Pages run 1,190 to 2,190 words including navigation text.
+
+- Every page has something city-specific beyond the template: a neighborhood table (Bowie), alternating weeks (San Angelo), zone days (Surprise), 2027 holiday dates (Houston, Mesquite), current fees (Phoenix, Garland, Hagerstown).
+- Gaps are listed on the page under "Not verified yet" and never guessed.
+- **Refresh in January 2027:** Baltimore County schedule and holidays (posts January 1), Surprise holiday list, Hagerstown holiday closings.
+- **Skipped:** Prince George's County (site refuses access), Grand Prairie (schedule only behind an address search).
+- Next candidates: Richardson, Mansfield, Keller, Goodyear, Flower Mound, Carrollton, Tyler, Pearland, Glendale, Gilbert trash pickup.
