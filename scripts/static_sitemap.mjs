@@ -17,6 +17,8 @@ async function walk(rel) {
     if (/http-equiv="refresh"/i.test(html)) continue;
     const photos = (html.match(/<figure class="fig"/g) || []).length;
     if (photos >= 3) out.push(path);
+    const index = /<meta name="robots" content="index,/.test(html);
+    if (index !== photos >= 3) { console.error(`robots meta does not match the sitemap: ${path}`); process.exitCode = 1; }
   }
 }
 await walk('');

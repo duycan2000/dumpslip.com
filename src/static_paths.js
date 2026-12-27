@@ -26,5 +26,6 @@ export const STATIC_PATHS = [
  "/guides/where-to-recycle-batteries/",
  "/junk-removal/",
  "/our-data/",
- "/privacy/"
+ "/privacy/",
+ "/terms/"
 ];

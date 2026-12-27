@@ -1,8 +1,11 @@
+# Until launch: delete the X-Robots-Tag line under /* (docs/LAUNCH.md). The workers.dev block stays.
 /*
   X-Robots-Tag: noindex, nofollow
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
 
+https://dumpslip.duy-phunghoang.workers.dev/*
+  X-Robots-Tag: noindex, nofollow
 
 /logo/*
   Cache-Control: public, max-age=604800

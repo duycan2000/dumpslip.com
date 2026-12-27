@@ -24,6 +24,7 @@ footer = footer.replace('<li><a href="/landfills/">Transfer stations</a></li>', 
 # Each menu label gets its own target: no second and third link to /landfills/
 footer = footer.replace('<li><a href="/landfills/">By county</a></li>', '<li><a href="/recycling-centers/">Recycling centers</a></li>')
 footer = footer.replace('<li><a href="/authors/duy-phung/">Editors</a></li>', '<li><a href="/authors/duy-phung/">Founder and editor</a></li><li><a href="/editorial-policy/">Editorial policy</a></li>')
+footer = footer.replace('<li><a href="/privacy/">Privacy</a></li>', '<li><a href="/privacy/">Privacy</a></li><li><a href="/terms/">Terms</a></li>')
 header = header.replace('<a href="/landfills/">States</a>', '<a href="/transfer-stations/">Transfer stations</a>')
 header = header.replace('href="/transfer-stations/texas/"><span class="n">02', 'href="/transfer-stations/"><span class="n">02')
 favm = re.search(r'<link rel="icon" type="image/svg\+xml" href="(data:[^"]+)">', h)

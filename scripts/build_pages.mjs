@@ -1,4 +1,4 @@
-// Builds DumpSlip's static site pages: About, Editorial policy, Contact, Privacy, Our data, Dump prices, Drop-off, Junk removal, Disposal.
+// Builds DumpSlip's static site pages: About, Editorial policy, Contact, Privacy, Terms, Our data, Dump prices, Drop-off, Junk removal, Disposal.
 // Written in our own words. Fees on /dump-prices/ come only from src/curated.js (checked on official pages, with sources).
 // Images: src/pages_images.js, downloaded at build time by scripts/fetch_images.mjs. Static files: no Worker run, no D1 read.
 // Run: node scripts/build_pages.mjs   (after build_guides.mjs; then commit public/)
@@ -10,6 +10,7 @@ import { FOUNDER, ORG, AUTHOR, POLICY_PATH, avatar, byline } from '../src/entity
 import { loadGuides } from './build_guides.mjs';
 import { SERVICES } from '../src/services_data.js';
 import { PRICE_ROWS, checkRows, loadPrice, median, usd } from '../src/price_table.js';
+import { robotsFor } from '../src/launch.js';
 
 const PUB = new URL('../public/', import.meta.url);
 const ORIGIN = 'https://dumpslip.com';
@@ -47,7 +48,7 @@ ${sources.length ? `<section id="sources"><h2>Sources</h2><ul class="src">${sour
 ${foot ? `<div class="report" style="margin-top:24px"><span>Something wrong or out of date?</span><a href="/contact/#report">Report a change →</a></div>` : ''}
 </div></div>`;
   if (words(body) < 250) console.warn('thin page', path, words(body));
-  return page({ path, title, desc, robots: 'noindex', ld, body, image: imgs[0] ? { src: imgs[0].src.replace(/\.webp$/, '-og.jpg'), alt: imgs[0].alt } : null });
+  return page({ path, title, desc, robots: robotsFor(imgs.length >= 3), ld, body, image: imgs[0] ? { src: imgs[0].src.replace(/\.webp$/, '-og.jpg'), alt: imgs[0].alt } : null });
 }
 
 // ---------- About ----------
@@ -117,6 +118,26 @@ const privacy = () => docPage({
     { id: 'rights', h2: 'Your choices and rights', html: `<p>Because we hold almost no personal information, there is usually nothing to access or delete. If you have emailed us and want that message deleted, or have any privacy question, write to us at the address above and we will handle it promptly. Depending on where you live, such as California, you may have additional rights to know about or delete personal information. We honor those requests whatever your state.</p>` },
     { id: 'children', h2: 'Children', html: `<p>DumpSlip is a general reference site and is not directed to children under 13. We do not knowingly collect personal information from children.</p>` },
     { id: 'changes', h2: 'Changes to this policy', html: `<p>If we add anything that changes how data is handled, such as analytics or a contact form, we will update this page and its effective date before the change goes live.</p>` },
+  ],
+});
+
+// ---------- Terms ----------
+const terms = () => docPage({
+  path: '/terms/', crumb: 'Terms', key: 'terms', foot: false, updated: '2026-12-27',
+  title: 'Terms of use | DumpSlip',
+  desc: 'The terms for using DumpSlip: what our dump hours, fees and rules are for, what we can’t promise, and how you may reuse our text, data and photos.',
+  h1: 'Terms of use', lede: 'The rules for using this site, in plain words. The main one: check with the facility before you load the truck.',
+  imgAfter: ['accuracy', 'links'],
+  sections: [
+    { id: 'agree', h2: 'Using DumpSlip', html: `<p>Effective December 27, 2026. These terms cover your use of dumpslip.com, which is run by DumpSlip (“we”). By using the site you accept them. If you don’t agree with them, please don’t use the site. It is free to read and you don’t need an account.</p>` },
+    { id: 'accuracy', h2: 'Hours, fees and rules can change', toc: 'Accuracy', html: `<p>We check hours, fees and accepted items against official pages and show the date we did it. Operators still change them without notice, close for weather or holidays, and turn away loads at the gate. Pages built only from a state permit list say that hours and fees are not confirmed.</p><p>Treat what you read here as a starting point. Call the facility or read its own page before you drive. If its sign or staff say something different from DumpSlip, follow them.</p>` },
+    { id: 'estimates', h2: 'Cost estimates', html: `<p>Sample load costs are our own math from a posted fee and a typical weight. Your bill depends on the scale, the minimum charge, taxes and any surcharge the site adds. An estimate here is not a quote, and no facility has to honor it.</p>` },
+    { id: 'advice', h2: 'Not legal or safety advice', html: `<p>Our guides explain common disposal rules for household items. They are general information, not legal, environmental or safety advice for your situation. Local law, the product label and your waste department’s instructions come first, above all for fuel, chemicals, batteries and anything that contains refrigerant or asbestos.</p>` },
+    { id: 'links', h2: 'Other sites and companies', html: `<p>We link to city, county, state and company websites that we don’t control, and we aren’t responsible for what they say or do. DumpSlip is not a hauler, a landfill or a government agency. Any service you book is between you and the company that provides it.</p><p>We don’t carry ads or commission links today. If we add them, we will label them. Our <a href="${POLICY_PATH}">editorial policy</a> explains why they won’t decide what we list.</p>` },
+    { id: 'reuse', h2: 'Reusing our text, data and photos', toc: 'Reuse', html: `<p>You may quote short passages and cite our figures if you credit DumpSlip and link to the page you used. Please don’t copy whole pages or republish the directory. Facts from state lists and official fee schedules belong to no one here, and <a href="/our-data/">Our data</a> links the originals.</p><p>Photos come from other photographers under the license named beside each one. That license, not these terms, sets how you can use the photo.</p>` },
+    { id: 'conduct', h2: 'What not to do', html: `<p>Don’t try to break or overload the site, get around its security, or send reports you know are false. Automated tools must follow our robots.txt file and keep their request rate low.</p>` },
+    { id: 'liability', h2: 'No warranty and limits on liability', toc: 'Liability', html: `<p>The site is provided as it is, without warranties of any kind. As far as the law allows, we are not liable for losses that come from using it, such as a wasted trip, a refused load, a higher fee or a fine. Nothing in these terms limits rights that the law does not let us limit.</p>` },
+    { id: 'changes', h2: 'Changes and contact', html: `<p>We may update these terms and will change the date above when we do. For questions or permission to reuse something, write to <a href="mailto:${EMAIL}">${EMAIL}</a>. Our <a href="/privacy/">privacy policy</a> covers how we handle data.</p>` },
   ],
 });
 
@@ -361,7 +382,7 @@ const disposal = (guides) => {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const guides = await loadGuides();
   const out = async (p, html) => { const u = new URL(p.replace(/^\//, '') + 'index.html', PUB); await mkdir(new URL('.', u), { recursive: true }); await writeFile(u, html); };
-  const pages = [['/about/', about()], [POLICY_PATH, policy()], ['/contact/', contact()], ['/privacy/', privacy()], ['/our-data/', ourData()], ['/dump-prices/', dumpPrices()], ['/drop-off/', dropOff()], ['/junk-removal/', junk()], ['/disposal/', disposal(guides)]];
+  const pages = [['/about/', about()], [POLICY_PATH, policy()], ['/contact/', contact()], ['/privacy/', privacy()], ['/terms/', terms()], ['/our-data/', ourData()], ['/dump-prices/', dumpPrices()], ['/drop-off/', dropOff()], ['/junk-removal/', junk()], ['/disposal/', disposal(guides)]];
   for (const [p, h] of pages) await out(p, h);
   console.log('pages:', pages.map(([p, h]) => `${p} ${words(h.replace(/<script[\s\S]*?<\/script>/g, ''))}w`).join(', '));
 }

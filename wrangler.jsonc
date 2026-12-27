@@ -23,5 +23,7 @@
   // Cron runs may need more CPU for parsing the source files; billed only for CPU used.
   "limits": { "cpu_ms": 120000 },
   "observability": { "enabled": false },
+  // Keep the workers.dev address for checks once dumpslip.com is attached; it always sends noindex.
+  "workers_dev": true,
   "preview_urls": false
 }

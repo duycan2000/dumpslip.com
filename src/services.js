@@ -12,6 +12,7 @@ import { SERVICE_IMAGES_TX } from './images_hubs.js';
 import { IMAGES_BULK2 } from './images_bulk2.js';
 import { IMAGES_BULK3 } from './images_bulk3.js';
 import { imgFrom } from './curated.js';
+import { robotsFor } from './launch.js';
 
 const KIND = {
   'bulk-trash': { hub: '/bulk-trash/', hubName: 'Bulk trash', noun: 'bulk trash pickup' },
@@ -95,7 +96,7 @@ ${related}
 <section id="sources"><h2>Sources and last check</h2><ul class="src">${(x.sources || []).map(([n, u]) => `<li><a href="${esc(u)}" rel="nofollow">${esc(n)}</a>, checked ${esc(checked)}.</li>`).join('')}</ul><p style="margin-top:12px;font-size:.9em">DumpSlip is an independent guide. It is not affiliated with ${esc(x.provider || x.place)}, the State of ${esc(S.name)} or any government agency. Facts are summarized in our own words from the pages above; rules change, so confirm with the provider.</p><div class="report"><span>Something wrong or out of date?</span><a href="/contact/">Report a change →</a></div></section>
 </div></div>`;
   const abar = `<nav class="abar" aria-label="Quick actions">${x.phone ? `<a href="tel:${esc(x.phone)}">Call</a>` : ''}${x.website ? `<a href="${esc(x.website)}" rel="nofollow noopener" target="_blank">Official page</a>` : ''}<a href="#faq">Questions</a></nav>`;
-  return { path: x.path, indexable, html: page({ path: x.path, title: `${x.title} | DumpSlip`, desc: metaDesc, robots: 'noindex', ld, body, abar, image: imgs[0] ? { src: imgs[0].src.replace(/\.webp$/, '-og.jpg'), alt: imgs[0].alt } : null }) };
+  return { path: x.path, indexable, html: page({ path: x.path, title: `${x.title} | DumpSlip`, desc: metaDesc, robots: robotsFor(indexable), ld, body, abar, image: imgs[0] ? { src: imgs[0].src.replace(/\.webp$/, '-og.jpg'), alt: imgs[0].alt } : null }) };
 }
 
 // Hubs: /bulk-trash/, /trash-pickup/, /recycling-centers/, /recycling-centers/maryland/
@@ -203,7 +204,7 @@ ${refused.length ? `<section id="refused"><h2>What most ${esc(S.name)} cities re
 <section id="guides"><h2>Guides for bulky items</h2><p>How to prepare an item, and where it goes when the city will not take it.</p>${guideList('bulk-trash')}${trash.length ? `<p>Looking for your weekly pickup day instead? See ${trash.map((x) => `<a href="${x.path}">${esc(x.h1)}</a>`).join(', ')}.</p>` : ''}</section>
 <section id="faq"><h2>Questions</h2>${faqHtml(qa)}${imgs[2] ? fig(imgs[2]) : ''}</section>
 <section id="sources"><h2>Sources</h2><ul class="src">${list.map((x) => `<li>${esc(x.placeFull || x.place)}: ${x.website ? `<a href="${esc(x.website)}" rel="nofollow">${esc(x.provider || 'official page')}</a>` : esc(x.provider || '')}, checked ${esc(fmtDate(x.checked))}.</li>`).join('')}</ul><p style="margin-top:12px;font-size:.9em">DumpSlip is an independent guide and is not affiliated with any city listed here.</p></section>`, { week: 'Set schedule', book: 'Booking needed', rules: 'Times and limits', fees: 'Fees' })}`;
-  return { path, indexable: hubReady(imgs), html: page({ path, title: `${C.title} | DumpSlip`, desc: C.desc, robots: 'noindex', ld: [crumbLd(trail), hubLd(`${name} by city`, path, imgs), faqLd(qa)], body, image: ogOf(imgs) }) };
+  return { path, indexable: hubReady(imgs), html: page({ path, title: `${C.title} | DumpSlip`, desc: C.desc, robots: robotsFor(hubReady(imgs)), ld: [crumbLd(trail), hubLd(`${name} by city`, path, imgs), faqLd(qa)], body, image: ogOf(imgs) }) };
 }
 export function renderServiceHubs() {
   const out = [];
@@ -224,7 +225,7 @@ ${extra}${refused.length ? `<section id="refused"><h2>What most places refuse</h
 ${kind === 'recycling' ? '' : `<section id="guides"><h2>Guides for items the truck leaves behind</h2><p>How to prepare an item, and where it goes when pickup will not take it.</p>${guideList(kind)}<p>See <a href="/guides/">all disposal guides</a>, or <a href="/junk-removal/">junk removal options</a> if it has to go today.</p></section>
 `}<section id="faq"><h2>Questions</h2>${faqHtml(qa)}${imgs[2] ? fig(imgs[2]) : ''}</section>
 <section id="sources"><h2>Sources</h2><ul class="src">${list.map((x) => `<li>${esc(x.placeFull || x.place)}: ${x.website ? `<a href="${esc(x.website)}" rel="nofollow">${esc(x.provider || 'official page')}</a>` : esc(x.provider || '')}, checked ${esc(fmtDate(x.checked))}.</li>`).join('')}</ul><p style="margin-top:12px;font-size:.9em">DumpSlip is an independent guide and is not affiliated with any city, county or hauler.</p></section>`)}`;
-    out.push({ path, indexable: hubReady(imgs), html: page({ path, title: `${name} | DumpSlip`, desc, robots: 'noindex', ld: [crumbLd(trail), hubLd(name, path, imgs), faqLd(qa)], body, image: ogOf(imgs) }) });
+    out.push({ path, indexable: hubReady(imgs), html: page({ path, title: `${name} | DumpSlip`, desc, robots: robotsFor(hubReady(imgs)), ld: [crumbLd(trail), hubLd(name, path, imgs), faqLd(qa)], body, image: ogOf(imgs) }) });
   };
   hub('/bulk-trash/', 'Bulk trash pickup by city', SERVICES.filter((x) => x.kind === 'bulk-trash'), 'How each city or county collects couches, mattresses and branches: schedules, limits and what to do instead.', 'bulk-trash', 'Bulk trash pickup by city and county: how often it comes, how to book, size limits, costs and refused items, checked on each official page.');
   hub('/trash-pickup/', 'Trash pickup days by place', SERVICES.filter((x) => x.kind === 'trash-pickup'), 'Pickup days, holiday changes and set-out rules, from each city or county’s own pages.', 'trash-pickup', 'Trash pickup days by city and county in Texas and Maryland: how to find your day, set-out times, cart limits, bulky items and holiday changes.');
