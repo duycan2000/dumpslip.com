@@ -77,6 +77,11 @@ export const REUSED_IMAGES = {
     again('truck-scale-at-recycling-plant', 'A truck scale. What you pay often comes down to the weight shown here and the operator’s fee schedule.'),
     again('city-recycling-drop-off-center', 'A city recycling drop-off center. Hours and rules at sites like this change, and reports from visitors help.'),
   ],
+  terms: [
+    again('truck-scale-at-recycling-plant', 'A truck scale at a recycling plant. The operator’s scale and fee schedule decide what you pay, not our estimate.'),
+    again('county-recycling-center-drop-off', 'A county recycling center. The rules posted at the site come before anything written here.'),
+    again('epa-office-building', 'An EPA office building. We link to government pages, but no agency runs or endorses DumpSlip.'),
+  ],
   policy: [
     again('epa-office-building', 'An EPA office building. Federal, state and local agency pages are the sources behind our guides.'),
     again('truck-on-weigh-scale', 'A loaded truck on a scale. We take fees from the operator’s own schedule.'),

@@ -8,6 +8,7 @@ import { SERVICES } from '../src/services_data.js';
 import { page, esc, fmtDate, fig, hubImages, ogOf, ORIGIN } from '../src/render.js';
 import { loadGuides } from './build_guides.mjs';
 import { ORG } from '../src/entity.js';
+import { robotsFor } from '../src/launch.js';
 
 const PUB = new URL('../public/', import.meta.url);
 const TPL = new URL('./home.template.html', import.meta.url);
@@ -248,7 +249,7 @@ ${SEARCH_FORM('find')}
 <script>{const $=s=>document.querySelector(s);${searchJs(guides)}
 const q0=new URLSearchParams(location.search).get('q')||'';$('#q').value=q0;if(q0)show(q0,60);
 $('#find').addEventListener('submit',e=>{e.preventDefault();const v=$('#q').value.trim();history.replaceState(null,'','?q='+encodeURIComponent(v));show(v,60)});}</script>`;
-  return page({ path: '/search/', title: 'Search landfills, transfer stations and guides | DumpSlip', desc: 'Search DumpSlip for landfills, transfer stations, drop-off sites, bulk trash pages and disposal guides in Texas, Maryland and Arizona.', robots: 'noindex', ld: [], body });
+  return page({ path: '/search/', title: 'Search landfills, transfer stations and guides | DumpSlip', desc: 'Search DumpSlip for landfills, transfer stations, drop-off sites, bulk trash pages and disposal guides in Texas, Maryland and Arizona.', robots: robotsFor(false), ld: [], body });
 }
 
 await writeFile(new URL('index.html', PUB), await home());

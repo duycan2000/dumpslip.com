@@ -9,6 +9,7 @@ import { imgFrom } from '../src/curated.js';
 import { GUIDE_IMAGES } from '../src/guides_images.js';
 import { REUSED_IMAGES } from '../src/pages_images.js';
 import { FOUNDER, ORG, AUTHOR, PERSON, POLICY_PATH, avatar, byline } from '../src/entity.js';
+import { robotsFor } from '../src/launch.js';
 
 const DIR = new URL('../src/guides/', import.meta.url);
 const PUB = new URL('../public/', import.meta.url);
@@ -65,7 +66,7 @@ ${related.length ? `<section id="related"><h2>Related guides</h2><div class="nea
 <div class="author" style="margin-top:18px">${avatar}<div><b><a href="${FOUNDER.path}">${FOUNDER.name}</a>, ${esc(FOUNDER.role)}</b><p>${esc(FOUNDER.short)} See <a href="${POLICY_PATH}">how we write and check guides</a>.</p></div></div>
 <div class="report"><span>Something wrong or out of date?</span><a href="/contact/">Report a change →</a></div></section>
 </div></div>`;
-  return page({ path, title: `${g.title} | DumpSlip`, desc: g.desc, robots: 'noindex', ld, body, image: imgs[0] ? { src: imgs[0].src.replace(/\.webp$/, '-og.jpg'), alt: imgs[0].alt } : null });
+  return page({ path, title: `${g.title} | DumpSlip`, desc: g.desc, robots: robotsFor(imgs.length >= 3), ld, body, image: imgs[0] ? { src: imgs[0].src.replace(/\.webp$/, '-og.jpg'), alt: imgs[0].alt } : null });
 }
 
 function renderHub(all) {
@@ -86,7 +87,7 @@ function renderHub(all) {
 ${hubDoc(`${imgs[0] ? fig(imgs[0], true) : ''}
 ${groups.map(([id, h, list], i) => `<section id="${id}"><h2>${h}</h2><div class="guides">${list.map((g) => `<a class="guide" href="/guides/${g.slug}/"><span class="k">${esc(g.cat)}</span><b>${esc(g.h1)}</b><p>${esc(g.card)}</p><span class="r">Updated ${esc(fmtDate(g.updated))}</span></a>`).join('')}</div>${i === 0 && imgs[1] ? fig(imgs[1]) : ''}</section>`).join('\n')}
 <section id="how"><h2>How to use these disposal guides</h2><p>Start with what the item is made of, because that decides who will take it. Anything that can burn, leak or poison, such as paint, fuel, antifreeze and batteries, stays out of the trash cart and goes to a <a href="/drop-off/">household hazardous waste site</a> or a store that takes it back.</p><p>Big but harmless items, such as couches and mattresses, usually go out with <a href="/bulk-trash/">city bulk trash pickup</a>. If your city does not offer it, a landfill or transfer station is next. Check <a href="/dump-prices/">dump prices</a> first, because many sites charge a minimum even for one item.</p><p>Heavy material such as concrete and dirt is charged by the ton at most dumps, so a recycling yard is often cheaper. Each guide lists the steps, the rules in Texas, Maryland and Arizona, and the official pages we used.</p><p>If your item has no guide yet, look it up in <a href="/disposal/">what goes where</a>.</p>${imgs[2] ? fig(imgs[2]) : ''}</section>`, { hazardous: 'Hazardous items', bulky: 'Furniture and appliances', home: 'Home and yard', how: 'How to use these guides' })}`;
-  return page({ path, title: 'Disposal guides: how to get rid of anything | DumpSlip', desc: 'Disposal guides for tires, mattresses, paint, concrete, yard waste, batteries, appliances, fuel and more, step by step and with official sources.', robots: 'noindex', ld, body, image: ogOf(imgs) });
+  return page({ path, title: 'Disposal guides: how to get rid of anything | DumpSlip', desc: 'Disposal guides for tires, mattresses, paint, concrete, yard waste, batteries, appliances, fuel and more, step by step and with official sources.', robots: robotsFor(true), ld, body, image: ogOf(imgs) });
 }
 
 function renderAuthor(all) {
@@ -105,7 +106,7 @@ ${hubDoc(`<section id="background"><h2>About Duy Phung</h2><p>Duy has worked on 
 <section id="role"><h2>What Duy does at DumpSlip</h2><p>As founder and editor, Duy is responsible for what DumpSlip covers, how its pages are built and what gets corrected. The aim is the same as in client work: take something confusing, such as a county fee schedule, and make it easy to read before you load the truck.</p>${fig(imgs[0])}<p>Duy’s background is in building websites, so DumpSlip does not ask you to take its word on waste rules. Hours, fees and accepted items come from the city, county, state agency or company in charge, and checked pages link to those sources. The <a href="${POLICY_PATH}">editorial policy</a> explains how that works, and <a href="/our-data/">Our data</a> lists the public records behind the site.</p></section>
 <section id="contact"><h2>Get in touch</h2><p>Found a wrong price or a site that has closed? <a href="/contact/#report">Report a change</a> or write to <a href="mailto:contact@dumpslip.com">contact@dumpslip.com</a>. For Duy’s professional background, see <a href="${FOUNDER.linkedin}" rel="me noopener" target="_blank">Duy’s LinkedIn profile</a>.</p>${fig(imgs[1])}</section>
 <section id="guides"><h2>Guides on DumpSlip</h2><div class="near2">${all.map((g) => `<a href="/guides/${g.slug}/"><span><b>${esc(g.h1)}</b><br><small>${esc(g.card)}</small></span><span class="d">→</span></a>`).join('')}</div></section>`, { background: 'Background', role: 'Role at DumpSlip', contact: 'Get in touch', guides: 'Guides' })}`;
-  return page({ path, title: `${FOUNDER.name}, Founder and Editor of DumpSlip`, desc: 'Duy Phung is the founder and editor of DumpSlip. See Duy’s background in websites and small business, role on the site and how to get in touch.', robots: 'noindex', ld, body, image: { src: FOUNDER.og, alt: 'Duy Phung, founder and editor of DumpSlip' } });
+  return page({ path, title: `${FOUNDER.name}, Founder and Editor of DumpSlip`, desc: 'Duy Phung is the founder and editor of DumpSlip. See Duy’s background in websites and small business, role on the site and how to get in touch.', robots: robotsFor(true), ld, body, image: { src: FOUNDER.og, alt: 'Duy Phung, founder and editor of DumpSlip' } });
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

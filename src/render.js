@@ -6,6 +6,7 @@ import { SERVICES } from './services_data.js';
 import { dist, closest, servicesNear, servicesIn, guidesFor } from './links.js';
 import { bulkHubPath } from './bulk_states.js';
 import { fitTitle, pickTitle, clipDesc, buildDesc, sentencesOf, followOfficial, FACILITY_DESC } from './seo.js';
+import { robotsFor } from './launch.js';
 
 export const ORIGIN = 'https://dumpslip.com';
 const LMOP_INFO = 'https://www.epa.gov/lmop/landfill-technical-data';
@@ -225,7 +226,7 @@ ${extra.length ? `<section id="more"><h2>More about this site</h2>${extra.map(([
   const full = `${f.name}, ${a.city || f.county + ' County'} ${S.abbr}`;
   const facTitle = pickTitle([`${full}: ${kindInfo} | DumpSlip`, `${full}: ${kindInfo}`, `${plain}, ${at2}: ${kindInfo}`, `${plain}, ${at2}: ${shortInfo}`, `${plain}, ${S.abbr}: ${shortInfo}`, `${plain}: ${shortInfo}`, plain]);
   const abar = `<nav class="abar" aria-label="Quick actions">${cur.phone ? `<a href="tel:${esc(cur.phone)}">Call</a>` : ''}<a href="${maps}" rel="nofollow noopener" target="_blank">Directions</a><a href="#nearby">Nearby</a></nav>`;
-  return { path, indexable, name: f.name, html: page({ path, title: facTitle, desc, robots: 'noindex', ld, body, abar, image: imgs[0] ? { src: imgs[0].src.replace(/\.webp$/, '-og.jpg'), alt: imgs[0].alt } : null }) };
+  return { path, indexable, name: f.name, html: page({ path, title: facTitle, desc, robots: robotsFor(indexable), ld, body, abar, image: imgs[0] ? { src: imgs[0].src.replace(/\.webp$/, '-og.jpg'), alt: imgs[0].alt } : null }) };
 }
 
 
@@ -327,7 +328,7 @@ ${X.sections.map(([id, h, html]) => `<section id="${id}"><h2>${esc(h)}</h2>${htm
 <section id="counties"><h2>${esc(shortName)} by county</h2>${counties.map((c) => `<h3 id="${String(c).toLowerCase().replace(/[^a-z]+/g, '-')}">${esc(c)} County</h3><div class="near2">${byCounty.get(c).sort((p, q) => p.name.localeCompare(q.name)).map((f) => `<a href="${kindPath(f)}"><span><b>${esc(fixName(f.name))}</b><br><small>${esc(S.types[f.ptype].short)}${f.addr1 || f.city ? ' · ' + esc([f.addr1, f.city].filter(Boolean).join(', ')) : ''}</small></span></a>`).join('')}</div>`).join('')}</section>
 <section id="faq"><h2>Questions</h2>${faqHtml(qa)}${imgs[2] ? fig(imgs[2]) : ''}</section>
 <section id="sources"><h2>Sources</h2><ul class="src"><li><a href="${S.list[1]}" rel="nofollow">${esc(S.list[0])}</a>, data of ${esc(at)}. Only sites with an active status are shown.</li><li>${S.hubTypes}</li></ul><p style="margin-top:12px;font-size:.9em">DumpSlip is an independent guide and is not affiliated with ${esc(S.regulator?.name || 'the Texas Commission on Environmental Quality')} or any government agency.</p></section>`)}`;
-  return { path, indexable: hubReady(imgs), html: page({ path, title: `${shortName}: ${list.length} Active Sites by County | DumpSlip`, desc: `${shortName} by county: ${list.length} active sites from the ${S.reg} list, with checked hours and gate fees, banned items and free resident drop-offs.`, robots: 'noindex', ld: [crumbLd(trail), hubLd(name, path, imgs), faqLd(qa)], body, image: ogOf(imgs) }) };
+  return { path, indexable: hubReady(imgs), html: page({ path, title: `${shortName}: ${list.length} Active Sites by County | DumpSlip`, desc: `${shortName} by county: ${list.length} active sites from the ${S.reg} list, with checked hours and gate fees, banned items and free resident drop-offs.`, robots: robotsFor(hubReady(imgs)), ld: [crumbLd(trail), hubLd(name, path, imgs), faqLd(qa)], body, image: ogOf(imgs) }) };
 }
 
 // /landfills/ and /transfer-stations/: list the states, compare them, explain the site types and link the checked sites.
@@ -375,7 +376,7 @@ ${checkedHtml ? `<section id="checked"><h2>Sites with checked hours and fees</h2
 <section id="faq"><h2>Questions</h2>${faqHtml(qa)}${imgs[2] ? fig(imgs[2]) : ''}</section>
 <section id="more"><h2>Other guides</h2><div class="near2"><a href="${isLf ? '/transfer-stations/' : '/landfills/'}"><span><b>${isLf ? 'Transfer stations' : 'Landfills'} by state</b></span></a><a href="/dump-prices/"><span><b>Dump prices</b></span></a><a href="/bulk-trash/"><span><b>Bulk trash pickup by city</b></span></a><a href="/trash-pickup/"><span><b>Trash pickup days</b></span></a></div></section>
 <section id="sources"><h2>Sources</h2><ul class="src">${STATE_ORDER.map((k) => `<li>${esc(STATES[k].name)}: <a href="${STATES[k].list[1]}" rel="nofollow">${esc(STATES[k].list[0])}</a>. Only sites with an active status are shown.</li>`).join('')}${isLf ? `<li>Landfill gas and size data: <a href="${LMOP_INFO}" rel="nofollow">EPA Landfill Methane Outreach Program</a>.</li>` : ''}</ul><p style="margin-top:12px;font-size:.9em">DumpSlip is an independent guide and is not affiliated with any state agency or site operator.</p></section>`)}`;
-  return { path, indexable: hubReady(imgs), html: page({ path, title: `${isLf ? 'Landfills' : 'Transfer Stations'} by State: Hours, Fees and Permit Data | DumpSlip`, desc: `${isLf ? 'Landfills' : 'Transfer stations'} by state: ${total} active sites in ${live}, with site types, checked hours, gate fees and what to know before you go.`, robots: 'noindex', ld: [crumbLd(trail), hubLd(isLf ? 'Landfills by state' : 'Transfer stations by state', path, imgs), faqLd(qa)], body, image: ogOf(imgs) }) };
+  return { path, indexable: hubReady(imgs), html: page({ path, title: `${isLf ? 'Landfills' : 'Transfer Stations'} by State: Hours, Fees and Permit Data | DumpSlip`, desc: `${isLf ? 'Landfills' : 'Transfer stations'} by state: ${total} active sites in ${live}, with site types, checked hours, gate fees and what to know before you go.`, robots: robotsFor(hubReady(imgs)), ld: [crumbLd(trail), hubLd(isLf ? 'Landfills by state' : 'Transfer stations by state', path, imgs), faqLd(qa)], body, image: ogOf(imgs) }) };
 }
 
 // Match a state-listed landfill to an EPA LMOP record: same state, within 2 miles, or name overlap within 10 miles.
