@@ -12,6 +12,7 @@ import { SERVICE_IMAGES_TX } from './images_hubs.js';
 import { IMAGES_BULK2 } from './images_bulk2.js';
 import { IMAGES_BULK3 } from './images_bulk3.js';
 import { IMAGES_TRASH1 } from './images_trash1.js';
+import { IMAGES_TRASH2 } from './images_trash2.js';
 import { imgFrom } from './curated.js';
 import { robotsFor } from './launch.js';
 
@@ -22,7 +23,7 @@ const KIND = {
   'drop-off': { hub: '/landfills/maryland/', hubName: 'Maryland landfills', noun: 'drop-off centers' },
 };
 const linkify = (s) => esc(s);
-const imagesOf = (x) => (IMAGES_MDAZ[x.key] || SERVICE_IMAGES_TX[x.key] || IMAGES_BULK2[x.key] || IMAGES_BULK3[x.key] || IMAGES_TRASH1[x.key] || []).map((a) => imgFrom(a));
+const imagesOf = (x) => (IMAGES_MDAZ[x.key] || SERVICE_IMAGES_TX[x.key] || IMAGES_BULK2[x.key] || IMAGES_BULK3[x.key] || IMAGES_TRASH1[x.key] || IMAGES_TRASH2[x.key] || []).map((a) => imgFrom(a));
 
 export const serviceImagesAll = () => SERVICES.map((x) => [x.key, imagesOf(x)]);
 
@@ -53,7 +54,7 @@ function relatedHtml(x, S, facilities) {
   }[x.kind];
   const intro = checked ? 'These sites are the closest ones with hours and gate fees we have checked. Check who can use each site before you load up.' : 'These are the closest landfills on the state list. We have not checked their hours or fees yet, so call first.';
   return `${sites.length ? `<section id="dumps"><h2>Dumps near ${esc(x.place)}</h2><p>${intro}</p><div class="near2">${sites.map(([f]) => facLink(f)).join('')}</div><p style="margin-top:12px">See all <a href="/landfills/${S.slug}/">${S.name} landfills</a> or <a href="/transfer-stations/${S.slug}/">${S.name} transfer stations</a>.</p></section>` : ''}
-<section id="related"><h2>${nearby.length ? 'Nearby places and disposal guides' : others.length ? `Other ${S.name} places and disposal guides` : 'Prices and disposal guides'}</h2><p>${up}</p><ul style="padding-left:20px">${others.map((o) => `<li><a href="${o.path}">${esc(o.h1)}</a></li>`).join('')}<li><a href="/dump-prices/">Dump prices: what a load costs by state</a></li><li><a href="/junk-removal/">Junk removal: when to hire someone</a></li>${guidesFor(x.kind).map(([u, n]) => `<li><a href="${u}">${n}</a></li>`).join('')}</ul></section>`;
+<section id="related"><h2>${nearby.length ? 'Nearby places and disposal guides' : others.length ? `Other ${S.name} places and disposal guides` : 'Prices and disposal guides'}</h2><p>${up}</p><ul style="padding-left:20px">${others.map((o) => `<li><a href="${o.path}">${esc(o.h1)}</a></li>`).join('')}<li><a href="/dump-prices/">Dump prices: what a load costs by state</a></li><li><a href="/junk-removal/">Junk removal: when to hire someone</a></li><li><a href="/dumpster-rental/">Dumpster rental: which size to order</a></li>${guidesFor(x.kind).map(([u, n]) => `<li><a href="${u}">${n}</a></li>`).join('')}</ul></section>`;
 }
 
 export function renderService(x, facilities = []) {
