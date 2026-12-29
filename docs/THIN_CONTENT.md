@@ -115,3 +115,12 @@ Fourteen trash pickup pages (`src/services_trash1.js`), four Texas recycling cen
 - **Refresh in January 2027:** Baltimore County schedule and holidays (posts January 1), Surprise holiday list, Hagerstown holiday closings.
 - **Skipped:** Prince George's County (site refuses access), Grand Prairie (schedule only behind an address search).
 - Next candidates: Richardson, Mansfield, Keller, Goodyear, Flower Mound, Carrollton, Tyler, Pearland, Glendale, Gilbert trash pickup.
+
+### 29/12/2026: trash pickup batch 2, Texas recycling batch 2, dumpster rental hub
+
+Thirteen trash pickup pages (`src/services_trash2.js`), five Texas recycling center pages (`src/services_recycling_tx2.js`), images in `src/images_trash2.js`, and seven dumpster rental pages (`scripts/dumpster_pages.mjs`: hub, 10, 15, 20, 30 and 40 yard, concrete).
+
+- **Dumpster pages:** rental company pages sell one size. Ours show the weight side: what the load weighs, where the weight limit bites before the box is full, and what the same load costs at a public dump using the fees we checked. Size and weight figures are ranges with a source; the pages say when a number is an estimate.
+- **Concrete:** the EPA 860 lb per cubic yard figure is for loose broken concrete. Solid concrete is about 4,050 lb per cubic yard. Do not mix them.
+- **Skipped (site refused access on 29/12):** Avondale, Peoria, Tucson, Glendale, Mesa, San Antonio, Goodyear, Waco, Tyler, Denton, Keller, Lubbock, Richardson, Flower Mound. Try again from a normal browser.
+- **Refresh in January 2027:** Midland cart fee, Grapevine and Mansfield 2027 holiday schedules, Pearland recycling closures.

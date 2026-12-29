@@ -5,6 +5,8 @@ import { BULK2 } from './services_bulk2.js';
 import { BULK3 } from './services_bulk3.js';
 import { trash1 } from './services_trash1.js';
 import { RECYCLING_TX } from './services_recycling_tx.js';
+import { trash2 } from './services_trash2.js';
+import { RECYCLING_TX2 } from './services_recycling_tx2.js';
 const BASE = [
  {
   "key": "/trash-pickup/anne-arundel-county-md/",
@@ -5719,4 +5721,4 @@ const BASE = [
  }
 ];
 const EARLIER = [...BASE, ...BULK2, ...BULK3];
-export const SERVICES = [...EARLIER, ...trash1((path) => EARLIER.find((x) => x.path === path).dropoff), ...RECYCLING_TX];
+export const SERVICES = [...EARLIER, ...trash1((path) => EARLIER.find((x) => x.path === path).dropoff), ...RECYCLING_TX, ...trash2((path) => EARLIER.find((x) => x.path === path).dropoff), ...RECYCLING_TX2];

@@ -67,6 +67,43 @@ export const PAGE_IMAGES = {
     ['yard-waste-into-dumpster', 'BLM Staff dumps overgrowth into dumpster (53215769841).jpg', 2048, 'Public domain', 'Bureau of Land Management Utah',
       'Worker tipping cut brush and overgrowth into a dumpster', 'Brush going into a dumpster. Yard waste often has its own pickup day or drop-off.'],
   ],
+  // Dumpster rental pages, scripts/dumpster_pages.mjs (checked on Commons 2026-12-29).
+  "dumpster-rental": [
+   ["roll-off-dumpster-on-truck", "Roll-Off.jpg", 1867, "CC BY-SA 3.0", "Boomer77", "Roll-off dumpster tilted on the back of a delivery truck", "A roll-off truck. The bed tilts and the container slides down onto the driveway."],
+   ["roll-off-dumpster-green-parking-lot", "2008-07-12 Green WM trash container in Durham.jpg", 3888, "CC BY-SA 4.0", "Ildar Sagdejev", "Green roll-off dumpster on a parking lot in Durham, North Carolina", "A roll-off container in Durham, North Carolina."],
+   ["roll-off-dumpster-renovation-site", "Presidents Hall reconstruction, Mosaic Community Campus 2023-06-01.jpg", 3925, "CC BY-SA 4.0", "Xnatedawgx", "Blue roll-off dumpster outside a brick building under renovation", "A container at a building renovation in 2023."],
+  ],
+  "dumpster-10": [
+   ["small-open-dumpster-street", "Debris bin (43695976985).jpg", 4032, "CC BY 2.0", "Eric Fischer", "Small open orange dumpster at the side of a street", "A small open bin at the curb in Helsinki. Size not stated by the photographer."],
+   ["small-dumpster-construction-fence", "Dumpster and construction fences (42158242971).jpg", 4032, "CC BY 2.0", "Eric Fischer", "Green dumpster behind construction barriers next to parked cars", "A street bin behind barriers in Helsinki. In many US cities a bin on the street needs a permit."],
+   ["trailer-mounted-dumpster-dallas", "Roadrunner mobile dumpster.jpg", 3264, "Public domain", "Bonou240", "Green trailer-mounted dumpster parked in Dallas, Texas", "A trailer dumpster in Dallas. It is towed in place of a roll-off truck."],
+  ],
+  "dumpster-15": [
+   ["dumpster-rental-truck-15-yard", "DumpExpress.jpg", 660, "CC BY-SA 4.0", "Dump Express", "Truck carrying a green dumpster marked with the number 15", "A rental truck with a container marked 15."],
+   ["empty-dumpster-inside-view", "Empty dumpster.jpg", 3968, "CC BY-SA 4.0", "Kotivalo", "Inside of an empty open-top dumpster", "An empty open-top container. Look inside for leftover debris before you load."],
+   ["dumpster-building-addition", "Napoleon SciWing Addition.jpg", 960, "CC0", "Jacob Graham", "Low roll-off dumpster in front of a building addition", "A low container outside a building addition in 2013."],
+  ],
+  "dumpster-20": [
+   ["20-yard-dumpster-house", "20-yard-dumpster-rentals.jpg", 2048, "CC BY-SA 4.0", "Rubbishinc", "Red 20 yard dumpster in front of a house", "A 20 yard dumpster beside a house."],
+   ["roll-off-dumpster-cleanup-volunteer", "LargewastecontainerOperationCleanSweepAug2013.jpg", 3872, "CC BY 2.0", "Dale Frost, Port of San Diego", "Volunteer throwing debris into a gray roll-off dumpster", "Filling a roll-off at a San Diego cleanup in 2013."],
+   ["dumpster-truck-delivery-operator", "2008-11-11 Unloading dumspter from a truck.jpg", 3888, "CC BY-SA 4.0", "Ildar Sagdejev", "Operator unloading a dumpster from a truck", "Containers being unloaded in Durham, North Carolina. The truck needs room in front and overhead."],
+  ],
+  "dumpster-30": [
+   ["30-yard-dumpster-building-site", "30-yard-dumpster-rentals.jpg", 1600, "CC BY-SA 4.0", "Rubbishinc", "Red 30 yard dumpster beside a building under construction", "A 30 yard dumpster at a building site."],
+   ["roll-off-dumpster-blue-rear-door", "2008-07-12 Blue AW trash container at NCSSM.jpg", 3888, "CC BY-SA 4.0", "Ildar Sagdejev", "Blue roll-off dumpster with its rear door closed", "The rear door swings open, so you can walk heavy items in."],
+   ["roll-off-dumpster-shop-renovation", "Maple St Jimmy Johns Carpetbaggers.jpg", 3955, "CC BY 2.0", "Infrogmation of New Orleans", "Pink roll-off dumpster outside a building being renovated in New Orleans", "A roll-off on a street in New Orleans in 2013."],
+  ],
+  "dumpster-40": [
+   ["large-roll-off-dumpster-pavement", "Dumpster for building repairs outside of Washington National Cathedral 4.jpg", 3264, "CC0", "Ser Amantio di Nicolao", "Long gray roll-off dumpster on pavement with a traffic cone", "A long roll-off used during repairs at Washington National Cathedral."],
+   ["roll-off-bin-workers-cover", "Blue Grass Chemical Agent-Destruction Pilot Plant Roll Off Bin (48544549382).jpg", 5131, "CC BY 2.0", "PEO ACWA", "Two workers removing the cover from a long blue roll-off bin", "Workers uncover a roll-off bin at a plant in Kentucky. Loads are covered before they go on the road."],
+   ["dumpster-lifted-onto-truck", "Truck picks up dumpster (41987528235).jpg", 4032, "CC BY 2.0", "Eric Fischer", "Truck pulling a large open dumpster onto its bed", "Pickup of an open container. Nothing may stick out above the rim."],
+  ],
+  "dumpster-concrete": [
+   ["broken-concrete-and-rebar-pile", "Pile of concrete and rebar.jpg", 3492, "CC BY-SA 3.0", "Downtowngal", "Pile of broken concrete with steel rebar", "Broken concrete with rebar. Ask if the recycler takes concrete with steel in it."],
+   ["concrete-slab-removal-excavator", "Slab Removal VA (8448148944).jpg", 3488, "Public domain", "Federal Highway Administration", "Excavator lifting a concrete slab from a road", "Crews lifting out a concrete slab (Federal Highway Administration)."],
+   ["broken-concrete-block-rubble-pile", "Pile of Broken Concrete Block Rubble.jpg", 3072, "CC0", "Paul The Writer", "Broken concrete blocks and mortar in a pile", "Broken block and mortar. Mixed with sand and dirt, it may not count as clean concrete."],
+  ],
+  // end dumpster
 };
 
 // Photos already downloaded for the pages above, shown again with their own captions on the author and editorial policy

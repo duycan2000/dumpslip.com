@@ -1,4 +1,4 @@
-// Builds DumpSlip's static site pages: About, Editorial policy, Contact, Privacy, Terms, Our data, Dump prices, Drop-off, Junk removal, Disposal.
+// Builds DumpSlip's static site pages: About, Editorial policy, Contact, Privacy, Terms, Our data, Dump prices, Drop-off, Junk removal, Disposal, Dumpster rental.
 // Written in our own words. Fees on /dump-prices/ come only from src/curated.js (checked on official pages, with sources).
 // Images: src/pages_images.js, downloaded at build time by scripts/fetch_images.mjs. Static files: no Worker run, no D1 read.
 // Run: node scripts/build_pages.mjs   (after build_guides.mjs; then commit public/)
@@ -11,6 +11,7 @@ import { loadGuides } from './build_guides.mjs';
 import { SERVICES } from '../src/services_data.js';
 import { PRICE_ROWS, checkRows, loadPrice, median, usd } from '../src/price_table.js';
 import { robotsFor } from '../src/launch.js';
+import { dumpsterPages } from './dumpster_pages.mjs';
 
 const PUB = new URL('../public/', import.meta.url);
 const ORIGIN = 'https://dumpslip.com';
@@ -23,9 +24,9 @@ export const pageImagesAll = () => Object.entries(PAGE_IMAGES).map(([k, rows]) =
 const words = (html) => html.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
 
 // Generic doc page: hero, table of contents, sections with the 2nd and 3rd images placed after named sections, optional FAQ and sources.
-function docPage({ path, crumb, title, desc, h1, lede, pill, key, sections, imgAfter = [], faq = [], sources = [], type = 'WebPage', extraLd = [], foot = true, updated = UPDATED }) {
+function docPage({ path, crumb, title, desc, h1, lede, pill, key, sections, imgAfter = [], faq = [], sources = [], type = 'WebPage', extraLd = [], foot = true, updated = UPDATED, parent = null }) {
   const imgs = (PAGE_IMAGES[key] || REUSED_IMAGES[key] || []).map(imgFrom);
-  const trail = [['Home', '/'], [crumb, path]];
+  const trail = [['Home', '/'], ...(parent ? [parent] : []), [crumb, path]];
   const after = {}; imgAfter.forEach((id, i) => { if (imgs[i + 1]) (after[id] ||= []).push(imgs[i + 1]); });
   const secs = sections.map((s, i) => `<section id="${s.id}"><h2>${esc(s.h2)}</h2>${s.html}${i === 0 && imgs[0] ? fig(imgs[0], true) : ''}${(after[s.id] || []).map((im) => fig(im)).join('')}</section>`).join('\n');
   const toc = [...sections.map((s) => [s.id, s.toc || s.h2]), ...(faq.length ? [['faq', 'Questions']] : []), ...(sources.length ? [['sources', 'Sources']] : [])];
@@ -327,7 +328,7 @@ const junk = () => docPage({
 </tbody></table></div>` },
     { id: 'pickup', h2: 'Start with your city’s bulk pickup', html: `<p>Many cities pick up furniture, mattresses and appliances at the curb on a set schedule or by appointment. It is usually the cheapest option for a few items. Rules on size, quantity and what counts as bulk differ a lot, so see <a href="/bulk-trash/">bulk trash pickup</a> for your city.</p>` },
     { id: 'diy', h2: 'Hauling it yourself', html: `<p>If you have a pickup or trailer, the dump is often the cheapest choice for a full load. Check the site’s rules first: some only take residents, some charge a minimum, and many turn away tires, paint or appliances with refrigerant. See <a href="/dump-prices/">dump prices</a> and <a href="/landfills/">landfills by state</a>.</p>` },
-    { id: 'dumpster', h2: 'Renting a dumpster', html: `<p>Roll-off dumpsters are priced by size, the number of days and a weight allowance. Going over the weight limit adds a charge per ton. Concrete, dirt and roofing are heavy and may need a special container. If the dumpster sits on the street, your city may require a permit.</p>` },
+    { id: 'dumpster', h2: 'Renting a dumpster', html: `<p>Roll-off dumpsters are priced by size, the number of days and a weight allowance. Going over the weight limit adds a charge per ton. Concrete, dirt and roofing are heavy and may need a special container. If the dumpster sits on the street, your city may require a permit.</p><p>Our <a href="/dumpster-rental/">dumpster rental guide</a> compares sizes, posted prices and permit costs. For one project, start with the size: <a href="/dumpster-rental/10-yard-dumpster/">10 yard</a>, <a href="/dumpster-rental/20-yard-dumpster/">20 yard</a> or <a href="/dumpster-rental/30-yard-dumpster/">30 yard</a>.</p>` },
     { id: 'hauler', h2: 'Hiring a junk removal service', html: `<p>Haulers price by how much of the truck your load fills, with extra charges for heavy or special items. Get at least two quotes, ask whether the dump fee is included, and ask where the load goes. A good hauler donates or recycles what it can and uses a permitted landfill or transfer station for the rest. Be wary of anyone offering a very low cash price without a business name, since illegally dumped junk can be traced back to you.</p>` },
     { id: 'free', h2: 'Free drop-offs that beat a hauler', toc: 'Free drop-offs', html: (() => { const r = dropSites().filter((d) => /\bfree\b/i.test(d.note || '')); return `<p>Before you pay a hauler, check whether your city gives free dump visits. These are the free or resident-rate drop-offs on the city and county pages we have checked.</p>${dropTable(r)}`; })() },
     { id: 'cost', h2: 'What the dump part costs', toc: 'Dump fees', html: (() => { const t = tonRange(); return t ? `<p>Whoever hauls the load, someone pays the gate fee. Across the ${t.n} per-ton rates on the landfills and transfer stations we have checked, gate fees run from $${t.lo.toFixed(2)} to $${t.hi.toFixed(2)} a ton, with a middle value of $${t.mid.toFixed(2)}. Most sites also charge a minimum per load, so a single couch can cost the minimum. See <a href="/dump-prices/">dump prices</a> for each site.</p><p>When a junk removal company quotes you, ask whether its price includes this fee. A pickup load of household junk usually weighs well under a ton, so the gate fee is often a small part of a hauler’s price; most of it is labor and the truck.</p>` : ''; })() },
@@ -382,7 +383,7 @@ const disposal = (guides) => {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const guides = await loadGuides();
   const out = async (p, html) => { const u = new URL(p.replace(/^\//, '') + 'index.html', PUB); await mkdir(new URL('.', u), { recursive: true }); await writeFile(u, html); };
-  const pages = [['/about/', about()], [POLICY_PATH, policy()], ['/contact/', contact()], ['/privacy/', privacy()], ['/terms/', terms()], ['/our-data/', ourData()], ['/dump-prices/', dumpPrices()], ['/drop-off/', dropOff()], ['/junk-removal/', junk()], ['/disposal/', disposal(guides)]];
+  const pages = [['/about/', about()], [POLICY_PATH, policy()], ['/contact/', contact()], ['/privacy/', privacy()], ['/terms/', terms()], ['/our-data/', ourData()], ['/dump-prices/', dumpPrices()], ['/drop-off/', dropOff()], ['/junk-removal/', junk()], ['/disposal/', disposal(guides)], ...dumpsterPages({ docPage, g, tonRange })];
   for (const [p, h] of pages) await out(p, h);
   console.log('pages:', pages.map(([p, h]) => `${p} ${words(h.replace(/<script[\s\S]*?<\/script>/g, ''))}w`).join(', '));
 }

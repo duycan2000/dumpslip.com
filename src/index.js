@@ -12,7 +12,7 @@ import { STATIC_PATHS } from './static_paths.js';
 import { LAUNCHED, hostBlocked } from './launch.js';
 
 // Bump when the page template changes, so the next cron re-renders every page once.
-const RENDER_VERSION = '2026-12-27.2';
+const RENDER_VERSION = '2026-12-29.1';
 const DAY = 864e5;
 
 export default {
