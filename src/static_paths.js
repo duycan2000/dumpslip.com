@@ -38,7 +38,7 @@ export const STATIC_PAGES = [
  {
   "path": "/dump-prices/",
   "title": "Dump prices 2026: landfill fees per ton in TX, MD and AZ",
-  "desc": "Dump prices compared by state, city and site: 32 landfills and transfer stations in Texas, Maryland and Arizona, with resident rates and dates checked.",
+  "desc": "Dump prices compared by state, city and site: 43 landfills and transfer stations in Texas, Maryland and Arizona, with resident rates and dates checked.",
   "mod": "2026-12-30"
  },
  {

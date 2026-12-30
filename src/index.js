@@ -14,7 +14,7 @@ import { indexNow } from './indexnow.js';
 import { LAUNCHED, hostBlocked } from './launch.js';
 
 // Bump when the page template changes, so the next cron re-renders every page once.
-const RENDER_VERSION = '2026-12-30.1';
+const RENDER_VERSION = '2026-12-30.2';
 const DAY = 864e5;
 
 export default {
@@ -127,8 +127,12 @@ async function step(env, now, source, fn, okIsTrue = false) {
   }
 }
 
+// The state list puts these sites in the wrong part of Texas (Harlingen near Austin, Waco near Oklahoma), checked Dec 30, 2026
+// against their county. Without coordinates they drop out of distances and the map link uses the address instead.
+const BAD_COORDS = new Set(['tx-53a', 'tx-120199', 'tx-1646b', 'tx-120196', 'tx-110045', 'tx-40291', 'tx-110013', 'tx-120083', 'tx-40027', 'tx-40248']);
 async function renderAll(env, now) {
   const allRows = (await env.DB.prepare('SELECT * FROM facilities').all()).results;
+  for (const f of allRows) if (BAD_COORDS.has(f.id)) f.lat = f.lon = null;
   const lmAll = (await env.DB.prepare("SELECT * FROM lmop WHERE state IN ('TX','MD','AZ')").all()).results;
   const at = {};
   for (const st of STATE_ORDER) at[st] = (await meta(env, STATES[st].atKey)) || now.toISOString();

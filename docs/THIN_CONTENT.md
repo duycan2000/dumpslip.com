@@ -124,3 +124,18 @@ Thirteen trash pickup pages (`src/services_trash2.js`), five Texas recycling cen
 - **Concrete:** the EPA 860 lb per cubic yard figure is for loose broken concrete. Solid concrete is about 4,050 lb per cubic yard. Do not mix them.
 - **Skipped (site refused access on 29/12):** Avondale, Peoria, Tucson, Glendale, Mesa, San Antonio, Goodyear, Waco, Tyler, Denton, Keller, Lubbock, Richardson, Flower Mound. Try again from a normal browser.
 - **Refresh in January 2027:** Midland cart fee, Grapevine and Mansfield 2027 holiday schedules, Pearland recycling closures.
+
+### 30/12/2026: whole-site SEO and GEO pass
+
+Crawled all 869 pages. Indexed pages had no broken links or duplicate titles, but several were short or had few links in.
+
+- **Longer pages:** the 15, 20, 30 and 40 yard dumpster pages, `/guides/`, `/about/` and `/recycling-centers/maryland/` (county recycling rates for 2024 from the state's 2025 report). Refresh the Maryland rates each spring when the new report comes out.
+- **New hubs:** `/trash-pickup/texas/` and `/trash-pickup/maryland/`. A new trash pickup page in those states needs an entry in `src/trash_states.js`; the render stops without it.
+- **Facility pages:** a table comparing the site with the nearest five checked sites, opening hours and fees as structured data, more links to hubs and guides.
+- **Fee tables on the state hubs** now use the hand-checked rates in `src/price_table.js`. Before that, seven sites showed a wrong rate or minimum there.
+- **Batch 6** (`src/curated_b6.js`): Creedmoor (Texas Disposal Systems), Georgetown, Brownwood, Worcester, St. Mary's, Garrett, Cerbat, Mohave Valley, Russell Gulch, Huachuca City; Buckhead Mesa unblocked in `curated.js`.
+- **Bad coordinates:** ten Texas sites have a position in the wrong part of the state on the TCEQ list. They are in `BAD_COORDS` in `src/index.js`; check new sites against their county.
+- **Refresh:** Mohave County 2026 rates can come off both pages after January 1, 2027. Texas Disposal Systems revises its sheet about once a year in June.
+- **Skipped:** Grand Prairie (site refuses access), Laredo, El Paso and Stephenville (no current fee page found), Lake Havasu City (hours only, no rates).
+
+About 695 facility pages still say "call before you go" and stay `noindex, follow`. They open for indexing only when hours, fees and photos have been checked.
