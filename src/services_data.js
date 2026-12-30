@@ -1163,7 +1163,7 @@ const BASE = [
   "phone": "311 (301-883-4748 from outside the County)",
   "website": "https://www.princegeorgescountymd.gov/departments-offices/environment/waste-recycling/residential-collections/bulky-trash",
   "title": "PG County Bulk Trash Pickup: Limits, Rules and Drop-off",
-  "h1": "Prince George's County Bulk Trash Pickup",
+  "h1": "Prince George's (PG) County Bulk Trash Pickup",
   "lede": "Homes with County-contracted trash service can set out up to four bulky items each week on their regular trash day. Appliances, tires and some other items still need an appointment through PGC311.",
   "shortAnswer": "In Prince George's County, most bulky items no longer need an appointment. If your home has County-contracted trash service, put up to four bulky items, or four tied bags of small household items, at the curb by 5:00 AM on your trash day. Appliances (white goods) and car tires must be booked through PGC311 at 311 or 301-883-4748. You can also drop furniture and other bulky items at the Brown Station Road convenience center in Upper Marlboro.",
   "keyFacts": [
@@ -1384,7 +1384,7 @@ const BASE = [
   "phone": "(410) 887-2000",
   "website": "https://www.baltimorecountymd.gov/departments/public-works/solid-waste/bulk-items",
   "title": "Baltimore County Bulk Trash Pickup: Dates, Limits, Rules",
-  "h1": "Baltimore County Bulk Item Pickup",
+  "h1": "Baltimore County Bulk Trash Pickup",
   "lede": "Baltimore County collects bulk items from single-family homes and townhomes on set dates, with no call needed. Each home gets two bulk pickups a year, with up to three items each time.",
   "shortAnswer": "Baltimore County runs scheduled bulk item collection for single-family homes and townhomes. Each home gets two pickup dates a year, and you can put out up to three bulk items on each date. You do not need to call; your dates come on a County mailer, or ask the Bureau of Solid Waste Management at 410-887-2000. Set items out after 6:00 PM the night before, where your trash normally goes.",
   "keyFacts": [
@@ -1575,7 +1575,7 @@ const BASE = [
   "phone": "(410) 887-2000",
   "website": "https://baltimorecountymd.gov/departments/publicworks/recycling/countymrf.html",
   "title": "Baltimore County Dump Sites: Drop-Off Centers and Hours",
-  "h1": "Baltimore County Residential Drop-Off Centers",
+  "h1": "Baltimore County Dump Sites and Residential Drop-Off Centers",
   "lede": "Baltimore County runs three drop-off sites where residents can bring trash, recyclables, yard material and bulk items. Residents get 10 free visits per home each year.",
   "shortAnswer": "Baltimore County residents can use three County drop-off sites: Eastern Sanitary Landfill in White Marsh, the Central Acceptance Facility in Cockeysville and the Western Acceptance Facility in Halethorpe. All are open Monday to Saturday and closed Sunday. Each home gets 10 free visits a year in a car, SUV, minivan or pickup; after that, or with a larger vehicle, a fee of about $125.00 per ton applies. Bring proof of residency.",
   "keyFacts": [
@@ -3319,7 +3319,7 @@ const BASE = [
   "phone": "(480) 644-6789",
   "website": "https://mesaaz.gov/residents/trash-recycling/trash-recycling-for-single-family-homes/bulk-item-collection-program",
   "title": "Mesa Bulk Trash Pickup: Cost, Scheduling and Rules",
-  "h1": "Mesa, AZ Bulk Item Pickup",
+  "h1": "Mesa, AZ Bulk Trash Pickup",
   "lede": "Mesa picks up bulky items at the curb for a fee, by appointment only. Each load is about 4 by 8 by 4 feet and you can book up to four loads per visit.",
   "shortAnswer": "Mesa bulk item pickup is a paid service that you book ahead online or by calling (480) 644-6789. City trash customers pay from $31.00 per load, and non-customers from $39.59 per load, with up to 4 loads per pickup. Set items at the end of your driveway after 6:00 PM the night before and by 6:00 AM on pickup day. Appliances, building materials and hazardous waste are not taken.",
   "keyFacts": [
@@ -3587,7 +3587,7 @@ const BASE = [
   "phone": "(623) 773-7431",
   "website": "https://www.peoriaaz.gov/government/departments/public-works-and-utilities/solid-waste/bulk-trash-cleanup-program",
   "title": "Peoria AZ Bulk Trash Pickup: Requests, Limits and Rules",
-  "h1": "Peoria, Arizona Bulk Trash Pickup",
+  "h1": "Peoria, AZ Bulk Trash Pickup",
   "lede": "The City of Peoria, Arizona gives homes on city trash service two bulk trash collections a year. Extra pickups are available as a paid special haul.",
   "shortAnswer": "Peoria, Arizona collects bulk trash twice a year for homes that get city trash and recycling service. The city now collects bulk trash by appointment, so request your pickup before setting anything out; the Solid Waste Division is at (623) 773-7431. Piles should be about 6 feet long, 4 feet wide and 3 feet tall, at the curb in front of your home by 6:00 AM. Need another pickup? A special haul costs $50 per 30 minutes of loading.",
   "keyFacts": [

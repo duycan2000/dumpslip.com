@@ -8,11 +8,13 @@ import { curOf } from './curated.js';
 import { SERVICES } from './services_data.js';
 import { renderServices } from './services.js';
 import { STATE_ORDER, STATES } from './states.js';
-import { STATIC_PATHS } from './static_paths.js';
+import { STATIC_PAGES } from './static_paths.js';
+import { llmsTxt, llmsFull, pageMeta } from './llms.js';
+import { indexNow } from './indexnow.js';
 import { LAUNCHED, hostBlocked } from './launch.js';
 
 // Bump when the page template changes, so the next cron re-renders every page once.
-const RENDER_VERSION = '2026-12-29.1';
+const RENDER_VERSION = '2026-12-30.1';
 const DAY = 864e5;
 
 export default {
@@ -36,7 +38,7 @@ export default {
     // a deploy and the next cron would pin the old page in the edge cache for an hour.
     const fresh = row.rv === RENDER_VERSION;
     res = new Response(row.html, { headers: {
-      'content-type': path.endsWith('.xml') ? 'application/xml; charset=utf-8' : 'text/html; charset=utf-8',
+      'content-type': path.endsWith('.xml') ? 'application/xml; charset=utf-8' : path.endsWith('.txt') ? 'text/plain; charset=utf-8' : 'text/html; charset=utf-8',
       'cache-control': fresh ? 'public, max-age=1800, s-maxage=3600' : 'public, max-age=60',
       ...(hostBlocked(url.hostname) ? { 'x-robots-tag': 'noindex, nofollow' } : {}),
       'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin',
@@ -47,7 +49,7 @@ export default {
 
   async scheduled(event, env, ctx) {
     const now = new Date(event.scheduledTime || Date.now());
-    const m = Object.fromEntries((await env.DB.prepare("SELECT k, v FROM meta WHERE k IN ('tceq:checked','lmop:checked','md:checked','az:checked','render:ver','tceq:at')").all()).results.map((r) => [r.k, r.v]));
+    const m = Object.fromEntries((await env.DB.prepare("SELECT k, v FROM meta WHERE k IN ('tceq:checked','lmop:checked','md:checked','az:checked','render:ver','tceq:at','indexnow:at')").all()).results.map((r) => [r.k, r.v]));
     const since = (k) => (m[k] ? now - new Date(m[k]) : Infinity);
     const dow = now.getUTCDay(); // TCEQ refreshes its file on Friday mornings (Central time)
     let changed = false;
@@ -76,6 +78,14 @@ export default {
         const ok = await step(env, now, 'render', renderAll, true);
         if (ok) await setMeta(env, 'render:ver', RENDER_VERSION).run();
       }
+    }
+    // After launch, send new and changed pages to IndexNow: everything the first time, then only pages changed since.
+    if (LAUNCHED) {
+      const last = m['indexnow:at'] || '';
+      const ready = JSON.parse((await meta(env, 'index:ready')) || '[]');
+      const upd = last ? new Set((await env.DB.prepare('SELECT path FROM pages WHERE updated_at > ?').bind(last).all()).results.map((r) => r.path)) : null;
+      const paths = [...STATIC_PAGES.filter((p) => !upd || (p.mod && p.mod > last.slice(0, 10))).map((p) => p.path), ...ready.filter((p) => !upd || upd.has(p))];
+      if (paths.length && (await step(env, now, 'indexnow', () => indexNow(paths), true))) await setMeta(env, 'indexnow:at', now.toISOString()).run();
     }
   },
 };
@@ -123,7 +133,7 @@ async function renderAll(env, now) {
   const at = {};
   for (const st of STATE_ORDER) at[st] = (await meta(env, STATES[st].atKey)) || now.toISOString();
   const metaObj = { at };
-  const out = []; const counts = {}; const byType = {}; const checked = [];
+  const out = []; const counts = {}; const byType = {}; const checked = []; const sites = [];
   for (const st of STATE_ORDER) {
     const all = allRows.filter((f) => f.state === st);
     if (!all.length) continue;
@@ -133,21 +143,24 @@ async function renderAll(env, now) {
       const r = renderFacility(f, all, f.kind === 'landfill' ? matchLmop(f, lm) : null, metaObj);
       out.push(r);
       byType[st][f.ptype] = (byType[st][f.ptype] || 0) + 1;
-      if (r.indexable) { const c = curOf(f); checked.push({ name: c.name || r.name || f.name, path: r.path, city: (c.address && c.address.city) || f.city, state: st, type: typeOf(f).short, checked: c.checked, kind: f.kind }); }
+      if (r.indexable) { const c = curOf(f); checked.push({ name: c.name || r.name || f.name, path: r.path, city: (c.address && c.address.city) || f.city, state: st, type: typeOf(f).short, checked: c.checked, kind: f.kind }); sites.push({ path: r.path, name: r.name, type: `${typeOf(f).label}, ${f.county} County, ${STATES[st].name}`, cur: c, line: r.line }); }
     }
     const lfs = all.filter((f) => f.kind === 'landfill'); const ts = all.filter((f) => f.kind !== 'landfill');
     counts[st] = { landfill: lfs.length, transfer: ts.length };
     out.push(renderHub(st, 'landfill', lfs, metaObj));
     if (ts.length) out.push(renderHub(st, 'transfer', ts, metaObj));
   }
-  out.push(renderNational('landfill', counts, { byType, checked }), renderNational('transfer', counts, { byType, checked }), ...renderServices(allRows));
+  out.push(renderNational('landfill', counts, { byType, checked, at: Object.values(at) }), renderNational('transfer', counts, { byType, checked, at: Object.values(at) }), ...renderServices(allRows));
   { const seen = new Set(); for (let i = out.length - 1; i >= 0; i--) { if (seen.has(out[i].path)) out.splice(i, 1); else seen.add(out[i].path); } } // later entries (service pages) win on a path clash
   const idx = out.filter((p) => p.indexable).map((p) => p.path);
   await setMeta(env, 'index:ready', JSON.stringify(idx)).run();
   // /sitemap.xml: only pages that pass the index gate (data pages) or carry 3 photos (static pages).
   // Stored like a page, so a crawl is one D1 read. robots.txt blocks crawling until launch (docs/LAUNCH.md).
-  const urls = [...new Set([...STATIC_PATHS, ...idx])].sort();
-  out.push({ path: '/sitemap.xml', html: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `<url><loc>https://dumpslip.com${u}</loc></url>`).join('\n')}\n</urlset>\n` });
+  // lastmod is the day the facts on the page were last checked, not the day it was rendered.
+  const live = [...STATIC_PAGES, ...out.filter((p) => p.indexable).map((p) => ({ path: p.path, mod: p.modified, ...pageMeta(p.html) }))].sort((a, b) => (a.path < b.path ? -1 : 1));
+  out.push({ path: '/sitemap.xml', html: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${live.map((p) => `<url><loc>https://dumpslip.com${p.path}</loc>${p.mod ? `<lastmod>${p.mod}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n` });
+  const ready = new Set(idx);
+  out.push({ path: '/llms.txt', html: llmsTxt(live) }, { path: '/llms-full.txt', html: llmsFull(sites, SERVICES.filter((x) => ready.has(x.path)), live.map((p) => p.mod).filter(Boolean).sort().pop()) });
 
   const old = new Map((await env.DB.prepare('SELECT path, hash FROM pages').all()).results.map((r) => [r.path, r.hash]));
   const stmts = []; const ts = now.toISOString();

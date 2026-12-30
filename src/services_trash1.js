@@ -407,15 +407,15 @@ export const trash1 = (dropoffOf) => [
       'For a bigger clean-out, take the load to Hunter Ferrell Landfill with proof of Irving residency.',
     ],
     accepted: ['Bagged household trash', 'Paper, cardboard, cans, glass and most plastics numbered 1 to 5 and 7 in blue bags', 'Up to 4 bulky items a week', 'Brush in tied 4-foot bundles', 'Bagged leaves'],
-    notAccepted: [['Bags over 50 pounds', 'Split them, or drive the load to the landfill'], ['Construction and remodeling debris', 'Hunter Ferrell Landfill, $12 per 500 pounds'], ['More than 8 bags on a trash day', 'Your next trash day or the landfill'], ['Tires', 'Hunter Ferrell Landfill, 5 a year free for residents']],
-    fees: [['Household trash, brush or recycling at Hunter Ferrell, under 150 pounds', 'Free once a day for residents'], ['Landfill gate rate', '$48 per ton'], ['Construction debris', '$12 per 500 pounds'], ['Tires', '5 a year free for residents']],
+    notAccepted: [['Bags over 50 pounds', 'Split them, or drive the load to the landfill'], ['Construction and remodeling debris', 'Hunter Ferrell Landfill, $13 per 500 pounds'], ['More than 8 bags on a trash day', 'Your next trash day or the landfill'], ['Tires', 'Hunter Ferrell Landfill, 5 a year free for residents']],
+    fees: [['Household trash, brush or recycling at Hunter Ferrell, under 150 pounds', 'Free once a day for residents'], ['Landfill gate rate', '$52 per ton, charged at $13 per 500 pounds, on the city’s landfill page; the waste collections page still says $48 and $12'], ['Construction debris', 'The landfill gate rate'], ['Tires', '5 a year free for residents']],
     holidays: [['Holiday on one of your trash days', 'One trash pickup that week, on your other day'], ['Holiday on your recycling, brush and bulky day', 'Picked up the next week']],
     dropoff: [{ name: 'Hunter Ferrell Landfill', address: '110 E. Hunter Ferrell Road, Irving, TX', hours: 'See our Hunter Ferrell Landfill page for current hours', note: 'Irving residents can bring one small load of household trash, brush or recycling a day at no charge, under 150 pounds.' }],
     missed: 'Call Solid Waste Services at (972) 721-2232 and leave the bags at the curb.',
     report: 'The same number takes reports of dumping and set-out problems.',
     extra: [
       ['Bag rules matter here', 'Trash goes out in bags, so size and weight limits decide whether it gets picked up. Use bags of 13 to 30 gallons, tie them, and split anything that comes close to 50 pounds.'],
-      ['A free landfill trip a day', 'Residents can bring one load a day to Hunter Ferrell Landfill at no charge, as long as it is household trash, brush or recycling and weighs less than 150 pounds. The posted gate rate is $48 a ton.'],
+      ['A free landfill trip a day', 'Residents can bring one load a day to Hunter Ferrell Landfill at no charge, as long as it is household trash, brush or recycling and weighs less than 150 pounds. The city’s landfill page posts $52 a ton for everything else.'],
       ['Leaves in fall', 'Bagged leaves do not count toward the bag limit, so you can clear a whole yard in one go. Keep them out of the trash bags.'],
     ],
     faq: [
@@ -425,7 +425,7 @@ export const trash1 = (dropoffOf) => [
       ['How many bags can I put out?', 'Up to 8 per trash day, each 13 to 30 gallons and no more than 50 pounds.'],
     ],
     notFound: ['a dated holiday list', 'the monthly collection charge'],
-    sources: [['City of Irving: waste collections', 'https://www.irvingtx.gov/waste-collections'], ['City of Irving: recycling', 'https://www.irvingtx.gov/recycling']],
+    sources: [['City of Irving: waste collections', 'https://www.irvingtx.gov/waste-collections'], ['City of Irving: landfill', 'https://www.irvingtx.gov/landfill'], ['City of Irving: recycling', 'https://www.irvingtx.gov/recycling']],
   }),
 
   page('frisco-tx', 'TX', 'Frisco', {

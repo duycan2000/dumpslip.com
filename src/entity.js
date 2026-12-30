@@ -14,9 +14,12 @@ export const ORG = {
   '@type': 'Organization', '@id': ORIGIN + '/#org', name: 'DumpSlip', url: ORIGIN + '/',
   description: 'An independent guide to landfills, transfer stations, drop-off sites and bulk trash pickup in the US.',
   logo: { '@type': 'ImageObject', url: ORIGIN + '/logo/dumpslip-logo-600.png', width: 600, height: 229 },
-  email: 'contact@dumpslip.com', publishingPrinciples: ORIGIN + POLICY_PATH,
+  email: 'contact@dumpslip.com', areaServed: ['Texas', 'Maryland', 'Arizona'].map((name) => ({ '@type': 'State', name })),
+  knowsAbout: ['Landfills', 'Transfer stations', 'Landfill tipping fees', 'Bulk trash pickup', 'Residential trash pickup schedules', 'Household hazardous waste drop-off', 'Dumpster rental sizes'], publishingPrinciples: ORIGIN + POLICY_PATH,
   founder: { '@type': 'Person', '@id': PERSON_ID, name: FOUNDER.name, url: ORIGIN + FOUNDER.path },
 };
+// The site itself, by reference: the home page carries the full WebSite record under the same @id.
+export const SITE_LD = { '@type': 'WebSite', '@id': ORIGIN + '/#website', name: 'DumpSlip', url: ORIGIN + '/' };
 // Short form for `author` on articles and pages; the full record is on the author page under the same @id.
 export const AUTHOR = { '@type': 'Person', '@id': PERSON_ID, name: FOUNDER.name, url: ORIGIN + FOUNDER.path, jobTitle: FOUNDER.role, sameAs: [FOUNDER.linkedin] };
 export const PERSON = {
