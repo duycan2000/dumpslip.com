@@ -115,14 +115,23 @@ const G = {
   yard: ['/guides/how-to-dispose-of-yard-waste/', 'How to dispose of yard waste'],
   concrete: ['/guides/how-to-dispose-of-concrete/', 'How to dispose of concrete'],
   oil: ['/guides/how-to-get-rid-of-cooking-oil/', 'How to get rid of cooking oil'],
+  lithium: ['/guides/how-to-dispose-of-lithium-batteries/', 'How to dispose of lithium batteries'],
+  propane: ['/guides/how-to-dispose-of-propane-tanks/', 'How to dispose of propane tanks'],
+  gasoline: ['/guides/how-to-dispose-of-old-gasoline/', 'How to dispose of old gasoline'],
+  antifreeze: ['/guides/how-to-dispose-of-antifreeze/', 'How to dispose of antifreeze'],
+  microwave: ['/guides/how-to-dispose-of-a-microwave/', 'How to dispose of a microwave'],
 };
+// Each kind of page links the guides for items that page type turns away, so every guide gets links from its own topic.
 const PICK = {
-  facility: ['mattress', 'tires', 'paint', 'carBattery'],
+  facility: ['mattress', 'tires', 'paint', 'carBattery', 'propane', 'gasoline'],
   debris: ['concrete', 'yard', 'tires', 'paint'],
-  'bulk-trash': ['couch', 'mattress', 'fridge', 'yard'],
-  'trash-pickup': ['yard', 'batteries', 'paint', 'oil'],
-  recycling: ['batteries', 'paint', 'oil', 'yard'],
-  'drop-off': ['mattress', 'fridge', 'paint', 'tires'],
-  hub: ['mattress', 'couch', 'fridge', 'tires', 'paint', 'concrete'],
+  'bulk-trash': ['couch', 'mattress', 'fridge', 'microwave', 'yard', 'propane'],
+  'trash-pickup': ['yard', 'batteries', 'lithium', 'paint', 'oil', 'microwave'],
+  recycling: ['batteries', 'lithium', 'paint', 'oil', 'antifreeze', 'yard'],
+  'drop-off': ['mattress', 'fridge', 'paint', 'tires', 'antifreeze', 'gasoline'],
+  hub: ['mattress', 'couch', 'fridge', 'tires', 'paint', 'concrete', 'gasoline', 'propane', 'antifreeze'],
 };
 export const guidesFor = (kind) => PICK[kind].map((k) => G[k]);
+
+// The recycling page for a state: its own hub where there is one, otherwise the national one.
+export const recyclingHub = (state) => ({ TX: ['/recycling-centers/texas/', 'Texas recycling centers'], MD: ['/recycling-centers/maryland/', 'Maryland recycling centers'] }[state] || ['/recycling-centers/', 'Recycling centers by state']);

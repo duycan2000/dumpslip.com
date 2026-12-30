@@ -156,6 +156,7 @@ function trust() {
 <div><span class="big">${n(COUNTS.lmop)}</span><h3>Landfills in the EPA file</h3><p>The EPA Landfill Methane Outreach Program database adds size, status and gas data to our landfill pages.</p></div>
 <div><span class="big">${n(checked)}</span><h3>Sites checked on official pages</h3><p>Hours and gate fees read from the operator’s own pages, with no open questions. Other pages say what is not confirmed and ask you to call first.</p></div>
 </div>
+<p>DumpSlip is an independent guide, not a government site. Read <a href="/about/">who runs it</a>, our <a href="/editorial-policy/">editorial policy</a> and the <a href="/terms/">terms for reusing our figures</a>.</p>
 ${photos()}
 <div class="steps"><div><b>1 Public record</b>Name, address and permit from the state or EPA.</div><div><b>2 Operator site</b>Hours, fees and accepted items from the city, county or company.</div><div><b>3 Date stamp</b>Checked pages show the check date and their sources.</div><div><b>4 Your reports</b>Tell us what changed and we check it before we update the page.</div></div>
 </div></section>`;

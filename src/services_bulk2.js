@@ -87,7 +87,7 @@ export const BULK2 = [
   }),
   page('san-antonio-tx', 'TX', 'San Antonio', {
     provider: 'City of San Antonio Solid Waste Management Department', phone: '(210) 207-6000', website: 'https://www.sa.gov/Directory/Departments/SWMD/Brush-Bulky/Curbside',
-    title: 'San Antonio Bulk Trash and Brush Pickup: Rules, Sites', h1: 'San Antonio Bulky Item and Brush Pickup',
+    title: 'San Antonio Bulk Trash and Brush Pickup: Rules, Sites', h1: 'San Antonio Bulk Trash and Brush Pickup',
     lede: 'San Antonio collects bulky items twice a year and brush twice a year, as separate rounds. A door hanger tells you when. In between, four city centers take bulky items free from homes that pay the city’s environmental fee.',
     shortAnswer: 'San Antonio picks up bulky items at the curb twice a year, and brush twice a year. A door hanger comes 7 to 10 days ahead. Have the pile out by 7:00 AM on the Monday of your week, no bigger than 8 cubic yards and within 8 ft of the curb. Do not mix brush and bulky items. An extra pickup starts at $50.',
     keyFacts: [['How often', 'Bulky items twice a year; brush twice a year'], ['How to find your week', 'Door hanger 7 to 10 days before, or the city’s My Collection Day lookup'], ['Set-out deadline', '7:00 AM on the Monday of your collection week'], ['Pile limit', '8 cubic yards, within 8 ft of the curb in front of your house'], ['Extra pickup cost', '$50 for one item or up to 4 cubic yards, then $25 per extra 4 cubic yards'], ['Free drop-off', 'Four bulky waste centers, Tuesday to Saturday'], ['Help', '3-1-1 or (210) 207-6000']],

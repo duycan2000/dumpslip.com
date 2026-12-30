@@ -707,32 +707,6 @@ export const CURATED = {
     ],
   },
 
-  'tx-40331': {
-    name: 'Georgetown Transfer Station', checked: '2026-12-22', operator: 'Texas Disposal Systems, for the City of Georgetown', phone: '(512) 930-1715',
-    address: { street: '250 W.L. Walden Drive', city: 'Georgetown', zip: '78626' },
-    lede: 'The City of Georgetown transfer station on W.L. Walden Drive, run by Texas Disposal Systems. Residents can bring bulky waste for a fee set at the gate.',
-    about: 'The city rebuilt the transfer station for about $13 million and reopened it in October 2024. It handles city trash and bulky drop-offs, which are hauled to a landfill.',
-    public: 'Yes, for a fee. The city says its rates are no more than 90% of the gate rate at the Williamson County landfill in Hutto.',
-    hours: [['Monday to Friday', '8:00 AM – 5:00 PM'], ['Saturday', '8:00 AM – 3:00 PM'], ['Sunday', 'Closed']],
-    hoursNote: 'Closed New Year’s Day, July 4, Thanksgiving and Christmas.',
-    fees: [['Uncovered load', '$25.00']],
-    notFound: ['gate rates'],
-    blocking: ['Neither the city nor Texas Disposal Systems publishes the gate rates.'],
-    sources: [
-      ['City of Georgetown: Citizens’ collection station', 'https://georgetown.org/?p=392'],
-      ['City of Georgetown: Collection station rates', 'https://georgetown.org/?p=16321'],
-      ['Community Impact: Georgetown transfer station opens after $13M reconstruction', 'https://communityimpact.com/austin/georgetown/development/2024/10/10/georgetown-transfer-station-opens-after-13m-reconstruction'],
-    ],
-    images: [
-      IMG('georgetown-texas-downtown-square', 'Georgetown,_Texas,_2021_-_02.jpg', 3000, 'CC BY-SA 4.0', 'Another Believer',
-        'Downtown Georgetown, Texas', 'Downtown Georgetown. The city transfer station is on W.L. Walden Drive.'),
-      IMG('compactor-on-landfill-georgetown-example', 'Landfill_compactor.jpg', 1280, 'Public domain', 'Ropable',
-        'Landfill compactor', 'Waste from the transfer station is compacted at a landfill. Example photo.'),
-      IMG('trash-heap-waiting-for-cover', 'Trash_Landfill.jpg', 3648, 'CC BY 2.0', 'bsabarnowl',
-        'Heap of trash at a landfill', 'Trash at a landfill before cover. Example photo.'),
-    ],
-  },
-
   'tx-2093b': {
     checked: '2026-12-22', operator: 'WM', phone: '(210) 623-8800',
     address: { street: '8611 Covel Road', city: 'San Antonio', zip: '78252' },
@@ -747,11 +721,11 @@ export const CURATED = {
   },
   // AZ, matched by ADEQ name (see BY_NAME below)
   'az-buckhead-mesa': {
-    adeqName: 'BUCKHEAD MESA LANDFILL', name: 'Buckhead Mesa Landfill', checked: '2026-12-22', operator: 'Gila County Recycling and Landfill Management', phone: '(928) 472-5329',
+    adeqName: 'BUCKHEAD MESA LANDFILL', name: 'Buckhead Mesa Landfill', checked: '2026-12-30', operator: 'Gila County Recycling and Landfill Management', phone: '(928) 472-5329',
     lede: 'Gila County’s landfill north of Payson. Most car and pickup loads cost $7.50, and county residents pay $1 a load on the second Saturday of the month.',
     public: 'Yes, residents and businesses. Loads must be tarped or tied down. Dollar Dump Day is for Gila County residents only, with proof of residency.',
-    hours: [['Open', '8:00 AM – 4:00 PM']],
-    hoursNote: 'Open December 24 from 8 AM to 2 PM and closed December 25.',
+    hours: [['Monday to Saturday', '8:00 AM – 4:00 PM'], ['Sunday', 'Closed']],
+    hoursNote: 'Closed New Year’s Day, Memorial Day, July 4, Labor Day, Thanksgiving and Christmas, with short hours on December 24. The turn is at mile post 263 on Highway 87, across from the Natural Bridge road.',
     fees: [
       ['Residential waste', '$62.51 per ton; $7.50 minimum covers up to 320 lb'],
       ['Non-residential waste', '$71.12 per ton; $7.50 minimum covers up to 280 lb'],
@@ -764,11 +738,19 @@ export const CURATED = {
     ],
     feesNote: 'From the Gila County landfill user fee schedule (December 2024).',
     payment: 'Cash; debit and credit cards with an added fee',
-    notFound: ['which days of the week the landfill is open'],
-    blocking: ['The county lists the daily hours but not the open days.'],
+    notFound: [],
+    blocking: [],
+    address: { street: '1321 E. Buckhead Mesa Landfill Road', city: 'Payson', zip: '85541' },
+    accepts: ['Household trash and furniture', 'Light construction debris such as drywall', 'Green waste', 'Scrap metal and appliances', 'Tires, car batteries and electronics', 'No contaminated soil, liquids, paint, chemicals or asbestos'],
+    faq: [
+      ['How much is the dump in Payson, AZ?', 'Most car and pickup loads cost $7.50, which covers up to 320 pounds of household trash. Heavier loads are $62.51 a ton.'],
+      ['When is Dollar Dump Day at Buckhead Mesa?', 'The second Saturday of every month. Gila County residents pay $1 for one load up to 1,000 pounds, with proof of residency.'],
+      ['Is Buckhead Mesa Landfill open on Saturday?', 'Yes, 8:00 AM to 4:00 PM, the same as weekdays. It is closed on Sunday.'],
+    ],
     sources: [
       ['Gila County: Landfill user fee schedule (PDF)', 'https://cms3.revize.com/revize/gilacounty/government/public_works/docs/New%20Landfill%20User%20Fee%20Schedule%20Final%2012-3-24.pdf'],
-      ['City of Globe: Gila County landfill and recycling information', 'https://www.globeaz.gov/services/utilities/links/gila-county-landfill-recycle-information'],
+      ['Gila County: Recycling and landfill management', 'https://www.gilacountyaz.gov/government/public_works/landfill/index.php'],
+      ['Gila County: Landfill locations', 'https://www.gilacountyaz.gov/government/public_works/landfill_locations.php'],
     ],
     images: [
       IMG('cypress-trail-payson-arizona', 'Cypress_trail_Payson-AZ.jpg', 4032, 'CC BY-SA 4.0', 'BASlyMan',
@@ -809,6 +791,7 @@ import { IMAGES_MDAZ } from './images_mdaz.js';
 import { curatedB3 } from './curated_b3.js';
 import { curatedB4 } from './curated_b4.js';
 import { curatedB5 } from './curated_b5.js';
+import { curatedB6 } from './curated_b6.js';
 const normName = (s) => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 const BY_NAME = {};
 for (const [k, c] of Object.entries(CURATED_MDAZ)) {
@@ -816,7 +799,7 @@ for (const [k, c] of Object.entries(CURATED_MDAZ)) {
   CURATED[k] = c; // Arizona keys (az-<name>) never clash with ADEQ ids; they are here so the image build sees them
   if (c.adeqName) BY_NAME['AZ:' + normName(c.adeqName)] = c;
 }
-Object.assign(CURATED, curatedB3(IMG, NARA_PD), curatedB4(IMG, NARA_PD), curatedB5(IMG, NARA_PD));
+Object.assign(CURATED, curatedB3(IMG, NARA_PD), curatedB4(IMG, NARA_PD), curatedB5(IMG, NARA_PD), curatedB6(IMG, NARA_PD));
 for (const c of Object.values(CURATED)) if (c.adeqName && !BY_NAME['AZ:' + normName(c.adeqName)]) BY_NAME['AZ:' + normName(c.adeqName)] = c;
 // Curated content for a facility row: by id, or for Arizona by the ADEQ name.
 export const curOf = (f) => (f.state === 'AZ' ? null : CURATED[f.id]) || BY_NAME[f.state + ':' + normName(f.raw_name || f.name)] || {};
